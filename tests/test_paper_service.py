@@ -33,6 +33,7 @@ class Broker:
         self.market = True
         self.fail_submit = False
         self.post_count = 0
+        self.cancel_count = 0
         self.option_time = NOW - timedelta(seconds=3)
         self.option_bid = 1.19
         self.option_ask = 1.21
@@ -78,6 +79,7 @@ class Broker:
                 raise TimeoutError("broker response lost after acceptance")
             return order
         if method == "DELETE" and "/v2/orders/" in url:
+            self.cancel_count += 1
             return None
         raise AssertionError((method, url))
 
@@ -228,6 +230,18 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.service.step(), "exit_submitted")
         self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
                          "option_quote_stale")
+
+    def test_partial_entry_cancels_remainder_before_exit(self):
+        self.service.step()
+        entry = self.fill_entry()
+        entry["status"] = "partially_filled"
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "entry_partial_waiting_cancel")
+        self.assertEqual((self.broker.cancel_count, self.broker.post_count), (1, 1))
+        entry["status"] = "canceled"
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.broker.post_count, 2)
 
     def test_health_probe_reports_stale_and_errors(self):
         path = Path(self.tmp.name) / "test.sqlite"

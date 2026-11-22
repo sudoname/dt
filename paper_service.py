@@ -477,9 +477,12 @@ class PaperService:
                     raise SafetyHalt("filled entry has no position or matching exit; inspect expiry/assignment")
                 return "waiting_for_entry_fill" if order.get("status") not in TERMINAL else "no_fill"
             if order.get("status") not in TERMINAL:
-                # Cancel remainder before sending an exit; do not leave a buy order working.
-                if pos and (local.time() >= dtime(15, 45) or risk_hit or option_bid is None):
+                # A partial fill is a real position. Cancel the remaining buy
+                # immediately, then manage the held contracts after confirmation.
+                if pos:
                     self.api.cancel(order["id"])
+                    self.event("broker", "entry_remainder_cancel_requested",
+                               {"order_id": order["id"]}, candidate)
                 return "entry_partial_waiting_cancel"
             if any(o.get("symbol") == entry["contract"] for o in open_orders):
                 return "exit_order_pending"
