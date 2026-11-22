@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPY ORB Strategy | Quantitative Analysis</title>
+    <title>SPY ORB Strategy Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0e1a;
-            --bg-secondary: #121827;
-            --bg-card: #1a1f35;
-            --text-primary: #e8eaed;
-            --text-secondary: #9ca3af;
-            --accent-blue: #00d4ff;
-            --accent-cyan: #00f0ff;
-            --positive: #00ff88;
-            --negative: #ff4466;
-            --border: #2d3448;
+            --bg: #0D0D0D;
+            --surface: #1A1A1A;
+            --border: #2A2A2A;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --text-tertiary: #666666;
+            --accent: #0066FF;
+            --accent-muted: rgba(0, 102, 255, 0.1);
+            --positive: #00C853;
+            --negative: #FF1744;
+            --neutral: #FFA726;
         }
 
         * {
@@ -25,192 +29,207 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
             color: var(--text-primary);
             line-height: 1.6;
-            overflow-x: hidden;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
         }
 
         .container {
-            max-width: 1600px;
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 60px 40px;
         }
 
         /* Header */
         header {
-            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 240, 255, 0.05) 100%);
-            border-bottom: 1px solid var(--border);
-            padding: 40px 0;
-            margin-bottom: 40px;
+            margin-bottom: 80px;
         }
 
-        .header-content {
+        .header-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 12px;
         }
 
-        .logo-section h1 {
-            font-size: 2.5em;
-            font-weight: 700;
+        h1 {
+            font-size: 36px;
+            font-weight: 300;
             letter-spacing: -0.02em;
-            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
+            color: var(--text-primary);
         }
 
-        .subtitle {
-            font-size: 1em;
+        .strategy-type {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 6px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 32px;
+            font-size: 14px;
             color: var(--text-secondary);
             font-weight: 400;
         }
 
-        .status-badge {
-            display: inline-flex;
+        .meta-item {
+            display: flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 20px;
-            background: rgba(0, 255, 136, 0.1);
-            border: 1px solid var(--positive);
-            border-radius: 20px;
-            font-size: 0.9em;
-            color: var(--positive);
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--positive);
-            border-radius: 50%;
-            animation: pulse 2s infinite;
+        .meta-label {
+            color: var(--text-tertiary);
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+        .meta-value {
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 60px 0;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
+            margin-bottom: 32px;
         }
 
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .stat-card {
-            background: var(--bg-card);
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
         }
 
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
-            opacity: 0;
-            transition: opacity 0.3s ease;
+        .stat-cell {
+            background: var(--surface);
+            padding: 32px 24px;
+            transition: background 0.2s ease;
         }
 
-        .stat-card:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-        }
-
-        .stat-card:hover::before {
-            opacity: 1;
+        .stat-cell:hover {
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .stat-label {
-            font-size: 0.85em;
-            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 8px;
-            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
         }
 
         .stat-value {
-            font-size: 2.2em;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-size: 32px;
+            font-weight: 300;
+            letter-spacing: -0.02em;
             font-variant-numeric: tabular-nums;
+            margin-bottom: 8px;
         }
 
         .stat-subtext {
-            font-size: 0.85em;
+            font-size: 13px;
             color: var(--text-secondary);
+            font-weight: 400;
         }
 
-        .positive-value { color: var(--positive); }
-        .negative-value { color: var(--negative); }
-        .neutral-value { color: var(--accent-cyan); }
+        .positive { color: var(--positive); }
+        .negative { color: var(--negative); }
+        .neutral { color: var(--text-secondary); }
 
-        /* Section Headers */
-        .section {
-            margin-bottom: 50px;
+        /* Performance Table */
+        .performance-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--border);
+            background: var(--surface);
         }
 
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
+        .performance-table thead {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .performance-table th {
+            padding: 20px 24px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
             border-bottom: 1px solid var(--border);
         }
 
-        .section-title {
-            font-size: 1.8em;
-            font-weight: 700;
+        .performance-table td {
+            padding: 20px 24px;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .performance-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .performance-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .table-section-header {
+            font-weight: 500;
             color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
         }
 
-        .section-badge {
-            padding: 4px 12px;
-            background: rgba(0, 212, 255, 0.1);
-            border: 1px solid var(--accent-blue);
-            border-radius: 12px;
-            font-size: 0.75em;
-            color: var(--accent-blue);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* Performance Cards */
-        .performance-grid {
+        /* Period Comparison */
+        .period-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
-        }
-
-        .performance-card {
-            background: var(--bg-card);
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 30px;
         }
 
-        .performance-header {
-            font-size: 1.3em;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: var(--accent-cyan);
+        .period-card {
+            background: var(--surface);
+            padding: 40px 32px;
+        }
+
+        .period-title {
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: -0.01em;
+            margin-bottom: 32px;
+            color: var(--text-primary);
         }
 
         .metric-row {
@@ -225,97 +244,59 @@
         }
 
         .metric-label {
-            color: var(--text-secondary);
-            font-size: 0.95em;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            font-weight: 400;
         }
 
         .metric-value {
-            font-weight: 600;
+            font-size: 13px;
             font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
+            font-weight: 500;
         }
 
-        /* Cost Scenario Table */
-        .cost-scenarios {
-            background: var(--bg-card);
+        /* Visualization */
+        .visualization {
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 30px;
-            overflow-x: auto;
+            padding: 40px;
         }
 
-        table {
+        .visualization img {
             width: 100%;
-            border-collapse: collapse;
-        }
-
-        thead {
-            background: rgba(0, 212, 255, 0.05);
-        }
-
-        th {
-            padding: 15px 20px;
-            text-align: left;
-            font-weight: 600;
-            color: var(--accent-cyan);
-            font-size: 0.9em;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 2px solid var(--border);
-        }
-
-        td {
-            padding: 15px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            font-variant-numeric: tabular-nums;
-        }
-
-        tr:hover {
-            background: rgba(0, 212, 255, 0.03);
-        }
-
-        /* Decision Map */
-        .decision-map {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
-        }
-
-        .decision-map img {
-            max-width: 100%;
             height: auto;
-            border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            display: block;
         }
 
-        .map-actions {
-            margin-top: 20px;
+        .viz-actions {
             display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 12px 24px;
-            background: rgba(0, 212, 255, 0.1);
-            border: 1px solid var(--accent-blue);
-            border-radius: 8px;
-            color: var(--accent-cyan);
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid var(--border);
             text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            font-size: 0.9em;
+            transition: all 0.2s ease;
         }
 
         .btn:hover {
-            background: rgba(0, 212, 255, 0.2);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-tertiary);
+            color: var(--text-primary);
         }
 
         /* Loading */
@@ -324,304 +305,384 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 100px 20px;
-            gap: 20px;
+            padding: 120px 40px;
         }
 
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 3px solid rgba(0, 212, 255, 0.1);
-            border-top-color: var(--accent-cyan);
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--border);
+            border-top-color: var(--text-tertiary);
             border-radius: 50%;
             animation: spin 1s linear infinite;
+            margin-bottom: 24px;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        /* Trade Distribution */
-        .trade-distribution {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-top: 20px;
+        .loading-text {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            font-weight: 400;
         }
 
-        .distribution-item {
-            text-align: center;
-            padding: 20px;
-            background: rgba(0, 212, 255, 0.05);
-            border-radius: 8px;
+        /* Trade Distribution */
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
             border: 1px solid var(--border);
         }
 
+        .distribution-item {
+            background: var(--surface);
+            padding: 32px 24px;
+            text-align: center;
+        }
+
         .distribution-value {
-            font-size: 2em;
-            font-weight: 700;
-            margin-bottom: 5px;
+            font-size: 36px;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
         }
 
         .distribution-label {
-            font-size: 0.85em;
-            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
         }
 
+        /* Responsive */
         @media (max-width: 768px) {
-            .header-content {
+            .container {
+                padding: 40px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .header-top {
                 flex-direction: column;
-                align-items: flex-start;
+                gap: 16px;
             }
 
-            .logo-section h1 {
-                font-size: 2em;
-            }
-
-            .performance-grid {
+            .period-grid {
                 grid-template-columns: 1fr;
             }
 
-            .trade-distribution {
+            .stats-grid {
                 grid-template-columns: 1fr;
             }
+
+            .distribution-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .performance-table {
+                font-size: 12px;
+            }
+
+            .performance-table th,
+            .performance-table td {
+                padding: 12px 16px;
+            }
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 120px;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <div class="header-content">
-                <div class="logo-section">
-                    <h1>SPY ORB Strategy</h1>
-                    <p class="subtitle">Opening Range Breakout · Quantitative Analysis</p>
+            <div class="header-top">
+                <h1>SPY Opening Range Breakout</h1>
+                <span class="strategy-type">Quantitative Analysis</span>
+            </div>
+            <div class="header-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Period</span>
+                    <span class="meta-value">Mar 2024 - Mar 2026</span>
                 </div>
-                <div class="status-badge">
-                    <span class="status-dot"></span>
-                    <span>Backtested · 498 Sessions</span>
+                <div class="meta-item">
+                    <span class="meta-label">Sessions</span>
+                    <span class="meta-value" id="total-sessions">498</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Trades</span>
+                    <span class="meta-value" id="total-trades">291</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Initial Capital</span>
+                    <span class="meta-value">$5,000</span>
                 </div>
             </div>
         </header>
 
         <div id="loading" class="loading">
-            <div class="spinner"></div>
-            <h2 style="color: var(--text-secondary);">Loading backtest results...</h2>
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Loading backtest results</div>
         </div>
 
         <div id="content" style="display: none;">
             <!-- Key Metrics -->
             <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">Key Performance Metrics</h2>
-                    <span class="section-badge">5 bps cost scenario</span>
-                </div>
+                <h2 class="section-title">Performance Metrics</h2>
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">Total P&L</div>
-                        <div class="stat-value" id="total-pnl">-</div>
-                        <div class="stat-subtext" id="pnl-subtext">$5,000 initial capital</div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Total Return</div>
+                        <div class="stat-value" id="total-pnl">—</div>
+                        <div class="stat-subtext">5 bps + $1 fee</div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Win Rate</div>
-                        <div class="stat-value neutral-value" id="win-rate">-</div>
-                        <div class="stat-subtext" id="win-breakdown">-</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Average P&L Per Trade</div>
-                        <div class="stat-value" id="avg-pnl">-</div>
-                        <div class="stat-subtext">263 total trades</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Profit Factor</div>
-                        <div class="stat-value neutral-value" id="profit-factor">-</div>
-                        <div class="stat-subtext">Gross profit ÷ gross loss</div>
-                    </div>
-                    <div class="stat-card">
+                    <div class="stat-cell">
                         <div class="stat-label">Return on Capital</div>
-                        <div class="stat-value" id="return-pct">-</div>
+                        <div class="stat-value" id="return-pct">—</div>
                         <div class="stat-subtext">Development period</div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Tests Passed</div>
-                        <div class="stat-value positive-value" id="tests-passed">-</div>
-                        <div class="stat-subtext">Validation suite</div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Win Rate</div>
+                        <div class="stat-value neutral" id="win-rate">—</div>
+                        <div class="stat-subtext" id="win-breakdown">—</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Average P&L</div>
+                        <div class="stat-value" id="avg-pnl">—</div>
+                        <div class="stat-subtext">Per trade</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Profit Factor</div>
+                        <div class="stat-value neutral" id="profit-factor">—</div>
+                        <div class="stat-subtext">Gross profit ÷ loss</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Sharpe Ratio</div>
+                        <div class="stat-value neutral" id="sharpe-ratio">—</div>
+                        <div class="stat-subtext">Risk-adjusted return</div>
                     </div>
                 </div>
             </section>
+
+            <div class="divider"></div>
 
             <!-- Trade Distribution -->
             <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">Trade Outcomes</h2>
-                </div>
-                <div class="performance-card">
-                    <div class="trade-distribution">
-                        <div class="distribution-item">
-                            <div class="distribution-value positive-value" id="target-hits">-</div>
-                            <div class="distribution-label">Target Hits</div>
-                        </div>
-                        <div class="distribution-item">
-                            <div class="distribution-value negative-value" id="stop-hits">-</div>
-                            <div class="distribution-label">Stop Hits</div>
-                        </div>
-                        <div class="distribution-item">
-                            <div class="distribution-value neutral-value" id="flat-closes">-</div>
-                            <div class="distribution-label">Flat Closes</div>
-                        </div>
+                <h2 class="section-title">Trade Outcomes</h2>
+                <div class="distribution-grid">
+                    <div class="distribution-item">
+                        <div class="distribution-value positive" id="target-hits">—</div>
+                        <div class="distribution-label">Target Hits</div>
+                    </div>
+                    <div class="distribution-item">
+                        <div class="distribution-value negative" id="stop-hits">—</div>
+                        <div class="distribution-label">Stop Losses</div>
+                    </div>
+                    <div class="distribution-item">
+                        <div class="distribution-value neutral" id="flat-closes">—</div>
+                        <div class="distribution-label">Time Exits</div>
                     </div>
                 </div>
             </section>
 
-            <!-- Performance by Period -->
+            <div class="divider"></div>
+
+            <!-- Period Analysis -->
             <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">Performance Analysis</h2>
-                    <span class="section-badge">5 bps per side + $1 fee</span>
-                </div>
-                <div class="performance-grid">
-                    <div class="performance-card">
-                        <div class="performance-header">Development Period</div>
+                <h2 class="section-title">Period Analysis</h2>
+                <div class="period-grid">
+                    <div class="period-card">
+                        <div class="period-title">Development Period</div>
                         <div class="metric-row">
                             <span class="metric-label">Sessions</span>
-                            <span class="metric-value" id="dev-sessions">-</span>
+                            <span class="metric-value" id="dev-sessions">—</span>
                         </div>
                         <div class="metric-row">
-                            <span class="metric-label">Total Trades</span>
-                            <span class="metric-value" id="dev-trades">-</span>
+                            <span class="metric-label">Trades</span>
+                            <span class="metric-value" id="dev-trades">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Net P&L</span>
-                            <span class="metric-value" id="dev-pnl">-</span>
+                            <span class="metric-value" id="dev-pnl">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Average P&L</span>
-                            <span class="metric-value" id="dev-avg">-</span>
+                            <span class="metric-value" id="dev-avg">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Win Rate</span>
-                            <span class="metric-value" id="dev-winrate">-</span>
+                            <span class="metric-value" id="dev-winrate">—</span>
                         </div>
                         <div class="metric-row">
-                            <span class="metric-label">95% CI Mean</span>
-                            <span class="metric-value" id="dev-ci">-</span>
+                            <span class="metric-label">95% CI</span>
+                            <span class="metric-value" id="dev-ci">—</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Return %</span>
+                            <span class="metric-value" id="dev-return">—</span>
                         </div>
                     </div>
-
-                    <div class="performance-card">
-                        <div class="performance-header">Holdout Period</div>
+                    <div class="period-card">
+                        <div class="period-title">Holdout Period</div>
                         <div class="metric-row">
                             <span class="metric-label">Sessions</span>
-                            <span class="metric-value" id="holdout-sessions">-</span>
+                            <span class="metric-value" id="holdout-sessions">—</span>
                         </div>
                         <div class="metric-row">
-                            <span class="metric-label">Total Trades</span>
-                            <span class="metric-value" id="holdout-trades">-</span>
+                            <span class="metric-label">Trades</span>
+                            <span class="metric-value" id="holdout-trades">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Net P&L</span>
-                            <span class="metric-value" id="holdout-pnl">-</span>
+                            <span class="metric-value" id="holdout-pnl">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Average P&L</span>
-                            <span class="metric-value" id="holdout-avg">-</span>
+                            <span class="metric-value" id="holdout-avg">—</span>
                         </div>
                         <div class="metric-row">
                             <span class="metric-label">Win Rate</span>
-                            <span class="metric-value" id="holdout-winrate">-</span>
+                            <span class="metric-value" id="holdout-winrate">—</span>
                         </div>
                         <div class="metric-row">
-                            <span class="metric-label">95% CI Mean</span>
-                            <span class="metric-value" id="holdout-ci">-</span>
+                            <span class="metric-label">95% CI</span>
+                            <span class="metric-value" id="holdout-ci">—</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Return %</span>
+                            <span class="metric-value" id="holdout-return">—</span>
                         </div>
                     </div>
                 </div>
             </section>
+
+            <div class="divider"></div>
 
             <!-- Cost Scenarios -->
             <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">Cost Scenario Analysis</h2>
-                </div>
-                <div class="cost-scenarios">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Period</th>
-                                <th>Cost (bps/side)</th>
-                                <th>Net P&L</th>
-                                <th>Avg P&L</th>
-                                <th>Win Rate</th>
-                                <th>Return %</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cost-table-body">
-                        </tbody>
-                    </table>
-                </div>
+                <h2 class="section-title">Cost Scenario Analysis</h2>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>Cost (bps/side)</th>
+                            <th>Net P&L</th>
+                            <th>Avg P&L</th>
+                            <th>Win Rate</th>
+                            <th>Return %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cost-table-body">
+                    </tbody>
+                </table>
             </section>
 
-            <!-- Decision Map -->
+            <div class="divider"></div>
+
+            <!-- Visualization -->
             <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">Strategy Visualization</h2>
-                </div>
-                <div class="decision-map">
+                <h2 class="section-title">Strategy Visualization</h2>
+                <div class="visualization">
                     <img src="results/decision_map.png" alt="Strategy Decision Map" />
-                    <div class="map-actions">
-                        <a href="results/decision_map.svg" class="btn" target="_blank">
-                            <span>↗</span> View SVG
-                        </a>
-                        <a href="results/validation.json" class="btn" target="_blank">
-                            <span>{ }</span> Raw Data
-                        </a>
-                        <a href="results/spy_orb.json" class="btn" target="_blank">
-                            <span>📊</span> Trade Log
-                        </a>
+                    <div class="viz-actions">
+                        <a href="results/decision_map.svg" class="btn" target="_blank">View Vector</a>
+                        <a href="results/validation.json" class="btn" target="_blank">Raw Data</a>
+                        <a href="results/spy_orb.json" class="btn" target="_blank">Trade Log</a>
                     </div>
                 </div>
             </section>
         </div>
+
+        <footer>
+            Backtested on historical SPY 1-minute OHLCV data · 2024-03-11 through 2026-03-13
+        </footer>
     </div>
 
     <script>
+        async function calculateMetrics(trades, stats) {
+            // Calculate Sharpe Ratio (simplified - assuming daily returns)
+            const returns = [];
+            let runningPnL = 0;
+
+            trades.forEach(trade => {
+                runningPnL += trade.pnl['5'];
+                returns.push(trade.pnl['5']);
+            });
+
+            const avgReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
+            const variance = returns.reduce((sum, r) => sum + Math.pow(r - avgReturn, 2), 0) / returns.length;
+            const stdDev = Math.sqrt(variance);
+            const sharpeRatio = stdDev !== 0 ? (avgReturn / stdDev) : 0;
+
+            return { sharpeRatio };
+        }
+
         async function loadResults() {
             try {
-                const response = await fetch('results/validation.json');
-                const data = await response.json();
+                const [validationRes, tradesRes] = await Promise.all([
+                    fetch('results/validation.json'),
+                    fetch('results/spy_orb.json')
+                ]);
+
+                const data = await validationRes.json();
+                const tradesData = await tradesRes.json();
 
                 const dev = data.spy_summaries.development;
                 const holdout = data.spy_summaries.holdout;
                 const all = data.spy_summaries.all;
 
-                // Using 5 bps scenario as primary display
+                // Using 5 bps scenario
                 const devCost5 = dev.by_cost_bps_per_side['5'];
                 const holdoutCost5 = holdout.by_cost_bps_per_side['5'];
 
+                // Calculate additional metrics
+                const devTrades = tradesData.trades.filter(t => t.cohort === 'development');
+                const metrics = await calculateMetrics(devTrades, devCost5);
+
+                // Update header
+                document.getElementById('total-sessions').textContent = all.sessions;
+                document.getElementById('total-trades').textContent = all.trades;
+
                 // Key metrics
                 document.getElementById('total-pnl').textContent = `$${devCost5.net_pnl.toFixed(2)}`;
-                document.getElementById('total-pnl').className = `stat-value ${devCost5.net_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
-
-                const winRate = ((devCost5.wins / dev.trades) * 100).toFixed(1);
-                document.getElementById('win-rate').textContent = `${winRate}%`;
-                document.getElementById('win-breakdown').textContent = `${devCost5.wins} wins / ${dev.trades} trades`;
-
-                document.getElementById('avg-pnl').textContent = `$${devCost5.avg_pnl.toFixed(2)}`;
-                document.getElementById('avg-pnl').className = `stat-value ${devCost5.avg_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
-
-                // Approximate profit factor (simplified calculation)
-                const avgWin = Math.abs(devCost5.net_pnl / devCost5.wins);
-                const avgLoss = Math.abs(devCost5.net_pnl / (dev.trades - devCost5.wins));
-                const profitFactor = avgWin / avgLoss;
-                document.getElementById('profit-factor').textContent = profitFactor.toFixed(2);
+                document.getElementById('total-pnl').className = `stat-value ${devCost5.net_pnl >= 0 ? 'positive' : 'negative'}`;
 
                 const returnPct = ((devCost5.net_pnl / 5000) * 100).toFixed(2);
                 document.getElementById('return-pct').textContent = `${returnPct}%`;
-                document.getElementById('return-pct').className = `stat-value ${parseFloat(returnPct) >= 0 ? 'positive-value' : 'negative-value'}`;
+                document.getElementById('return-pct').className = `stat-value ${parseFloat(returnPct) >= 0 ? 'positive' : 'negative'}`;
 
-                const totalTests = data.upstream_offline_tests_passed + data.lab_tests_passed;
-                document.getElementById('tests-passed').textContent = totalTests;
+                const winRate = ((devCost5.wins / dev.trades) * 100).toFixed(1);
+                document.getElementById('win-rate').textContent = `${winRate}%`;
+                document.getElementById('win-breakdown').textContent = `${devCost5.wins} of ${dev.trades} trades`;
+
+                document.getElementById('avg-pnl').textContent = `$${devCost5.avg_pnl.toFixed(2)}`;
+                document.getElementById('avg-pnl').className = `stat-value ${devCost5.avg_pnl >= 0 ? 'positive' : 'negative'}`;
+
+                // Profit factor - calculate from actual trade data
+                let grossProfit = 0;
+                let grossLoss = 0;
+                devTrades.forEach(trade => {
+                    const pnl = trade.pnl['5'];
+                    if (pnl > 0) grossProfit += pnl;
+                    else grossLoss += Math.abs(pnl);
+                });
+                const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : '0.00';
+                document.getElementById('profit-factor').textContent = profitFactor;
+
+                // Sharpe Ratio
+                document.getElementById('sharpe-ratio').textContent = metrics.sharpeRatio.toFixed(2);
 
                 // Trade outcomes
                 document.getElementById('target-hits').textContent = dev.targets;
@@ -632,22 +693,27 @@
                 document.getElementById('dev-sessions').textContent = dev.sessions;
                 document.getElementById('dev-trades').textContent = dev.trades;
                 document.getElementById('dev-pnl').textContent = `$${devCost5.net_pnl.toFixed(2)}`;
-                document.getElementById('dev-pnl').className = `metric-value ${devCost5.net_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
+                document.getElementById('dev-pnl').className = `metric-value ${devCost5.net_pnl >= 0 ? 'positive' : 'negative'}`;
                 document.getElementById('dev-avg').textContent = `$${devCost5.avg_pnl.toFixed(2)}`;
-                document.getElementById('dev-avg').className = `metric-value ${devCost5.avg_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
+                document.getElementById('dev-avg').className = `metric-value ${devCost5.avg_pnl >= 0 ? 'positive' : 'negative'}`;
                 document.getElementById('dev-winrate').textContent = `${winRate}%`;
                 document.getElementById('dev-ci').textContent = `[${devCost5.mean_per_session_95ci[0].toFixed(2)}, ${devCost5.mean_per_session_95ci[1].toFixed(2)}]`;
+                document.getElementById('dev-return').textContent = `${returnPct}%`;
+                document.getElementById('dev-return').className = `metric-value ${parseFloat(returnPct) >= 0 ? 'positive' : 'negative'}`;
 
                 // Holdout period
                 const holdoutWinRate = ((holdoutCost5.wins / holdout.trades) * 100).toFixed(1);
+                const holdoutReturnPct = ((holdoutCost5.net_pnl / 5000) * 100).toFixed(2);
                 document.getElementById('holdout-sessions').textContent = holdout.sessions;
                 document.getElementById('holdout-trades').textContent = holdout.trades;
                 document.getElementById('holdout-pnl').textContent = `$${holdoutCost5.net_pnl.toFixed(2)}`;
-                document.getElementById('holdout-pnl').className = `metric-value ${holdoutCost5.net_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
+                document.getElementById('holdout-pnl').className = `metric-value ${holdoutCost5.net_pnl >= 0 ? 'positive' : 'negative'}`;
                 document.getElementById('holdout-avg').textContent = `$${holdoutCost5.avg_pnl.toFixed(2)}`;
-                document.getElementById('holdout-avg').className = `metric-value ${holdoutCost5.avg_pnl >= 0 ? 'positive-value' : 'negative-value'}`;
+                document.getElementById('holdout-avg').className = `metric-value ${holdoutCost5.avg_pnl >= 0 ? 'positive' : 'negative'}`;
                 document.getElementById('holdout-winrate').textContent = `${holdoutWinRate}%`;
                 document.getElementById('holdout-ci').textContent = `[${holdoutCost5.mean_per_session_95ci[0].toFixed(2)}, ${holdoutCost5.mean_per_session_95ci[1].toFixed(2)}]`;
+                document.getElementById('holdout-return').textContent = `${holdoutReturnPct}%`;
+                document.getElementById('holdout-return').className = `metric-value ${parseFloat(holdoutReturnPct) >= 0 ? 'positive' : 'negative'}`;
 
                 // Cost scenarios table
                 const tableBody = document.getElementById('cost-table-body');
@@ -657,15 +723,17 @@
                     { name: 'All Data', data: all }
                 ];
 
-                periods.forEach(period => {
-                    Object.entries(period.data.by_cost_bps_per_side).forEach(([bps, stats]) => {
+                periods.forEach((period, periodIdx) => {
+                    Object.entries(period.data.by_cost_bps_per_side).forEach(([bps, stats], idx) => {
                         const row = tableBody.insertRow();
+                        if (idx === 0) row.classList.add('table-section-header');
+
                         const returnPct = ((stats.net_pnl / 5000) * 100).toFixed(2);
                         const winRate = ((stats.wins / period.data.trades) * 100).toFixed(1);
-                        const pnlClass = stats.net_pnl >= 0 ? 'positive-value' : 'negative-value';
+                        const pnlClass = stats.net_pnl >= 0 ? 'positive' : 'negative';
 
                         row.innerHTML = `
-                            <td>${period.name}</td>
+                            <td>${idx === 0 ? period.name : ''}</td>
                             <td>${bps}</td>
                             <td class="${pnlClass}">$${stats.net_pnl.toFixed(2)}</td>
                             <td class="${pnlClass}">$${stats.avg_pnl.toFixed(2)}</td>
@@ -679,8 +747,7 @@
                 document.getElementById('content').style.display = 'block';
             } catch (error) {
                 document.getElementById('loading').innerHTML = `
-                    <h2 style="color: var(--negative);">Error loading results</h2>
-                    <p style="color: var(--text-secondary);">${error.message}</p>
+                    <div class="loading-text" style="color: var(--negative);">Error loading results: ${error.message}</div>
                 `;
             }
         }
