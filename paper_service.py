@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,7 +26,7 @@ from forward_capture import Ledger, collect_paper_activities, load_paper_env, st
 PAPER = "https://paper-api.alpaca.markets"
 DATA = "https://data.alpaca.markets"
 ET = ZoneInfo("America/New_York")
-OCC = re.compile(r"^SPY\d{6}C\d{8}$")
+OCC = re.compile(r"^SPY\d{6}[CP]\d{8}$")
 TERMINAL = {"filled", "canceled", "expired", "rejected", "done_for_day"}
 
 
@@ -59,6 +59,12 @@ class Config:
     entry_buffer: float = 0.02
     entry_order_age: int = 90
     max_exit_attempts: int = 3
+    hard_stop_pct: float = 0.25
+    trail_activate_pct: float = 0.10
+    trail_pct: float = 0.20
+    trail_tighten_at_pct: float = 0.20
+    trail_tight_pct: float = 0.10
+    take_profit_pct: float = 0.50
     webhook: str = ""
 
     @classmethod
@@ -76,12 +82,21 @@ class Config:
                 max_spread_ratio=float(os.getenv("PAPER_MAX_SPREAD_RATIO", "0.20")),
                 entry_buffer=float(os.getenv("PAPER_ENTRY_BUFFER", "0.02")),
                 entry_order_age=int(os.getenv("PAPER_ENTRY_ORDER_AGE_SECONDS", "90")),
+                hard_stop_pct=float(os.getenv("PAPER_OPTION_HARD_STOP_PCT", "0.25")),
+                trail_activate_pct=float(os.getenv("PAPER_TRAIL_ACTIVATE_PCT", "0.10")),
+                trail_pct=float(os.getenv("PAPER_TRAIL_PCT", "0.20")),
+                trail_tighten_at_pct=float(os.getenv("PAPER_TRAIL_TIGHTEN_AT_PCT", "0.20")),
+                trail_tight_pct=float(os.getenv("PAPER_TRAIL_TIGHT_PCT", "0.10")),
+                take_profit_pct=float(os.getenv("PAPER_TAKE_PROFIT_PCT", "0.50")),
                 webhook=os.getenv("PAPER_ALERT_WEBHOOK_URL", ""))
         if (c.stock_feed not in {"iex", "sip"} or c.option_feed not in {"indicative", "opra"}
                 or not 1 <= c.max_quote_age <= 900 or not 5 <= c.poll_seconds <= 120
                 or not 1 <= c.max_premium <= 10000 or not 1 <= c.max_daily_loss <= 10000
                 or not 0 < c.max_spread_ratio <= 1 or not 0 <= c.entry_buffer <= .25
-                or not 30 <= c.entry_order_age <= 3600):
+                or not 30 <= c.entry_order_age <= 3600
+                or not 0 < c.hard_stop_pct < 1
+                or not 0 < c.trail_activate_pct < c.trail_tighten_at_pct < c.take_profit_pct <= 2
+                or not 0 < c.trail_tight_pct < c.trail_pct < 1):
             raise ValueError("invalid paper service risk/feed configuration")
         if c.webhook and not c.webhook.startswith("https://"):
             raise ValueError("alert webhook must use HTTPS")
@@ -139,6 +154,10 @@ class State:
                         "phase TEXT NOT NULL, contract TEXT NOT NULL, qty INTEGER NOT NULL, "
                         "created_at TEXT NOT NULL, plan_json TEXT NOT NULL, "
                         "order_json TEXT, UNIQUE(candidate_id,phase))")
+        self.db.execute("CREATE TABLE IF NOT EXISTS paper_trails ("
+                        "candidate_id TEXT PRIMARY KEY, contract TEXT NOT NULL, "
+                        "entry_price REAL NOT NULL, peak_bid REAL NOT NULL, "
+                        "stop_bid REAL NOT NULL, updated_at TEXT NOT NULL)")
         self.db.commit()
 
     def intents(self, day=None, since=None):
@@ -177,6 +196,30 @@ class State:
                         (key, str(value)))
         self.db.commit()
 
+    def trail(self, candidate, contract, entry_price, bid, config, now):
+        """Persist a monotone stop before making an exit decision."""
+        prior = self.db.execute("SELECT contract,peak_bid,stop_bid FROM paper_trails "
+                                "WHERE candidate_id=?", (candidate,)).fetchone()
+        if prior and prior[0] != contract:
+            raise SafetyHalt("trailing state contract mismatch")
+        peak = max(bid, prior[1] if prior else bid)
+        stop = entry_price * (1 - config.hard_stop_pct)
+        if peak >= entry_price * (1 + config.trail_activate_pct):
+            pct = (config.trail_tight_pct if peak >= entry_price *
+                   (1 + config.trail_tighten_at_pct) else config.trail_pct)
+            stop = max(stop, peak * (1 - pct))
+        if prior:
+            stop = max(stop, prior[2])
+        self.db.execute("INSERT INTO paper_trails VALUES (?,?,?,?,?,?) "
+                        "ON CONFLICT(candidate_id) DO UPDATE SET "
+                        "peak_bid=excluded.peak_bid, stop_bid=excluded.stop_bid, "
+                        "entry_price=excluded.entry_price, updated_at=excluded.updated_at",
+                        (candidate, contract, entry_price, peak, stop, stamp(now.isoformat())))
+        self.db.commit()
+        return {"entry_price": entry_price, "bid": bid, "peak_bid": peak,
+                "stop_bid": stop, "profit_target_bid": entry_price *
+                (1 + config.take_profit_pct)}
+
 
 def quote_prices(quote, now, age):
     bid, ask = finite(quote.get("bp")), finite(quote.get("ap"))
@@ -209,9 +252,11 @@ def opening_signal(bars, now):
     for end in range(19, 90, 5):
         if end not in by_minute or not all(i in by_minute for i in range(end + 1)):
             return None
-        if (finite(by_minute[end].get("c")) or 0) > high:
+        close = finite(by_minute[end].get("c")) or 0
+        if close > high or (close > 0 and close < low):
             completed = first + timedelta(minutes=end + 1)
-            return {"stop": (high + low) / 2, "range_high": high, "range_low": low,
+            return {"direction": "call" if close > high else "put",
+                    "range_high": high, "range_low": low,
                     "signal_at": completed.astimezone(timezone.utc).isoformat(),
                     "late": (now - completed.astimezone(timezone.utc)).total_seconds() > 65}
     return None
@@ -264,6 +309,7 @@ class PaperService:
             return None
         cid = self.state.reserve(candidate, phase, contract, qty, plan, now)
         body = {"symbol": contract, "qty": str(qty), "side": "buy" if phase == "entry" else "sell",
+                "position_intent": "buy_to_open" if phase == "entry" else "sell_to_close",
                 "type": "limit" if limit is not None else "market", "time_in_force": "day",
                 "client_order_id": cid}
         if limit is not None:
@@ -304,8 +350,10 @@ class PaperService:
         bid, ask = quote_prices(result.get("quote") or {}, now, self.config.max_quote_age)
         return (bid + ask) / 2
 
-    def contract(self, day, stock_price):
-        params = {"underlying_symbols": "SPY", "type": "call", "status": "active",
+    def contract(self, day, stock_price, direction):
+        if direction not in {"call", "put"}:
+            raise SafetyHalt("unknown option direction")
+        params = {"underlying_symbols": "SPY", "type": direction, "status": "active",
                   "expiration_date_gte": (day + timedelta(days=1)).isoformat(),
                   "expiration_date_lte": (day + timedelta(days=7)).isoformat(),
                   "strike_price_gte": f"{stock_price-5:.2f}",
@@ -320,12 +368,14 @@ class PaperService:
             params["page_token"] = token
         else:
             raise SafetyHalt("option chain pagination limit reached")
+        letter = "C" if direction == "call" else "P"
         eligible = [c for c in items if OCC.fullmatch(c.get("symbol", "")) and
-                    c.get("underlying_symbol") == "SPY" and c.get("type") == "call" and
+                    c["symbol"][9] == letter and c.get("underlying_symbol") == "SPY" and
+                    c.get("type") == direction and
                     c.get("tradable") is True and c.get("status") == "active" and
                     finite(c.get("multiplier")) == 100 and finite(c.get("strike_price")) is not None]
         if not eligible:
-            raise SafetyHalt("no eligible standard SPY call")
+            raise SafetyHalt("no eligible standard SPY " + direction)
         return min(eligible, key=lambda c: (c["expiration_date"],
                     abs(float(c["strike_price"]) - stock_price), c["symbol"]))["symbol"]
 
@@ -415,8 +465,9 @@ class PaperService:
                 self.api.cancel(order["id"])
                 self.event("broker", "entry_cancel_requested", {"order_id": order["id"]}, candidate)
                 return "entry_cancel_requested"
+            option_bid = None
             try:
-                self.option_quote(entry["contract"], now, candidate)
+                option_bid, _option_ask = self.option_quote(entry["contract"], now, candidate)
             except SafetyHalt as exc:
                 self.event("risk", "position_quote_unavailable", {"reason": str(exc)}, candidate)
             if not pos:
@@ -427,24 +478,40 @@ class PaperService:
                 return "waiting_for_entry_fill" if order.get("status") not in TERMINAL else "no_fill"
             if order.get("status") not in TERMINAL:
                 # Cancel remainder before sending an exit; do not leave a buy order working.
-                signal = entry["plan"]
-                signal = {**signal, "signal_at": order.get("filled_at") or signal["signal_at"]}
-                close_now = local.time() >= dtime(15, 45) or risk_hit or self.exit_touched(bars, signal)
-                if close_now:
+                if pos and (local.time() >= dtime(15, 45) or risk_hit or option_bid is None):
                     self.api.cancel(order["id"])
                 return "entry_partial_waiting_cancel"
             if any(o.get("symbol") == entry["contract"] for o in open_orders):
                 return "exit_order_pending"
-            plan = {**entry["plan"], "signal_at": order.get("filled_at") or entry["plan"]["signal_at"]}
-            close_now = local.time() >= dtime(15, 45) or risk_hit or self.exit_touched(bars, plan)
-            if close_now and len(exits) < self.config.max_exit_attempts:
+            entry_price = finite(order.get("filled_avg_price")) or finite(pos[0].get("avg_entry_price"))
+            close_reason = ("end_of_day" if local.time() >= dtime(15, 45) else
+                            "risk_limit_or_data_stale" if risk_hit else
+                            "option_quote_stale" if option_bid is None else
+                            "entry_fill_price_missing" if entry_price is None or entry_price <= 0 else None)
+            if close_reason is None:
+                # An open position keeps the exit rule recorded at its entry.
+                frozen = replace(self.config, **{name: entry["plan"].get(name, getattr(self.config, name))
+                    for name in ("hard_stop_pct", "trail_activate_pct", "trail_pct",
+                                 "trail_tighten_at_pct", "trail_tight_pct", "take_profit_pct")})
+                trail = self.state.trail(candidate, entry["contract"], entry_price,
+                                         option_bid, frozen, now)
+                self.event("exit", "trail_update", {"contract": entry["contract"],
+                           "direction": entry["plan"].get("direction"), **trail}, candidate)
+                if option_bid <= trail["stop_bid"]:
+                    close_reason = "trailing_stop"
+                elif option_bid >= trail["profit_target_bid"]:
+                    close_reason = "take_profit"
+            if close_reason and len(exits) < self.config.max_exit_attempts:
                 qty = finite(pos[0].get("qty_available"))
                 if qty is None or not qty.is_integer() or qty < 1:
                     raise SafetyHalt("broker does not report sellable whole contract quantity")
+                plan = {**entry["plan"], "exit_reason": close_reason,
+                        "entry_fill_price": entry_price, "option_bid_at_decision": option_bid}
+                self.event("exit", "sell_decision", plan, candidate)
                 self.submit(candidate, "exit" + str(len(exits) + 1), entry["contract"], int(qty),
-                            plan, now)  # market exit; no quote-based implied fill
+                            plan, now)  # paper market sell; record broker fill separately
                 return "exit_submitted"
-            if close_now:
+            if close_reason:
                 raise SafetyHalt("exit attempt limit reached while position remains")
             return "position_open"
         if today_entries:
@@ -459,9 +526,11 @@ class PaperService:
             self.event("risk", "abstain", {"reason": "signal arrived late"}, candidate)
             return "late_signal"
         price = self.stock_mid(now)
-        if price <= signal["stop"]:
+        midpoint = (signal["range_high"] + signal["range_low"]) / 2
+        if (signal["direction"] == "call" and price <= midpoint or
+                signal["direction"] == "put" and price >= midpoint):
             return "invalid_underlying_entry"
-        symbol = self.contract(day, price)
+        symbol = self.contract(day, price, signal["direction"])
         bid, ask = self.option_quote(symbol, now, candidate)
         if risk_hit or account.get("trading_blocked") or account.get("account_blocked"):
             self.event("risk", "abstain", {"reason": "daily loss or account block"}, candidate)
@@ -474,31 +543,23 @@ class PaperService:
         if buying_power is None or limit * 100 > min(self.config.max_premium, buying_power):
             self.event("risk", "abstain", {"reason": "premium/buying power cap"}, candidate)
             return "premium_blocked"
-        plan = {**signal, "entry_mid": price, "target": price + (price - signal["stop"]),
+        plan = {**signal, "entry_mid": price,
                 "contract": symbol, "option_feed": self.config.option_feed, "option_bid": bid,
-                "option_ask": ask, "option_entry_limit": limit}
-        self.event("exit", "plan", {"symbol": "SPY", "stop": plan["stop"],
-                    "target": plan["target"], "option_contract": symbol}, candidate,
+                "option_ask": ask, "option_entry_limit": limit,
+                "hard_stop_pct": self.config.hard_stop_pct,
+                "trail_activate_pct": self.config.trail_activate_pct,
+                "trail_pct": self.config.trail_pct,
+                "trail_tighten_at_pct": self.config.trail_tighten_at_pct,
+                "trail_tight_pct": self.config.trail_tight_pct,
+                "take_profit_pct": self.config.take_profit_pct}
+        self.event("exit", "plan", {"option_contract": symbol,
+                    "direction": signal["direction"], "paper_option_exit_rules": plan}, candidate,
                    event_id="paper_exit_plan:" + candidate)
         self.event("risk", "approved" if self.config.enabled else "paper_disabled", plan, candidate)
         if not self.config.enabled:
             return "observation_only"
         self.submit(candidate, "entry", symbol, 1, plan, now, limit=limit)
         return "entry_submitted"
-
-    @staticmethod
-    def exit_touched(bars, plan):
-        # Stop wins a same-minute tie. This is a trigger, not a fill price.
-        entered = datetime.fromisoformat(stamp(plan["signal_at"]))
-        for bar in bars:
-            if datetime.fromisoformat(stamp(bar["t"])) < entered:
-                continue
-            if finite(bar.get("l")) is not None and float(bar["l"]) <= plan["stop"]:
-                return "stop"
-            if finite(bar.get("h")) is not None and float(bar["h"]) >= plan["target"]:
-                return "target"
-        return None
-
 
 class SingleInstance:
     def __init__(self, path):

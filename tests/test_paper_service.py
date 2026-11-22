@@ -12,6 +12,7 @@ from paper_watchdog import check
 
 NOW = datetime(2026, 11, 23, 14, 50, 20, tzinfo=timezone.utc)
 CONTRACT = "SPY261125C00100000"
+PUT = "SPY261125P00100000"
 
 
 def bars(now=NOW):
@@ -33,6 +34,10 @@ class Broker:
         self.fail_submit = False
         self.post_count = 0
         self.option_time = NOW - timedelta(seconds=3)
+        self.option_bid = 1.19
+        self.option_ask = 1.21
+        self.stock_bid = 100.98
+        self.stock_ask = 101.02
         self.other_orders = []
         self.bars = bars()
 
@@ -54,14 +59,16 @@ class Broker:
             return {"bars": {"SPY": self.bars}, "next_page_token": None}
         if "/v2/stocks/SPY/quotes/latest?" in url:
             return {"quote": {"t": (self.now - timedelta(seconds=2)).isoformat(),
-                              "bp": 100.98, "ap": 101.02}}
+                              "bp": self.stock_bid, "ap": self.stock_ask}}
         if "/v2/options/contracts?" in url:
-            return {"option_contracts": [{"symbol": CONTRACT, "underlying_symbol": "SPY",
-                     "type": "call", "status": "active", "tradable": True,
+            direction = "put" if "type=put" in url else "call"
+            return {"option_contracts": [{"symbol": PUT if direction == "put" else CONTRACT,
+                     "underlying_symbol": "SPY", "type": direction, "status": "active", "tradable": True,
                      "multiplier": "100", "strike_price": "100", "expiration_date": "2026-11-25"}]}
         if "/v1beta1/options/quotes/latest?" in url:
-            return {"quotes": {CONTRACT: {"t": self.option_time.isoformat(),
-                                          "bp": 1.19, "ap": 1.21, "bs": 50, "as": 50}}}
+            symbol = PUT if "SPY261125P" in url else CONTRACT
+            return {"quotes": {symbol: {"t": self.option_time.isoformat(),
+                      "bp": self.option_bid, "ap": self.option_ask, "bs": 50, "as": 50}}}
         if method == "POST" and url.endswith("/v2/orders"):
             self.post_count += 1
             order = {**body, "id": f"broker-order-{self.post_count}", "status": "new",
@@ -88,23 +95,36 @@ class ServiceTests(unittest.TestCase):
         self.ledger.close()
         self.tmp.cleanup()
 
+    def advance_quote(self, seconds, bid, ask=None):
+        self.broker.now += timedelta(seconds=seconds)
+        self.broker.option_time = self.broker.now - timedelta(seconds=2)
+        self.broker.option_bid = bid
+        self.broker.option_ask = ask if ask is not None else bid + .02
+
+    def fill_entry(self, price="1.22", contract=CONTRACT):
+        order = next(iter(self.broker.orders.values()))
+        order.update(status="filled", filled_qty="1", filled_avg_price=price)
+        self.broker.positions = [{"symbol": contract, "qty": "1", "qty_available": "1",
+                                  "avg_entry_price": price}]
+        return order
+
     def test_entry_reconcile_exit_and_exact_link(self):
         self.assertEqual(self.service.step(), "entry_submitted")
         self.assertEqual(self.broker.post_count, 1)
         entry = next(iter(self.broker.orders.values()))
         self.assertEqual(entry["type"], "limit")
         self.assertEqual(entry["side"], "buy")
-        entry["status"] = "filled"
-        entry["filled_qty"] = "1"
-        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1"}]
-        self.broker.bars.append({"t": "2026-11-23T14:50:00+00:00", "o": 101, "h": 101,
-                                 "l": 99.2, "c": 99.5, "v": 100})
-        self.broker.now += timedelta(minutes=1)
+        self.assertEqual(entry["position_intent"], "buy_to_open")
+        self.fill_entry()
+        self.advance_quote(15, .90)  # below the 25% hard stop on actual $1.22 fill
         self.assertEqual(self.service.step(), "exit_submitted")
         self.assertEqual(self.broker.post_count, 2)
         exit_order = list(self.broker.orders.values())[-1]
         self.assertEqual(exit_order["side"], "sell")
         self.assertEqual(exit_order["type"], "market")
+        self.assertEqual(exit_order["position_intent"], "sell_to_close")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "trailing_stop")
         exit_order["status"] = "filled"
         self.broker.positions = []
         self.broker.now += timedelta(seconds=15)
@@ -151,7 +171,63 @@ class ServiceTests(unittest.TestCase):
         self.assertIsNone(opening_signal(bars()[:10] + bars()[11:], NOW))
         plan = opening_signal(bars(), NOW)
         self.assertEqual(plan["signal_at"], "2026-11-23T14:50:00+00:00")
+        self.assertEqual(plan["direction"], "call")
         self.assertFalse(plan["late"])
+
+    def test_bearish_breakout_buys_put(self):
+        self.broker.bars[-1].update(c=98.5, l=98.4, h=99.8)
+        self.broker.stock_bid, self.broker.stock_ask = 98.48, 98.52
+        self.assertEqual(opening_signal(self.broker.bars, self.broker.now)["direction"], "put")
+        self.assertEqual(self.service.step(), "entry_submitted")
+        order = next(iter(self.broker.orders.values()))
+        self.assertEqual(order["symbol"], PUT)
+        self.assertEqual(order["side"], "buy")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[0]["plan"]["direction"],
+                         "put")
+        self.fill_entry(contract=PUT)
+        self.advance_quote(15, 1.84)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        exit_order = list(self.broker.orders.values())[-1]
+        self.assertEqual((exit_order["symbol"], exit_order["side"]), (PUT, "sell"))
+
+    def test_trail_ratchets_persists_after_restart_then_sells(self):
+        self.service.step()
+        self.fill_entry()
+        self.advance_quote(15, 1.35)  # +10.7%, activates a 20% trail
+        self.assertEqual(self.service.step(), "position_open")
+        first = self.ledger.db.execute("SELECT stop_bid FROM paper_trails").fetchone()[0]
+        self.assertAlmostEqual(first, 1.08)
+        self.advance_quote(15, 1.50)  # +23%, tightens to 10% from the peak
+        self.config = Config(enabled=True, take_profit_pct=.15)
+        self.service = PaperService(Alpaca("test", "test", self.broker), self.ledger,
+                                    self.config, clock=lambda: self.broker.now)
+        self.assertEqual(self.service.step(), "position_open")
+        second = self.ledger.db.execute("SELECT stop_bid FROM paper_trails").fetchone()[0]
+        self.assertAlmostEqual(second, 1.35)
+        self.advance_quote(15, 1.40)
+        self.assertEqual(self.service.step(), "position_open")
+        self.assertAlmostEqual(self.ledger.db.execute("SELECT stop_bid FROM paper_trails").fetchone()[0],
+                               second)
+        self.advance_quote(15, 1.32)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "trailing_stop")
+
+    def test_take_profit_on_actual_option_bid(self):
+        self.service.step()
+        self.fill_entry()
+        self.advance_quote(15, 1.84)  # 50.8% over actual $1.22 fill
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "take_profit")
+
+    def test_stale_option_quote_requests_protective_sell(self):
+        self.service.step()
+        self.fill_entry()
+        self.broker.now += timedelta(minutes=1)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "option_quote_stale")
 
     def test_health_probe_reports_stale_and_errors(self):
         path = Path(self.tmp.name) / "test.sqlite"

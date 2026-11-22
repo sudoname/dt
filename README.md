@@ -14,7 +14,7 @@ On Linux/macOS, use `python3 run_lab.py` from the extracted directory.
 
 This executes the vendor's offline tests and our timing/cost/collector tests, then writes `results/validation.json`, individual SPY trades in `results/spy_orb.json`, and the visual `results/decision_map.svg`. No API keys or network calls are needed for this command. The broker component is tested by mocked unit tests only. Do not run `vendor/trader-broker/ticket.py` with a live connector as part of this evaluation.
 
-`FORWARD.md` explains the optional read-only collectors and exact-order fill audit. [PAPER.md](PAPER.md) describes the separate Alpaca paper-only SPY options service, persistent order and position reconciliation, risk limits, health monitoring, alert webhook, and process installation. It observes by default; paper order submission requires `PAPER_ORDERS_ENABLED=1` in the private server environment. `run_lab.py` never calls a broker. Forward runtime files remain private.
+`FORWARD.md` explains the optional read-only collectors and exact-order fill audit. [PAPER.md](PAPER.md) describes the separate Alpaca paper-only SPY **call/put** service: a directional opening-range signal, fill-backed dynamic option trailing stop and profit taking, persistent order and position reconciliation, risk limits, health monitoring, alert webhook, and process installation. It observes by default; paper order submission requires `PAPER_ORDERS_ENABLED=1` in the private server environment. The three later SPY **share** trading scripts were removed because they do not implement this options strategy. `run_lab.py` never calls a broker. Forward runtime files remain private.
 
 ## Eleven-part coverage
 
@@ -42,7 +42,7 @@ The rule is fixed before evaluating the holdout: first 15-minute range; first co
 
 Size uses an initial $5,000 account, at most $50 planned loss per trade including assumed 5 bps per side and $1 per side, and available cash. Sizes are frozen across all cost scenarios. This is a one-trade-at-a-time fixed-capital experiment, not a compounded equity curve. The actual loss may exceed $50 on a gap. Costs are hypothetical bps on the underlying on each side, with $1 per side at 5/10/20 bps; 0 bps also has no fixed fee. These are sensitivity assumptions, not measured execution costs.
 
-The 2024-2025 sessions are the development window; 2026-01-01 through 2026-03-13 is a later date holdout for this run. The rule was chosen after this historical period, so this is **not prospective out-of-sample evidence**; future sessions are required. The data cannot backtest the other ten pieces' effect on profitability or infer an options strategy's P&L. A positive underlying result is not a valid option entry rule without observed options quotes, bid/ask depth, fees, and fill outcomes.
+The 2024-2025 sessions are the development window; 2026-01-01 through 2026-03-13 is a later date holdout for this run. The rule was chosen after this historical period, so this is **not prospective out-of-sample evidence**; future sessions are required. This historical share replay is long-only and does **not** test the new call/put paper strategy or its option-bid trailing exits. The data cannot backtest the other ten pieces' effect on profitability or infer an options strategy's P&L. A positive underlying result is not a valid option entry rule without observed options quotes, bid/ask depth, fees, and fill outcomes.
 
 ## Initial result
 

@@ -41,6 +41,9 @@ def load_paper_env(path=ROOT / ".env"):
                    "PAPER_OPTION_FEED", "PAPER_MAX_QUOTE_AGE_SECONDS", "PAPER_POLL_SECONDS",
                    "PAPER_MAX_PREMIUM", "PAPER_MAX_DAILY_LOSS", "PAPER_MAX_SPREAD_RATIO",
                    "PAPER_ENTRY_BUFFER", "PAPER_ENTRY_ORDER_AGE_SECONDS", "PAPER_ALERT_WEBHOOK_URL"}
+        allowed.update({"PAPER_OPTION_HARD_STOP_PCT", "PAPER_TRAIL_ACTIVATE_PCT",
+                        "PAPER_TRAIL_PCT", "PAPER_TRAIL_TIGHTEN_AT_PCT",
+                        "PAPER_TRAIL_TIGHT_PCT", "PAPER_TAKE_PROFIT_PCT"})
         if key in allowed and value.strip():
             os.environ.setdefault(key, value.strip().strip('"').strip("'"))
 

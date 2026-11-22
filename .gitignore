@@ -4,5 +4,7 @@ __pycache__/
 data/forward_evidence.sqlite*
 data/*.lock
 data/paper_watchdog_state.json
+spy_orb_state.json
+archives/
 results/forward_audit.json
 results/forward_events.jsonl
