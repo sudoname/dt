@@ -36,6 +36,7 @@ def load_paper_env(path=ROOT / ".env"):
         key, value = line.split("=", 1)
         key = key.strip()
         allowed = {"ALPACA_API_KEY", "ALPACA_SECRET_KEY", "ALPACA_PAPER_ENDPOINT",
+                   "APCA_API_KEY_ID", "APCA_API_SECRET_KEY",
                    "PAPER_EXPECTED_ACCOUNT_ID", "PAPER_ORDERS_ENABLED", "PAPER_STOCK_FEED",
                    "PAPER_OPTION_FEED", "PAPER_MAX_QUOTE_AGE_SECONDS", "PAPER_POLL_SECONDS",
                    "PAPER_MAX_PREMIUM", "PAPER_MAX_DAILY_LOSS", "PAPER_MAX_SPREAD_RATIO",
@@ -194,7 +195,8 @@ def collect_paper_activities(ledger, *, after=None, now=None, fetch=http_json):
     """Read paper-account activity pages only. Never call an order endpoint."""
     now = now or utc_now()
     load_paper_env()
-    key, secret = os.getenv("ALPACA_API_KEY"), os.getenv("ALPACA_SECRET_KEY")
+    key = os.getenv("ALPACA_API_KEY") or os.getenv("APCA_API_KEY_ID")
+    secret = os.getenv("ALPACA_SECRET_KEY") or os.getenv("APCA_API_SECRET_KEY")
     if not key or not secret:
         raise RuntimeError("paper Alpaca credentials unavailable")
     headers = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}

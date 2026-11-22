@@ -535,7 +535,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     load_paper_env()
     cfg = Config.environment()
-    api = Alpaca(os.getenv("ALPACA_API_KEY"), os.getenv("ALPACA_SECRET_KEY"))
+    api = Alpaca(os.getenv("ALPACA_API_KEY") or os.getenv("APCA_API_KEY_ID"),
+                 os.getenv("ALPACA_SECRET_KEY") or os.getenv("APCA_API_SECRET_KEY"))
     with SingleInstance(args.db.with_suffix(".lock")):
         ledger = Ledger(args.db)
         service = PaperService(api, ledger, cfg)

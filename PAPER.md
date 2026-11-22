@@ -15,7 +15,7 @@ The service records candidate, risk decision, quote, broker snapshot, order stat
 
 ## Configuration
 
-Use the paper account credentials already installed on the server. They can be process environment variables or a private `.env` file in the project root. Only `ALPACA_API_KEY` and `ALPACA_SECRET_KEY` are required; `ALPACA_PAPER_ENDPOINT` must be exactly `https://paper-api.alpaca.markets` if set. Set `PAPER_EXPECTED_ACCOUNT_ID` to the account ID if available; the ledger also pins the first account ID it observes. Never publish `.env`, `/etc/dt11-paper.env`, the SQLite file, or the webhook URL.
+Use the paper account credentials already installed on the server. They can be process environment variables or a private `.env` file in the project root. Supply the paper key ID and secret as `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` or the Alpaca-standard `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY`. An account ID alone is not an API authentication key. `ALPACA_PAPER_ENDPOINT` must be exactly `https://paper-api.alpaca.markets` if set. Set `PAPER_EXPECTED_ACCOUNT_ID` to the account ID if available; the ledger also pins the first account ID it observes. Never publish `.env`, `/etc/dt11-paper.env`, the SQLite file, or the webhook URL.
 
 The checked-in `.env.example` documents all settings. The important switch is `PAPER_ORDERS_ENABLED=0` by default: this records prospective candidates, quotes, and broker snapshots but places no orders. When you intend to run the paper experiment, set `PAPER_ORDERS_ENABLED=1` in the server's private environment. No code path can be configured to use the live trading host. With only delayed or stale option quotes the service records an alert and abstains.
 
