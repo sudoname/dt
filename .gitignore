@@ -2,5 +2,7 @@ __pycache__/
 *.pyc
 .env
 data/forward_evidence.sqlite*
+data/*.lock
+data/paper_watchdog_state.json
 results/forward_audit.json
 results/forward_events.jsonl

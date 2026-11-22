@@ -1,0 +1,9 @@
+[Unit]
+Description=Check SPY Alpaca paper service heartbeat
+
+[Service]
+Type=oneshot
+User=dt
+WorkingDirectory=/opt/dt
+EnvironmentFile=-/etc/dt11-paper.env
+ExecStart=/opt/dt/.venv/bin/python /opt/dt/paper_watchdog.py

@@ -1,0 +1,183 @@
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from forward_capture import Ledger
+from paper_service import Alpaca, Config, PaperService, SafetyHalt, State, opening_signal
+from paper_status import status
+from paper_watchdog import check
+
+
+NOW = datetime(2026, 11, 23, 14, 50, 20, tzinfo=timezone.utc)
+CONTRACT = "SPY261125C00100000"
+
+
+def bars(now=NOW):
+    start = datetime(2026, 11, 23, 14, 30, tzinfo=timezone.utc)
+    result = []
+    for i in range(20):
+        result.append({"t": (start + timedelta(minutes=i)).isoformat(), "o": 99.6,
+                       "h": 100 if i < 15 else 101.2, "l": 99 if i < 15 else 99.7,
+                       "c": 99.8 if i < 15 else (101 if i == 19 else 99.9), "v": 200})
+    return result
+
+
+class Broker:
+    def __init__(self):
+        self.now = NOW
+        self.orders = {}
+        self.positions = []
+        self.market = True
+        self.fail_submit = False
+        self.post_count = 0
+        self.option_time = NOW - timedelta(seconds=3)
+        self.other_orders = []
+        self.bars = bars()
+
+    def __call__(self, method, url, body, missing_ok):
+        if url.endswith("/v2/account"):
+            return {"id": "paper-account-1", "equity": "5000", "last_equity": "5000",
+                    "buying_power": "5000"}
+        if url.endswith("/v2/clock"):
+            return {"is_open": self.market}
+        if url.endswith("/v2/positions"):
+            return self.positions
+        if "/v2/orders:by_client_order_id?" in url:
+            from urllib.parse import parse_qs, urlparse
+            return self.orders.get(parse_qs(urlparse(url).query)["client_order_id"][0])
+        if "/v2/orders?" in url:
+            return self.other_orders + [o for o in self.orders.values() if o["status"] not in
+                                        ("filled", "canceled", "rejected")]
+        if "/v2/stocks/bars?" in url:
+            return {"bars": {"SPY": self.bars}, "next_page_token": None}
+        if "/v2/stocks/SPY/quotes/latest?" in url:
+            return {"quote": {"t": (self.now - timedelta(seconds=2)).isoformat(),
+                              "bp": 100.98, "ap": 101.02}}
+        if "/v2/options/contracts?" in url:
+            return {"option_contracts": [{"symbol": CONTRACT, "underlying_symbol": "SPY",
+                     "type": "call", "status": "active", "tradable": True,
+                     "multiplier": "100", "strike_price": "100", "expiration_date": "2026-11-25"}]}
+        if "/v1beta1/options/quotes/latest?" in url:
+            return {"quotes": {CONTRACT: {"t": self.option_time.isoformat(),
+                                          "bp": 1.19, "ap": 1.21, "bs": 50, "as": 50}}}
+        if method == "POST" and url.endswith("/v2/orders"):
+            self.post_count += 1
+            order = {**body, "id": f"broker-order-{self.post_count}", "status": "new",
+                     "filled_qty": "0"}
+            self.orders[body["client_order_id"]] = order
+            if self.fail_submit:
+                raise TimeoutError("broker response lost after acceptance")
+            return order
+        if method == "DELETE" and "/v2/orders/" in url:
+            return None
+        raise AssertionError((method, url))
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ledger = Ledger(Path(self.tmp.name) / "test.sqlite")
+        self.broker = Broker()
+        self.config = Config(enabled=True)
+        self.service = PaperService(Alpaca("test", "test", self.broker), self.ledger,
+                                    self.config, clock=lambda: self.broker.now)
+
+    def tearDown(self):
+        self.ledger.close()
+        self.tmp.cleanup()
+
+    def test_entry_reconcile_exit_and_exact_link(self):
+        self.assertEqual(self.service.step(), "entry_submitted")
+        self.assertEqual(self.broker.post_count, 1)
+        entry = next(iter(self.broker.orders.values()))
+        self.assertEqual(entry["type"], "limit")
+        self.assertEqual(entry["side"], "buy")
+        entry["status"] = "filled"
+        entry["filled_qty"] = "1"
+        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1"}]
+        self.broker.bars.append({"t": "2026-11-23T14:50:00+00:00", "o": 101, "h": 101,
+                                 "l": 99.2, "c": 99.5, "v": 100})
+        self.broker.now += timedelta(minutes=1)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.broker.post_count, 2)
+        exit_order = list(self.broker.orders.values())[-1]
+        self.assertEqual(exit_order["side"], "sell")
+        self.assertEqual(exit_order["type"], "market")
+        exit_order["status"] = "filled"
+        self.broker.positions = []
+        self.broker.now += timedelta(seconds=15)
+        self.service.step()
+        links = [r for r in self.ledger.rows(component="broker") if r["kind"] == "order_link"]
+        self.assertEqual(len(links), 1)
+        self.assertEqual(links[0]["payload"]["entry_order_ids"], [entry["id"]])
+        self.assertEqual(links[0]["payload"]["exit_order_ids"], [exit_order["id"]])
+
+    def test_uncertain_post_never_retries_even_if_broker_has_order(self):
+        self.broker.fail_submit = True
+        with self.assertRaises(SafetyHalt):
+            self.service.step()
+        self.assertEqual(self.broker.post_count, 1)
+        self.broker.fail_submit = False
+        self.assertEqual(self.service.step(), "waiting_for_entry_fill")
+        self.assertEqual(self.broker.post_count, 1)
+
+    def test_missing_reserved_order_halts(self):
+        State(self.ledger).reserve("SPY:2026-11-23:orb", "entry", CONTRACT, 1,
+                                   {"stop": 99, "target": 102, "signal_at": NOW.isoformat()}, NOW)
+        with self.assertRaisesRegex(SafetyHalt, "manual reconciliation"):
+            self.service.step()
+        self.assertEqual(self.broker.post_count, 0)
+
+    def test_stale_option_quote_and_foreign_position_block_entry(self):
+        self.broker.option_time -= timedelta(minutes=2)
+        with self.assertRaisesRegex(SafetyHalt, "stale"):
+            self.service.step()
+        self.assertEqual(self.broker.post_count, 0)
+        self.broker.positions = [{"symbol": "AAPL", "qty": "1"}]
+        with self.assertRaisesRegex(SafetyHalt, "outside positions"):
+            self.service.step()
+
+    def test_disabled_still_records_candidate(self):
+        self.service.config = Config(enabled=False)
+        self.assertEqual(self.service.step(), "observation_only")
+        self.assertEqual(self.broker.post_count, 0)
+        self.assertEqual(len([r for r in self.ledger.rows(component="entry")
+                              if r["kind"] == "candidate"]), 1)
+
+    def test_no_lookahead_and_missing_minute_abstains(self):
+        self.assertIsNone(opening_signal(bars()[:19], NOW))
+        self.assertIsNone(opening_signal(bars()[:10] + bars()[11:], NOW))
+        plan = opening_signal(bars(), NOW)
+        self.assertEqual(plan["signal_at"], "2026-11-23T14:50:00+00:00")
+        self.assertFalse(plan["late"])
+
+    def test_health_probe_reports_stale_and_errors(self):
+        path = Path(self.tmp.name) / "test.sqlite"
+        self.assertFalse(status(path, now=NOW)["healthy"])
+        self.service.state.meta("paper_heartbeat", NOW.isoformat())
+        self.service.state.meta("paper_health", "position_open")
+        self.assertTrue(status(path, now=NOW)["healthy"])
+        self.assertFalse(status(path, now=NOW + timedelta(minutes=2))["healthy"])
+        self.service.state.meta("paper_health", "error:SafetyHalt")
+        self.assertFalse(status(path, now=NOW)["healthy"])
+
+    def test_watchdog_sends_one_alert_per_five_minutes(self):
+        alerts = []
+        db = Path(self.tmp.name) / "test.sqlite"
+        state = Path(self.tmp.name) / "watchdog.json"
+        check(db, state, now=NOW, send=alerts.append)
+        check(db, state, now=NOW + timedelta(minutes=1), send=alerts.append)
+        self.assertEqual(len(alerts), 1)
+        check(db, state, now=NOW + timedelta(minutes=6), send=alerts.append)
+        self.assertEqual(len(alerts), 2)
+
+    def test_live_endpoint_configuration_is_rejected(self):
+        with patch.dict("os.environ", {"ALPACA_PAPER_ENDPOINT": "https://api.alpaca.markets"}):
+            with self.assertRaises(SafetyHalt):
+                Config.environment()
+
+
+if __name__ == "__main__":
+    unittest.main()

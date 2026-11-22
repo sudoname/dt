@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def load_paper_env(path=ROOT / ".env"):
-    """Read only the two paper keys, without replacing process environment."""
+    """Read only allowlisted paper settings, without replacing process environment."""
     if not Path(path).exists():
         return
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -35,7 +35,12 @@ def load_paper_env(path=ROOT / ".env"):
             continue
         key, value = line.split("=", 1)
         key = key.strip()
-        if key in ("ALPACA_API_KEY", "ALPACA_SECRET_KEY") and value.strip():
+        allowed = {"ALPACA_API_KEY", "ALPACA_SECRET_KEY", "ALPACA_PAPER_ENDPOINT",
+                   "PAPER_EXPECTED_ACCOUNT_ID", "PAPER_ORDERS_ENABLED", "PAPER_STOCK_FEED",
+                   "PAPER_OPTION_FEED", "PAPER_MAX_QUOTE_AGE_SECONDS", "PAPER_POLL_SECONDS",
+                   "PAPER_MAX_PREMIUM", "PAPER_MAX_DAILY_LOSS", "PAPER_MAX_SPREAD_RATIO",
+                   "PAPER_ENTRY_BUFFER", "PAPER_ENTRY_ORDER_AGE_SECONDS", "PAPER_ALERT_WEBHOOK_URL"}
+        if key in allowed and value.strip():
             os.environ.setdefault(key, value.strip().strip('"').strip("'"))
 
 

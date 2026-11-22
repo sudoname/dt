@@ -1,0 +1,19 @@
+[Unit]
+Description=SPY opening range Alpaca paper research service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dt
+WorkingDirectory=/opt/dt
+EnvironmentFile=-/etc/dt11-paper.env
+ExecStart=/opt/dt/.venv/bin/python -u /opt/dt/paper_service.py
+Restart=always
+RestartSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

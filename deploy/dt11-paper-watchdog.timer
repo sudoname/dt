@@ -1,0 +1,10 @@
+[Unit]
+Description=Check SPY Alpaca paper service each minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Unit=dt11-paper-watchdog.service
+
+[Install]
+WantedBy=timers.target

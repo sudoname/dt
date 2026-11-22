@@ -35,11 +35,12 @@ class ForwardTests(unittest.TestCase):
     def test_env_file_only_loads_paper_keys(self):
         path = os.path.join(self.tmp.name, ".env")
         with open(path, "w") as fh:
-            fh.write("ALPACA_API_KEY=paper_key\nALPACA_SECRET_KEY=paper_secret\nLIVE_TOKEN=ignore\n")
+            fh.write("ALPACA_API_KEY=paper_key\nALPACA_SECRET_KEY=paper_secret\nPAPER_ORDERS_ENABLED=1\nLIVE_TOKEN=ignore\n")
         with patch.dict(os.environ, {}, clear=True):
             load_paper_env(path)
             self.assertEqual(os.getenv("ALPACA_API_KEY"), "paper_key")
             self.assertEqual(os.getenv("ALPACA_SECRET_KEY"), "paper_secret")
+            self.assertEqual(os.getenv("PAPER_ORDERS_ENABLED"), "1")
             self.assertIsNone(os.getenv("LIVE_TOKEN"))
 
     def test_public_capture_is_first_seen_and_completed_only(self):

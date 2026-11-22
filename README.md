@@ -1,18 +1,20 @@
 # Day Trader 11 Lab
 
-An isolated, offline evaluation of [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) at commit `3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd`. The pinned MIT-licensed snapshot is in `vendor/`, including its license, fixtures, and tests. This lab does not import Oracle or connect to a broker.
+An isolated offline evaluation of [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) at commit `3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd`, plus an optional separate Alpaca **paper-only** forward service. The pinned MIT-licensed snapshot is in `vendor/`, including its license, fixtures, and tests. The offline runner does not import Oracle or connect to a broker.
 
 ## Run
 
-From this directory, with Python 3.10+:
+On Windows, extract the ZIP **into `C:\Users\yomi\dt\`**. The archive has no enclosing `day-trader-11-lab` directory. Your files should be `C:\Users\yomi\dt\run_lab.py`, `C:\Users\yomi\dt\.env`, `C:\Users\yomi\dt\vendor\`, and so on. From that directory, with Python 3.10+:
 
 ```bash
-python3 run_lab.py
+python run_lab.py
 ```
+
+On Linux/macOS, use `python3 run_lab.py` from the extracted directory.
 
 This executes the vendor's offline tests and our timing/cost/collector tests, then writes `results/validation.json`, individual SPY trades in `results/spy_orb.json`, and the visual `results/decision_map.svg`. No API keys or network calls are needed for this command. The broker component is tested by mocked unit tests only. Do not run `vendor/trader-broker/ticket.py` with a live connector as part of this evaluation.
 
-`FORWARD.md` explains the optional read-only public and Alpaca **paper** collectors, per-component event capture, alert-condition recording and exact-order fill audit. The optional `forward_capture.py` commands can use network access, but `run_lab.py` never does. Forward runtime files stay local and are not bundled when the archive is updated.
+`FORWARD.md` explains the optional read-only collectors and exact-order fill audit. [PAPER.md](PAPER.md) describes the separate Alpaca paper-only SPY options service, persistent order and position reconciliation, risk limits, health monitoring, alert webhook, and process installation. It observes by default; paper order submission requires `PAPER_ORDERS_ENABLED=1` in the private server environment. `run_lab.py` never calls a broker. Forward runtime files remain private.
 
 ## Eleven-part coverage
 
@@ -25,8 +27,8 @@ This executes the vendor's offline tests and our timing/cost/collector tests, th
 | Time Machine | Vendor 10,000-path TSLA fixture tests | Prospective calibration of probabilities on future decisions |
 | Risk | Vendor rule tests; $50 planned-loss sizing | Broker buying power and account-state snapshots |
 | Budget | Vendor share-sizing tests; fixed $5,000 capital in SPY replay | Account-size and fees from the intended paper account |
-| Broker | Mocked vendor ticket tests only | Paper order IDs, partial fills, cancel and fee reconciliation |
-| Alerts | Vendor alert tests | Alert delivery time and response outcome |
+| Broker | Mocked vendor tickets; separate paper service records real paper order IDs, partial fills and cancels | Broker fill and fee reconciliation over future sessions |
+| Alerts | Vendor alert tests; paper health probe and optional webhook | Alert response and delivery outcomes over future sessions |
 | Analyst | Vendor XBRL fixture tests | Publication timestamps, earnings and event controls |
 | Pelosi | Vendor archived filing tests | Filing publication timestamps and lag-aware outcome study |
 
