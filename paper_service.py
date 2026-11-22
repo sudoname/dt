@@ -468,7 +468,8 @@ class PaperService:
             option_bid = None
             try:
                 option_bid, _option_ask = self.option_quote(entry["contract"], now, candidate)
-            except SafetyHalt as exc:
+            except Exception as exc:
+                # A quote API outage must not leave a held option unmanaged.
                 self.event("risk", "position_quote_unavailable", {"reason": str(exc)}, candidate)
             if not pos:
                 if exits:

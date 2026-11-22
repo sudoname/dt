@@ -37,6 +37,7 @@ class Broker:
         self.option_time = NOW - timedelta(seconds=3)
         self.option_bid = 1.19
         self.option_ask = 1.21
+        self.option_outage = False
         self.stock_bid = 100.98
         self.stock_ask = 101.02
         self.other_orders = []
@@ -67,6 +68,8 @@ class Broker:
                      "underlying_symbol": "SPY", "type": direction, "status": "active", "tradable": True,
                      "multiplier": "100", "strike_price": "100", "expiration_date": "2026-11-25"}]}
         if "/v1beta1/options/quotes/latest?" in url:
+            if self.option_outage:
+                raise RuntimeError("quote API unavailable")
             symbol = PUT if "SPY261125P" in url else CONTRACT
             return {"quotes": {symbol: {"t": self.option_time.isoformat(),
                       "bp": self.option_bid, "ap": self.option_ask, "bs": 50, "as": 50}}}
@@ -227,6 +230,15 @@ class ServiceTests(unittest.TestCase):
         self.service.step()
         self.fill_entry()
         self.broker.now += timedelta(minutes=1)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "option_quote_stale")
+
+    def test_quote_api_outage_requests_protective_sell(self):
+        self.service.step()
+        self.fill_entry()
+        self.broker.option_outage = True
+        self.advance_quote(15, 1.20)
         self.assertEqual(self.service.step(), "exit_submitted")
         self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
                          "option_quote_stale")
