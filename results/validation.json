@@ -1,0 +1,145 @@
+{
+  "upstream_repo": "Jakeschincariol/day-trader-skill",
+  "upstream_commit": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+  "upstream_offline_tests_passed": 315,
+  "lab_tests_passed": 12,
+  "spy_data_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "spy_summaries": {
+    "development": {
+      "sessions": 449,
+      "trades": 263,
+      "targets": 137,
+      "stops": 125,
+      "flats": 1,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 181.03,
+          "avg_pnl": 0.69,
+          "mean_per_session_95ci": [
+            -0.311,
+            1.078
+          ],
+          "wins": 138
+        },
+        "5": {
+          "net_pnl": -1577.35,
+          "avg_pnl": -6.0,
+          "mean_per_session_95ci": [
+            -4.293,
+            -2.828
+          ],
+          "wins": 79
+        },
+        "10": {
+          "net_pnl": -2809.74,
+          "avg_pnl": -10.68,
+          "mean_per_session_95ci": [
+            -7.142,
+            -5.478
+          ],
+          "wins": 29
+        },
+        "20": {
+          "net_pnl": -5274.51,
+          "avg_pnl": -20.06,
+          "mean_per_session_95ci": [
+            -12.889,
+            -10.711
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "holdout": {
+      "sessions": 49,
+      "trades": 28,
+      "targets": 16,
+      "stops": 9,
+      "flats": 3,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 118.04,
+          "avg_pnl": 4.22,
+          "mean_per_session_95ci": [
+            -0.123,
+            5.011
+          ],
+          "wins": 19
+        },
+        "5": {
+          "net_pnl": -72.57,
+          "avg_pnl": -2.59,
+          "mean_per_session_95ci": [
+            -4.014,
+            0.968
+          ],
+          "wins": 15
+        },
+        "10": {
+          "net_pnl": -207.18,
+          "avg_pnl": -7.4,
+          "mean_per_session_95ci": [
+            -6.942,
+            -1.65
+          ],
+          "wins": 7
+        },
+        "20": {
+          "net_pnl": -476.4,
+          "avg_pnl": -17.01,
+          "mean_per_session_95ci": [
+            -13.201,
+            -6.307
+          ],
+          "wins": 0
+        }
+      }
+    },
+    "all": {
+      "sessions": 498,
+      "trades": 291,
+      "targets": 153,
+      "stops": 134,
+      "flats": 4,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 299.07,
+          "avg_pnl": 1.03,
+          "mean_per_session_95ci": [
+            -0.07,
+            1.291
+          ],
+          "wins": 157
+        },
+        "5": {
+          "net_pnl": -1649.93,
+          "avg_pnl": -5.67,
+          "mean_per_session_95ci": [
+            -4.039,
+            -2.624
+          ],
+          "wins": 94
+        },
+        "10": {
+          "net_pnl": -3016.92,
+          "avg_pnl": -10.37,
+          "mean_per_session_95ci": [
+            -6.881,
+            -5.279
+          ],
+          "wins": 36
+        },
+        "20": {
+          "net_pnl": -5750.91,
+          "avg_pnl": -19.76,
+          "mean_per_session_95ci": [
+            -12.642,
+            -10.485
+          ],
+          "wins": 3
+        }
+      }
+    }
+  },
+  "boundary": "Price-only SPY test; no option fills, live broker orders or news/disclosure backtest"
+}

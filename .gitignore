@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+data/forward_evidence.sqlite*
+results/forward_audit.json
+results/forward_events.jsonl

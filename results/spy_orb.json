@@ -1,0 +1,5390 @@
+{
+  "input": "data/spy_1min.csv",
+  "input_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "sessions_complete": 498,
+  "sessions_excluded": 6,
+  "holdout_start": "2026-01-01",
+  "initial_cash": 5000.0,
+  "max_planned_loss_per_trade": 50.0,
+  "fee_per_side": 1.0,
+  "entry_rule": "first completed 5m close above first 15m high by 11:00 ET; next 1m open",
+  "exit_rule": "range midpoint stop, 1R target, stop-first intraminute, flat 15:55 ET",
+  "cost_note": "bps per side is assumed underlying spread/slippage; no options prices or broker fills",
+  "summaries": {
+    "development": {
+      "sessions": 449,
+      "trades": 263,
+      "targets": 137,
+      "stops": 125,
+      "flats": 1,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 181.03,
+          "avg_pnl": 0.69,
+          "mean_per_session_95ci": [
+            -0.311,
+            1.078
+          ],
+          "wins": 138
+        },
+        "5": {
+          "net_pnl": -1577.35,
+          "avg_pnl": -6.0,
+          "mean_per_session_95ci": [
+            -4.293,
+            -2.828
+          ],
+          "wins": 79
+        },
+        "10": {
+          "net_pnl": -2809.74,
+          "avg_pnl": -10.68,
+          "mean_per_session_95ci": [
+            -7.142,
+            -5.478
+          ],
+          "wins": 29
+        },
+        "20": {
+          "net_pnl": -5274.51,
+          "avg_pnl": -20.06,
+          "mean_per_session_95ci": [
+            -12.889,
+            -10.711
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "holdout": {
+      "sessions": 49,
+      "trades": 28,
+      "targets": 16,
+      "stops": 9,
+      "flats": 3,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 118.04,
+          "avg_pnl": 4.22,
+          "mean_per_session_95ci": [
+            -0.123,
+            5.011
+          ],
+          "wins": 19
+        },
+        "5": {
+          "net_pnl": -72.57,
+          "avg_pnl": -2.59,
+          "mean_per_session_95ci": [
+            -4.014,
+            0.968
+          ],
+          "wins": 15
+        },
+        "10": {
+          "net_pnl": -207.18,
+          "avg_pnl": -7.4,
+          "mean_per_session_95ci": [
+            -6.942,
+            -1.65
+          ],
+          "wins": 7
+        },
+        "20": {
+          "net_pnl": -476.4,
+          "avg_pnl": -17.01,
+          "mean_per_session_95ci": [
+            -13.201,
+            -6.307
+          ],
+          "wins": 0
+        }
+      }
+    },
+    "all": {
+      "sessions": 498,
+      "trades": 291,
+      "targets": 153,
+      "stops": 134,
+      "flats": 4,
+      "by_cost_bps_per_side": {
+        "0": {
+          "net_pnl": 299.07,
+          "avg_pnl": 1.03,
+          "mean_per_session_95ci": [
+            -0.07,
+            1.291
+          ],
+          "wins": 157
+        },
+        "5": {
+          "net_pnl": -1649.93,
+          "avg_pnl": -5.67,
+          "mean_per_session_95ci": [
+            -4.039,
+            -2.624
+          ],
+          "wins": 94
+        },
+        "10": {
+          "net_pnl": -3016.92,
+          "avg_pnl": -10.37,
+          "mean_per_session_95ci": [
+            -6.881,
+            -5.279
+          ],
+          "wins": 36
+        },
+        "20": {
+          "net_pnl": -5750.91,
+          "avg_pnl": -19.76,
+          "mean_per_session_95ci": [
+            -12.642,
+            -10.485
+          ],
+          "wins": 3
+        }
+      }
+    }
+  },
+  "trades": [
+    {
+      "date": "2024-03-12",
+      "entry_at_et": "10:25",
+      "exit_at_et": "14:32",
+      "entry": 514.69,
+      "stop": 512.585,
+      "target": 516.795,
+      "exit": 516.795,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 18.945,
+        "5": 12.303318,
+        "10": 7.661635,
+        "20": -1.62173
+      }
+    },
+    {
+      "date": "2024-03-15",
+      "entry_at_et": "10:50",
+      "exit_at_et": "11:08",
+      "entry": 511.58,
+      "stop": 510.57,
+      "target": 512.59,
+      "exit": 510.57,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -9.09,
+        "5": -15.689675,
+        "10": -20.28935,
+        "20": -29.4887
+      }
+    },
+    {
+      "date": "2024-03-18",
+      "entry_at_et": "10:20",
+      "exit_at_et": "11:34",
+      "entry": 514.89,
+      "stop": 514.045,
+      "target": 515.735,
+      "exit": 514.045,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.605,
+        "5": -14.235207,
+        "10": -18.865415,
+        "20": -28.12583
+      }
+    },
+    {
+      "date": "2024-03-19",
+      "entry_at_et": "10:45",
+      "exit_at_et": "11:31",
+      "entry": 512.31,
+      "stop": 511.64,
+      "target": 512.98,
+      "exit": 512.98,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.03,
+        "5": -0.583805,
+        "10": -5.19761,
+        "20": -14.42522
+      }
+    },
+    {
+      "date": "2024-03-20",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:36",
+      "entry": 516.12,
+      "stop": 515.6,
+      "target": 516.64,
+      "exit": 515.6,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.68,
+        "5": -11.32274,
+        "10": -15.96548,
+        "20": -25.25096
+      }
+    },
+    {
+      "date": "2024-03-25",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:21",
+      "entry": 520.4,
+      "stop": 519.985,
+      "target": 520.815,
+      "exit": 520.815,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.735,
+        "5": -2.950467,
+        "10": -7.635935,
+        "20": -17.00687
+      }
+    },
+    {
+      "date": "2024-03-28",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:59",
+      "entry": 523.35,
+      "stop": 523.058,
+      "target": 523.642,
+      "exit": 523.058,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -2.628,
+        "5": -9.336836,
+        "10": -14.045672,
+        "20": -23.463344
+      }
+    },
+    {
+      "date": "2024-04-03",
+      "entry_at_et": "10:05",
+      "exit_at_et": "15:15",
+      "entry": 519.98,
+      "stop": 518.1225,
+      "target": 521.8375,
+      "exit": 518.1225,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -16.7175,
+        "5": -23.388961,
+        "10": -28.060422,
+        "20": -37.403345
+      }
+    },
+    {
+      "date": "2024-04-05",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:56",
+      "entry": 516.25,
+      "stop": 514.765,
+      "target": 517.735,
+      "exit": 517.735,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.365,
+        "5": 6.712068,
+        "10": 2.059135,
+        "20": -7.24673
+      }
+    },
+    {
+      "date": "2024-04-08",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:36",
+      "entry": 519.53,
+      "stop": 518.685,
+      "target": 520.375,
+      "exit": 518.685,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.605,
+        "5": -14.276968,
+        "10": -18.948935,
+        "20": -28.29287
+      }
+    },
+    {
+      "date": "2024-04-10",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:34",
+      "entry": 514.44,
+      "stop": 513.46,
+      "target": 515.42,
+      "exit": 515.42,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.82,
+        "5": 2.18563,
+        "10": -2.44874,
+        "20": -11.71748
+      }
+    },
+    {
+      "date": "2024-04-12",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 515.34,
+      "stop": 514.695,
+      "target": 515.985,
+      "exit": 514.695,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.805,
+        "5": -12.440157,
+        "10": -17.075315,
+        "20": -26.34563
+      }
+    },
+    {
+      "date": "2024-04-18",
+      "entry_at_et": "10:35",
+      "exit_at_et": "11:17",
+      "entry": 502.48,
+      "stop": 500.905,
+      "target": 504.055,
+      "exit": 504.055,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 14.175,
+        "5": 7.645593,
+        "10": 3.116185,
+        "20": -5.94263
+      }
+    },
+    {
+      "date": "2024-04-23",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:21",
+      "entry": 502.88,
+      "stop": 501.7925,
+      "target": 503.9675,
+      "exit": 503.9675,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.7875,
+        "5": 3.256686,
+        "10": -1.274127,
+        "20": -10.335755
+      }
+    },
+    {
+      "date": "2024-04-25",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:41",
+      "entry": 499.52,
+      "stop": 498.8401,
+      "target": 500.1999,
+      "exit": 498.8401,
+      "outcome": "stop",
+      "shares": 10,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.7995,
+        "5": -13.7913,
+        "10": -18.7831,
+        "20": -28.766701
+      }
+    },
+    {
+      "date": "2024-04-26",
+      "entry_at_et": "09:55",
+      "exit_at_et": "11:03",
+      "entry": 507.98,
+      "stop": 506.585,
+      "target": 509.375,
+      "exit": 509.375,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 12.555,
+        "5": 5.976903,
+        "10": 1.398805,
+        "20": -7.75739
+      }
+    },
+    {
+      "date": "2024-05-03",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 511.38,
+      "stop": 510.5,
+      "target": 512.26,
+      "exit": 510.5,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.92,
+        "5": -14.51846,
+        "10": -19.11692,
+        "20": -28.31384
+      }
+    },
+    {
+      "date": "2024-05-06",
+      "entry_at_et": "09:50",
+      "exit_at_et": "12:20",
+      "entry": 514.27,
+      "stop": 513.7787,
+      "target": 514.7613,
+      "exit": 513.7787,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.42125,
+        "5": -11.047469,
+        "10": -15.673689,
+        "20": -24.926128
+      }
+    },
+    {
+      "date": "2024-05-07",
+      "entry_at_et": "10:55",
+      "exit_at_et": "11:00",
+      "entry": 517.95,
+      "stop": 517.63,
+      "target": 518.27,
+      "exit": 518.27,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 2.88,
+        "5": -3.78299,
+        "10": -8.44598,
+        "20": -17.77196
+      }
+    },
+    {
+      "date": "2024-05-08",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:28",
+      "entry": 516.29,
+      "stop": 515.5375,
+      "target": 517.0425,
+      "exit": 517.0425,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.7725,
+        "5": 0.122504,
+        "10": -4.527492,
+        "20": -13.827485
+      }
+    },
+    {
+      "date": "2024-05-09",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:37",
+      "entry": 517.96,
+      "stop": 517.2475,
+      "target": 518.6725,
+      "exit": 518.6725,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.4125,
+        "5": -0.252346,
+        "10": -4.917192,
+        "20": -14.246885
+      }
+    },
+    {
+      "date": "2024-05-14",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:17",
+      "entry": 521.8597,
+      "stop": 521.28,
+      "target": 522.4394,
+      "exit": 521.28,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.2173,
+        "5": -11.911429,
+        "10": -16.605557,
+        "20": -25.993815
+      }
+    },
+    {
+      "date": "2024-05-15",
+      "entry_at_et": "10:40",
+      "exit_at_et": "11:08",
+      "entry": 526.925,
+      "stop": 526.255,
+      "target": 527.595,
+      "exit": 527.595,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.03,
+        "5": -0.71534,
+        "10": -5.46068,
+        "20": -14.95136
+      }
+    },
+    {
+      "date": "2024-05-16",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:19",
+      "entry": 530.36,
+      "stop": 530.095,
+      "target": 530.625,
+      "exit": 530.625,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 2.385,
+        "5": -4.389432,
+        "10": -9.163865,
+        "20": -18.71273
+      }
+    },
+    {
+      "date": "2024-05-17",
+      "entry_at_et": "10:35",
+      "exit_at_et": "11:02",
+      "entry": 529.26,
+      "stop": 528.84,
+      "target": 529.68,
+      "exit": 528.84,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.78,
+        "5": -10.54145,
+        "10": -15.3029,
+        "20": -24.8258
+      }
+    },
+    {
+      "date": "2024-05-20",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:54",
+      "entry": 530.46,
+      "stop": 529.865,
+      "target": 531.055,
+      "exit": 531.055,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.355,
+        "5": -1.421817,
+        "10": -6.198635,
+        "20": -15.75227
+      }
+    },
+    {
+      "date": "2024-05-21",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:36",
+      "entry": 529.86,
+      "stop": 529.39,
+      "target": 530.33,
+      "exit": 530.33,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.23,
+        "5": -2.540855,
+        "10": -7.31171,
+        "20": -16.85342
+      }
+    },
+    {
+      "date": "2024-05-22",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:44",
+      "entry": 531.085,
+      "stop": 530.8527,
+      "target": 531.3173,
+      "exit": 530.8527,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -2.0907,
+        "5": -8.86942,
+        "10": -13.648139,
+        "20": -23.205579
+      }
+    },
+    {
+      "date": "2024-05-24",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:27",
+      "entry": 528.19,
+      "stop": 527.6875,
+      "target": 528.6925,
+      "exit": 528.6925,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.5225,
+        "5": -2.233471,
+        "10": -6.989442,
+        "20": -16.501385
+      }
+    },
+    {
+      "date": "2024-05-29",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:25",
+      "entry": 526.33,
+      "stop": 525.7225,
+      "target": 526.9375,
+      "exit": 526.9375,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.4675,
+        "5": -1.272204,
+        "10": -6.011907,
+        "20": -15.491315
+      }
+    },
+    {
+      "date": "2024-06-04",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:06",
+      "entry": 527.01,
+      "stop": 526.275,
+      "target": 527.745,
+      "exit": 526.275,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.615,
+        "5": -13.354782,
+        "10": -18.094565,
+        "20": -27.57413
+      }
+    },
+    {
+      "date": "2024-06-05",
+      "entry_at_et": "10:35",
+      "exit_at_et": "11:04",
+      "entry": 530.9099,
+      "stop": 530.345,
+      "target": 531.4748,
+      "exit": 531.4748,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.0841,
+        "5": -1.696631,
+        "10": -6.477362,
+        "20": -16.038825
+      }
+    },
+    {
+      "date": "2024-06-07",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:18",
+      "entry": 533.87,
+      "stop": 533.1825,
+      "target": 534.5575,
+      "exit": 534.5575,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.1875,
+        "5": -0.620424,
+        "10": -5.428347,
+        "20": -15.044195
+      }
+    },
+    {
+      "date": "2024-06-10",
+      "entry_at_et": "10:10",
+      "exit_at_et": "11:23",
+      "entry": 533.57,
+      "stop": 532.955,
+      "target": 534.185,
+      "exit": 534.185,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.535,
+        "5": -1.269897,
+        "10": -6.074795,
+        "20": -15.68459
+      }
+    },
+    {
+      "date": "2024-06-11",
+      "entry_at_et": "10:45",
+      "exit_at_et": "12:22",
+      "entry": 534.27,
+      "stop": 533.605,
+      "target": 534.935,
+      "exit": 533.605,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.985,
+        "5": -12.790437,
+        "10": -17.595875,
+        "20": -27.20675
+      }
+    },
+    {
+      "date": "2024-06-12",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:27",
+      "entry": 542.86,
+      "stop": 541.945,
+      "target": 543.775,
+      "exit": 543.775,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.235,
+        "5": 1.345143,
+        "10": -3.544715,
+        "20": -13.32443
+      }
+    },
+    {
+      "date": "2024-06-17",
+      "entry_at_et": "10:10",
+      "exit_at_et": "11:00",
+      "entry": 542.55,
+      "stop": 542.025,
+      "target": 543.075,
+      "exit": 543.075,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.725,
+        "5": -2.160313,
+        "10": -7.045625,
+        "20": -16.81625
+      }
+    },
+    {
+      "date": "2024-06-20",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:08",
+      "entry": 550.02,
+      "stop": 549.385,
+      "target": 550.655,
+      "exit": 549.385,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.715,
+        "5": -12.662322,
+        "10": -17.609645,
+        "20": -27.50429
+      }
+    },
+    {
+      "date": "2024-06-24",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:08",
+      "entry": 545.34,
+      "stop": 544.135,
+      "target": 546.545,
+      "exit": 546.545,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.845,
+        "5": 3.931518,
+        "10": -0.981965,
+        "20": -10.80893
+      }
+    },
+    {
+      "date": "2024-06-26",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:08",
+      "entry": 544.08,
+      "stop": 543.55,
+      "target": 544.61,
+      "exit": 544.61,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.77,
+        "5": -2.129105,
+        "10": -7.02821,
+        "20": -16.82642
+      }
+    },
+    {
+      "date": "2024-06-27",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:49",
+      "entry": 546.87,
+      "stop": 546.07,
+      "target": 547.67,
+      "exit": 546.07,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.2,
+        "5": -14.11823,
+        "10": -19.03646,
+        "20": -28.87292
+      }
+    },
+    {
+      "date": "2024-06-28",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:02",
+      "entry": 548.03,
+      "stop": 547.305,
+      "target": 548.755,
+      "exit": 548.755,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.525,
+        "5": -0.410533,
+        "10": -5.346065,
+        "20": -15.21713
+      }
+    },
+    {
+      "date": "2024-07-02",
+      "entry_at_et": "10:55",
+      "exit_at_et": "13:50",
+      "entry": 545.86,
+      "stop": 544.665,
+      "target": 547.055,
+      "exit": 547.055,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.755,
+        "5": 3.836883,
+        "10": -1.081235,
+        "20": -10.91747
+      }
+    },
+    {
+      "date": "2024-07-05",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:06",
+      "entry": 552.54,
+      "stop": 551.955,
+      "target": 553.125,
+      "exit": 551.955,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.265,
+        "5": -12.235227,
+        "10": -17.205455,
+        "20": -27.14591
+      }
+    },
+    {
+      "date": "2024-07-10",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:36",
+      "entry": 557.61,
+      "stop": 557.055,
+      "target": 558.165,
+      "exit": 557.055,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.44,
+        "5": -10.89866,
+        "10": -15.35732,
+        "20": -24.27464
+      }
+    },
+    {
+      "date": "2024-07-11",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:11",
+      "entry": 562.3,
+      "stop": 561.59,
+      "target": 563.01,
+      "exit": 561.59,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.68,
+        "5": -12.17556,
+        "10": -16.67112,
+        "20": -25.66224
+      }
+    },
+    {
+      "date": "2024-07-12",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:58",
+      "entry": 558.28,
+      "stop": 557.675,
+      "target": 558.885,
+      "exit": 558.885,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.84,
+        "5": -1.62866,
+        "10": -6.09732,
+        "20": -15.03464
+      }
+    },
+    {
+      "date": "2024-07-15",
+      "entry_at_et": "10:35",
+      "exit_at_et": "10:57",
+      "entry": 563.04,
+      "stop": 562.345,
+      "target": 563.735,
+      "exit": 563.735,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.56,
+        "5": -0.9471,
+        "10": -5.4542,
+        "20": -14.4684
+      }
+    },
+    {
+      "date": "2024-07-17",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 560.38,
+      "stop": 559.47,
+      "target": 561.29,
+      "exit": 559.47,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.28,
+        "5": -13.7594,
+        "10": -18.2388,
+        "20": -27.1976
+      }
+    },
+    {
+      "date": "2024-07-18",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:31",
+      "entry": 559.0306,
+      "stop": 558.43,
+      "target": 559.6312,
+      "exit": 558.43,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.8048,
+        "5": -11.274642,
+        "10": -15.744485,
+        "20": -24.68417
+      }
+    },
+    {
+      "date": "2024-07-22",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:57",
+      "entry": 554.3,
+      "stop": 553.1175,
+      "target": 555.4825,
+      "exit": 553.1175,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.6425,
+        "5": -17.625879,
+        "10": -22.609257,
+        "20": -32.576015
+      }
+    },
+    {
+      "date": "2024-07-23",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:45",
+      "entry": 555.74,
+      "stop": 554.895,
+      "target": 556.585,
+      "exit": 554.895,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.76,
+        "5": -13.20254,
+        "10": -17.64508,
+        "20": -26.53016
+      }
+    },
+    {
+      "date": "2024-07-25",
+      "entry_at_et": "10:50",
+      "exit_at_et": "10:59",
+      "entry": 541.72,
+      "stop": 540.865,
+      "target": 542.575,
+      "exit": 542.575,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.695,
+        "5": 0.815673,
+        "10": -4.063655,
+        "20": -13.82231
+      }
+    },
+    {
+      "date": "2024-07-26",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:08",
+      "entry": 543.29,
+      "stop": 542.315,
+      "target": 544.265,
+      "exit": 542.315,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -8.775,
+        "5": -15.660222,
+        "10": -20.545445,
+        "20": -30.31589
+      }
+    },
+    {
+      "date": "2024-07-29",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:12",
+      "entry": 546.64,
+      "stop": 545.5,
+      "target": 547.78,
+      "exit": 545.5,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.26,
+        "5": -17.17463,
+        "10": -22.08926,
+        "20": -31.91852
+      }
+    },
+    {
+      "date": "2024-07-31",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:31",
+      "entry": 549.6486,
+      "stop": 548.4199,
+      "target": 550.8773,
+      "exit": 550.8773,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.05785,
+        "5": 4.105484,
+        "10": -0.846883,
+        "20": -10.751615
+      }
+    },
+    {
+      "date": "2024-08-05",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:01",
+      "entry": 516.91,
+      "stop": 513.125,
+      "target": 520.695,
+      "exit": 520.695,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 34.065,
+        "5": 27.395777,
+        "10": 22.726555,
+        "20": 13.38811
+      }
+    },
+    {
+      "date": "2024-08-06",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:25",
+      "entry": 521.685,
+      "stop": 519.23,
+      "target": 524.14,
+      "exit": 524.14,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 22.095,
+        "5": 15.388787,
+        "10": 10.682575,
+        "20": 1.27015
+      }
+    },
+    {
+      "date": "2024-08-07",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:01",
+      "entry": 530.29,
+      "stop": 529.055,
+      "target": 531.525,
+      "exit": 531.525,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.115,
+        "5": 4.336833,
+        "10": -0.441335,
+        "20": -9.99767
+      }
+    },
+    {
+      "date": "2024-08-08",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 524.42,
+      "stop": 523.66,
+      "target": 525.18,
+      "exit": 525.18,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.84,
+        "5": 0.1168,
+        "10": -4.6064,
+        "20": -14.0528
+      }
+    },
+    {
+      "date": "2024-08-09",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:30",
+      "entry": 531.44,
+      "stop": 530.1595,
+      "target": 532.7205,
+      "exit": 530.1595,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -11.52405,
+        "5": -18.301248,
+        "10": -23.078446,
+        "20": -32.632842
+      }
+    },
+    {
+      "date": "2024-08-12",
+      "entry_at_et": "10:35",
+      "exit_at_et": "11:23",
+      "entry": 534.63,
+      "stop": 533.21,
+      "target": 536.05,
+      "exit": 533.21,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.78,
+        "5": -19.58528,
+        "10": -24.39056,
+        "20": -34.00112
+      }
+    },
+    {
+      "date": "2024-08-13",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:06",
+      "entry": 538.12,
+      "stop": 536.985,
+      "target": 539.255,
+      "exit": 536.985,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.215,
+        "5": -17.052972,
+        "10": -21.890945,
+        "20": -31.56689
+      }
+    },
+    {
+      "date": "2024-08-15",
+      "entry_at_et": "10:30",
+      "exit_at_et": "10:48",
+      "entry": 550.4,
+      "stop": 549.585,
+      "target": 551.215,
+      "exit": 551.215,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.335,
+        "5": 0.377733,
+        "10": -4.579535,
+        "20": -14.49407
+      }
+    },
+    {
+      "date": "2024-08-16",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:01",
+      "entry": 552.4,
+      "stop": 551.83,
+      "target": 552.97,
+      "exit": 552.97,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.13,
+        "5": -1.844165,
+        "10": -6.81833,
+        "20": -16.76666
+      }
+    },
+    {
+      "date": "2024-08-19",
+      "entry_at_et": "10:40",
+      "exit_at_et": "10:50",
+      "entry": 555.565,
+      "stop": 555.0257,
+      "target": 556.1044,
+      "exit": 556.1044,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.3148,
+        "5": -2.131877,
+        "10": -6.578555,
+        "20": -15.47191
+      }
+    },
+    {
+      "date": "2024-08-20",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:57",
+      "entry": 560.18,
+      "stop": 559.6398,
+      "target": 560.7202,
+      "exit": 560.7202,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.322,
+        "5": -2.161601,
+        "10": -6.645202,
+        "20": -15.612404
+      }
+    },
+    {
+      "date": "2024-08-21",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:14",
+      "entry": 560.37,
+      "stop": 559.76,
+      "target": 560.98,
+      "exit": 559.76,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.88,
+        "5": -11.36052,
+        "10": -15.84104,
+        "20": -24.80208
+      }
+    },
+    {
+      "date": "2024-08-23",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:00",
+      "entry": 559.77,
+      "stop": 559.27,
+      "target": 560.27,
+      "exit": 560.27,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.0,
+        "5": -2.48016,
+        "10": -6.96032,
+        "20": -15.92064
+      }
+    },
+    {
+      "date": "2024-08-27",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:30",
+      "entry": 560.05,
+      "stop": 558.965,
+      "target": 561.135,
+      "exit": 561.135,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.68,
+        "5": 2.19526,
+        "10": -2.28948,
+        "20": -11.25896
+      }
+    },
+    {
+      "date": "2024-08-29",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:00",
+      "entry": 561.1,
+      "stop": 560.335,
+      "target": 561.865,
+      "exit": 561.865,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.12,
+        "5": -0.37186,
+        "10": -4.86372,
+        "20": -13.84744
+      }
+    },
+    {
+      "date": "2024-08-30",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:21",
+      "entry": 561.97,
+      "stop": 561.1898,
+      "target": 562.7503,
+      "exit": 561.1898,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.242,
+        "5": -12.734639,
+        "10": -17.227278,
+        "20": -26.212556
+      }
+    },
+    {
+      "date": "2024-09-04",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:00",
+      "entry": 552.54,
+      "stop": 551.195,
+      "target": 553.885,
+      "exit": 551.195,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.105,
+        "5": -19.071807,
+        "10": -24.038615,
+        "20": -33.97223
+      }
+    },
+    {
+      "date": "2024-09-05",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:46",
+      "entry": 553.0,
+      "stop": 551.39,
+      "target": 554.61,
+      "exit": 551.39,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -14.49,
+        "5": -21.459755,
+        "10": -26.42951,
+        "20": -36.36902
+      }
+    },
+    {
+      "date": "2024-09-09",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:10",
+      "entry": 545.3,
+      "stop": 544.665,
+      "target": 545.935,
+      "exit": 545.935,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.715,
+        "5": -1.195557,
+        "10": -6.106115,
+        "20": -15.92723
+      }
+    },
+    {
+      "date": "2024-09-12",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:18",
+      "entry": 555.41,
+      "stop": 554.925,
+      "target": 555.895,
+      "exit": 555.895,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.88,
+        "5": -2.56522,
+        "10": -7.01044,
+        "20": -15.90088
+      }
+    },
+    {
+      "date": "2024-09-13",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 561.12,
+      "stop": 560.16,
+      "target": 562.08,
+      "exit": 560.16,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.68,
+        "5": -14.16512,
+        "10": -18.65024,
+        "20": -27.62048
+      }
+    },
+    {
+      "date": "2024-09-16",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:26",
+      "entry": 562.76,
+      "stop": 561.4775,
+      "target": 564.0425,
+      "exit": 561.4775,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.26,
+        "5": -16.75695,
+        "10": -21.2539,
+        "20": -30.2478
+      }
+    },
+    {
+      "date": "2024-09-17",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:36",
+      "entry": 565.83,
+      "stop": 565.085,
+      "target": 566.575,
+      "exit": 565.085,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.96,
+        "5": -12.48366,
+        "10": -17.00732,
+        "20": -26.05464
+      }
+    },
+    {
+      "date": "2024-09-19",
+      "entry_at_et": "10:30",
+      "exit_at_et": "10:45",
+      "entry": 571.33,
+      "stop": 570.07,
+      "target": 572.59,
+      "exit": 570.07,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.08,
+        "5": -16.6456,
+        "10": -21.2112,
+        "20": -30.3424
+      }
+    },
+    {
+      "date": "2024-09-23",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:23",
+      "entry": 569.63,
+      "stop": 568.975,
+      "target": 570.285,
+      "exit": 570.285,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.24,
+        "5": -1.31966,
+        "10": -5.87932,
+        "20": -14.99864
+      }
+    },
+    {
+      "date": "2024-09-27",
+      "entry_at_et": "10:25",
+      "exit_at_et": "11:10",
+      "entry": 573.76,
+      "stop": 573.18,
+      "target": 574.34,
+      "exit": 573.18,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.64,
+        "5": -11.22776,
+        "10": -15.81552,
+        "20": -24.99104
+      }
+    },
+    {
+      "date": "2024-10-02",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:49",
+      "entry": 567.86,
+      "stop": 566.515,
+      "target": 569.205,
+      "exit": 569.205,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.76,
+        "5": 4.21174,
+        "10": -0.33652,
+        "20": -9.43304
+      }
+    },
+    {
+      "date": "2024-10-03",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:14",
+      "entry": 569.23,
+      "stop": 567.615,
+      "target": 570.845,
+      "exit": 567.615,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.92,
+        "5": -19.46738,
+        "10": -24.01476,
+        "20": -33.10952
+      }
+    },
+    {
+      "date": "2024-10-07",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:31",
+      "entry": 571.8,
+      "stop": 571.2,
+      "target": 572.4,
+      "exit": 571.2,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.8,
+        "5": -11.372,
+        "10": -15.944,
+        "20": -25.088
+      }
+    },
+    {
+      "date": "2024-10-08",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:42",
+      "entry": 570.75,
+      "stop": 570.02,
+      "target": 571.48,
+      "exit": 571.48,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.84,
+        "5": -0.72892,
+        "10": -5.29784,
+        "20": -14.43568
+      }
+    },
+    {
+      "date": "2024-10-09",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:27",
+      "entry": 573.79,
+      "stop": 573.17,
+      "target": 574.41,
+      "exit": 574.41,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.96,
+        "5": -1.6328,
+        "10": -6.2256,
+        "20": -15.4112
+      }
+    },
+    {
+      "date": "2024-10-10",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:53",
+      "entry": 576.19,
+      "stop": 575.4401,
+      "target": 576.94,
+      "exit": 575.4401,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.9996,
+        "5": -12.60612,
+        "10": -17.21264,
+        "20": -26.425681
+      }
+    },
+    {
+      "date": "2024-10-11",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:06",
+      "entry": 577.24,
+      "stop": 576.55,
+      "target": 577.93,
+      "exit": 577.93,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.52,
+        "5": -1.10068,
+        "10": -5.72136,
+        "20": -14.96272
+      }
+    },
+    {
+      "date": "2024-10-14",
+      "entry_at_et": "09:50",
+      "exit_at_et": "14:36",
+      "entry": 582.945,
+      "stop": 581.46,
+      "target": 584.43,
+      "exit": 584.43,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.88,
+        "5": 5.2105,
+        "10": 0.541,
+        "20": -8.798
+      }
+    },
+    {
+      "date": "2024-10-16",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:43",
+      "entry": 580.38,
+      "stop": 579.49,
+      "target": 581.27,
+      "exit": 579.49,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.12,
+        "5": -13.75948,
+        "10": -18.39896,
+        "20": -27.67792
+      }
+    },
+    {
+      "date": "2024-10-21",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:59",
+      "entry": 584.31,
+      "stop": 584.005,
+      "target": 584.615,
+      "exit": 584.005,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -2.44,
+        "5": -9.11326,
+        "10": -13.78652,
+        "20": -23.13304
+      }
+    },
+    {
+      "date": "2024-10-22",
+      "entry_at_et": "09:55",
+      "exit_at_et": "09:56",
+      "entry": 581.36,
+      "stop": 580.845,
+      "target": 581.875,
+      "exit": 580.845,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.12,
+        "5": -10.76882,
+        "10": -15.41764,
+        "20": -24.71528
+      }
+    },
+    {
+      "date": "2024-10-25",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:01",
+      "entry": 582.94,
+      "stop": 582.05,
+      "target": 583.83,
+      "exit": 583.83,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.12,
+        "5": 0.45292,
+        "10": -4.21416,
+        "20": -13.54832
+      }
+    },
+    {
+      "date": "2024-10-29",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:11",
+      "entry": 579.98,
+      "stop": 579.195,
+      "target": 580.765,
+      "exit": 580.765,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.28,
+        "5": -0.36298,
+        "10": -5.00596,
+        "20": -14.29192
+      }
+    },
+    {
+      "date": "2024-10-30",
+      "entry_at_et": "10:00",
+      "exit_at_et": "11:40",
+      "entry": 581.84,
+      "stop": 580.46,
+      "target": 583.22,
+      "exit": 583.22,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.04,
+        "5": 4.37976,
+        "10": -0.28048,
+        "20": -9.60096
+      }
+    },
+    {
+      "date": "2024-11-01",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:12",
+      "entry": 573.05,
+      "stop": 571.86,
+      "target": 574.24,
+      "exit": 574.24,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.52,
+        "5": 2.93084,
+        "10": -1.65832,
+        "20": -10.83664
+      }
+    },
+    {
+      "date": "2024-11-04",
+      "entry_at_et": "10:20",
+      "exit_at_et": "11:33",
+      "entry": 571.74,
+      "stop": 570.4,
+      "target": 573.08,
+      "exit": 570.4,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.72,
+        "5": -17.28856,
+        "10": -21.85712,
+        "20": -30.99424
+      }
+    },
+    {
+      "date": "2024-11-05",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 572.81,
+      "stop": 571.595,
+      "target": 574.025,
+      "exit": 574.025,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.72,
+        "5": 3.13266,
+        "10": -1.45468,
+        "20": -10.62936
+      }
+    },
+    {
+      "date": "2024-11-07",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:42",
+      "entry": 593.97,
+      "stop": 593.3999,
+      "target": 594.5401,
+      "exit": 594.5401,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.5604,
+        "5": -2.19364,
+        "10": -6.94768,
+        "20": -16.455761
+      }
+    },
+    {
+      "date": "2024-11-08",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 596.92,
+      "stop": 596.5,
+      "target": 597.34,
+      "exit": 597.34,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.36,
+        "5": -3.41704,
+        "10": -8.19408,
+        "20": -17.74816
+      }
+    },
+    {
+      "date": "2024-11-18",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:30",
+      "entry": 586.77,
+      "stop": 585.865,
+      "target": 587.675,
+      "exit": 587.675,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.24,
+        "5": 0.54222,
+        "10": -4.15556,
+        "20": -13.55112
+      }
+    },
+    {
+      "date": "2024-11-19",
+      "entry_at_et": "10:30",
+      "exit_at_et": "10:49",
+      "entry": 586.45,
+      "stop": 585.1748,
+      "target": 587.7252,
+      "exit": 587.7252,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.2016,
+        "5": 3.504899,
+        "10": -1.191802,
+        "20": -10.585203
+      }
+    },
+    {
+      "date": "2024-11-22",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:09",
+      "entry": 595.94,
+      "stop": 594.675,
+      "target": 597.205,
+      "exit": 594.675,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.12,
+        "5": -16.88246,
+        "10": -21.64492,
+        "20": -31.16984
+      }
+    },
+    {
+      "date": "2024-12-04",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 606.09,
+      "stop": 605.78,
+      "target": 606.4,
+      "exit": 605.78,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -2.48,
+        "5": -9.32748,
+        "10": -14.17496,
+        "20": -23.86992
+      }
+    },
+    {
+      "date": "2024-12-05",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:11",
+      "entry": 608.09,
+      "stop": 607.61,
+      "target": 608.57,
+      "exit": 607.61,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.84,
+        "5": -10.7028,
+        "10": -15.5656,
+        "20": -25.2912
+      }
+    },
+    {
+      "date": "2024-12-06",
+      "entry_at_et": "09:50",
+      "exit_at_et": "11:13",
+      "entry": 608.81,
+      "stop": 607.82,
+      "target": 609.8,
+      "exit": 607.82,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.92,
+        "5": -14.78652,
+        "10": -19.65304,
+        "20": -29.38608
+      }
+    },
+    {
+      "date": "2024-12-10",
+      "entry_at_et": "10:20",
+      "exit_at_et": "11:00",
+      "entry": 605.47,
+      "stop": 604.8368,
+      "target": 606.1032,
+      "exit": 604.8368,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.0652,
+        "5": -11.906427,
+        "10": -16.747655,
+        "20": -26.43011
+      }
+    },
+    {
+      "date": "2024-12-11",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:09",
+      "entry": 606.34,
+      "stop": 605.815,
+      "target": 606.865,
+      "exit": 606.865,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.2,
+        "5": -2.65282,
+        "10": -7.50564,
+        "20": -17.21128
+      }
+    },
+    {
+      "date": "2024-12-12",
+      "entry_at_et": "10:40",
+      "exit_at_et": "11:45",
+      "entry": 606.875,
+      "stop": 606.26,
+      "target": 607.49,
+      "exit": 606.26,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.92,
+        "5": -11.77254,
+        "10": -16.62508,
+        "20": -26.33016
+      }
+    },
+    {
+      "date": "2024-12-16",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:13",
+      "entry": 606.66,
+      "stop": 606.015,
+      "target": 607.305,
+      "exit": 606.015,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.16,
+        "5": -12.0107,
+        "10": -16.8614,
+        "20": -26.5628
+      }
+    },
+    {
+      "date": "2024-12-17",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 604.82,
+      "stop": 604.1052,
+      "target": 605.5348,
+      "exit": 604.1052,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.7184,
+        "5": -12.554101,
+        "10": -17.389802,
+        "20": -27.061203
+      }
+    },
+    {
+      "date": "2024-12-18",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:21",
+      "entry": 604.545,
+      "stop": 603.81,
+      "target": 605.28,
+      "exit": 605.28,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.88,
+        "5": -0.9593,
+        "10": -5.7986,
+        "20": -15.4772
+      }
+    },
+    {
+      "date": "2024-12-20",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:27",
+      "entry": 584.362,
+      "stop": 582.665,
+      "target": 586.059,
+      "exit": 586.059,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.576,
+        "5": 6.894316,
+        "10": 2.212632,
+        "20": -7.150736
+      }
+    },
+    {
+      "date": "2024-12-26",
+      "entry_at_et": "10:30",
+      "exit_at_et": "10:42",
+      "entry": 600.285,
+      "stop": 599.84,
+      "target": 600.73,
+      "exit": 599.84,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.56,
+        "5": -10.3605,
+        "10": -15.161,
+        "20": -24.762
+      }
+    },
+    {
+      "date": "2025-01-02",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:22",
+      "entry": 589.93,
+      "stop": 587.895,
+      "target": 591.965,
+      "exit": 587.895,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -16.28,
+        "5": -22.9913,
+        "10": -27.7026,
+        "20": -37.1252
+      }
+    },
+    {
+      "date": "2025-01-06",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:53",
+      "entry": 597.97,
+      "stop": 596.84,
+      "target": 599.1,
+      "exit": 599.1,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.04,
+        "5": 2.25172,
+        "10": -2.53656,
+        "20": -12.11312
+      }
+    },
+    {
+      "date": "2025-01-13",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:07",
+      "entry": 577.34,
+      "stop": 576.125,
+      "target": 578.555,
+      "exit": 578.555,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.72,
+        "5": 3.09642,
+        "10": -1.52716,
+        "20": -10.77432
+      }
+    },
+    {
+      "date": "2025-01-15",
+      "entry_at_et": "09:50",
+      "exit_at_et": "11:31",
+      "entry": 592.11,
+      "stop": 590.2175,
+      "target": 594.0025,
+      "exit": 590.2175,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -15.14,
+        "5": -21.86931,
+        "10": -26.59862,
+        "20": -36.05724
+      }
+    },
+    {
+      "date": "2025-01-17",
+      "entry_at_et": "10:40",
+      "exit_at_et": "11:24",
+      "entry": 597.56,
+      "stop": 596.455,
+      "target": 598.665,
+      "exit": 598.665,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.84,
+        "5": 2.0551,
+        "10": -2.7298,
+        "20": -12.2996
+      }
+    },
+    {
+      "date": "2025-01-22",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:11",
+      "entry": 606.3023,
+      "stop": 605.715,
+      "target": 606.8896,
+      "exit": 606.8896,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.6984,
+        "5": -2.154368,
+        "10": -7.007135,
+        "20": -16.71267
+      }
+    },
+    {
+      "date": "2025-01-23",
+      "entry_at_et": "10:45",
+      "exit_at_et": "11:01",
+      "entry": 606.535,
+      "stop": 605.9,
+      "target": 607.17,
+      "exit": 607.17,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.08,
+        "5": -1.77482,
+        "10": -6.62964,
+        "20": -16.33928
+      }
+    },
+    {
+      "date": "2025-01-24",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:01",
+      "entry": 610.44,
+      "stop": 610.01,
+      "target": 610.87,
+      "exit": 610.01,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.44,
+        "5": -10.3218,
+        "10": -15.2036,
+        "20": -24.9672
+      }
+    },
+    {
+      "date": "2025-01-27",
+      "entry_at_et": "10:00",
+      "exit_at_et": "11:27",
+      "entry": 598.59,
+      "stop": 596.545,
+      "target": 600.635,
+      "exit": 596.545,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -16.36,
+        "5": -23.14054,
+        "10": -27.92108,
+        "20": -37.48216
+      }
+    },
+    {
+      "date": "2025-01-28",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:26",
+      "entry": 600.82,
+      "stop": 599.52,
+      "target": 602.12,
+      "exit": 602.12,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.4,
+        "5": 3.58824,
+        "10": -1.22352,
+        "20": -10.84704
+      }
+    },
+    {
+      "date": "2025-01-29",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:12",
+      "entry": 603.98,
+      "stop": 603.2176,
+      "target": 604.7424,
+      "exit": 603.2176,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.0996,
+        "5": -12.92839,
+        "10": -17.75718,
+        "20": -27.414761
+      }
+    },
+    {
+      "date": "2025-01-30",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:02",
+      "entry": 605.71,
+      "stop": 604.0356,
+      "target": 607.3845,
+      "exit": 604.0356,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -13.3956,
+        "5": -20.234582,
+        "10": -25.073564,
+        "20": -34.751529
+      }
+    },
+    {
+      "date": "2025-01-31",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:03",
+      "entry": 608.12,
+      "stop": 607.52,
+      "target": 608.72,
+      "exit": 608.72,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.8,
+        "5": -2.06736,
+        "10": -6.93472,
+        "20": -16.66944
+      }
+    },
+    {
+      "date": "2025-02-03",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:35",
+      "entry": 595.15,
+      "stop": 593.1375,
+      "target": 597.1625,
+      "exit": 597.1625,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 16.1,
+        "5": 9.33075,
+        "10": 4.5615,
+        "20": -4.977
+      }
+    },
+    {
+      "date": "2025-02-04",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:05",
+      "entry": 598.95,
+      "stop": 597.915,
+      "target": 599.985,
+      "exit": 599.985,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.28,
+        "5": 1.48426,
+        "10": -3.31148,
+        "20": -12.90296
+      }
+    },
+    {
+      "date": "2025-02-07",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 607.86,
+      "stop": 607.165,
+      "target": 608.555,
+      "exit": 607.165,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.56,
+        "5": -12.4201,
+        "10": -17.2802,
+        "20": -27.0004
+      }
+    },
+    {
+      "date": "2025-02-10",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:30",
+      "entry": 604.14,
+      "stop": 603.42,
+      "target": 604.86,
+      "exit": 604.86,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.76,
+        "5": -1.076,
+        "10": -5.912,
+        "20": -15.584
+      }
+    },
+    {
+      "date": "2025-02-11",
+      "entry_at_et": "10:30",
+      "exit_at_et": "14:40",
+      "entry": 604.16,
+      "stop": 603.0099,
+      "target": 605.3101,
+      "exit": 605.3101,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.2004,
+        "5": 2.36252,
+        "10": -2.47536,
+        "20": -12.151121
+      }
+    },
+    {
+      "date": "2025-02-12",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:12",
+      "entry": 601.17,
+      "stop": 599.6343,
+      "target": 602.7057,
+      "exit": 599.6343,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.2856,
+        "5": -19.088817,
+        "10": -23.892034,
+        "20": -33.498469
+      }
+    },
+    {
+      "date": "2025-02-13",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:19",
+      "entry": 605.105,
+      "stop": 604.1272,
+      "target": 606.0829,
+      "exit": 606.0829,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.8228,
+        "5": 0.978049,
+        "10": -3.866703,
+        "20": -13.556206
+      }
+    },
+    {
+      "date": "2025-02-14",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:30",
+      "entry": 610.61,
+      "stop": 610.125,
+      "target": 611.095,
+      "exit": 610.125,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.88,
+        "5": -10.76294,
+        "10": -15.64588,
+        "20": -25.41176
+      }
+    },
+    {
+      "date": "2025-02-19",
+      "entry_at_et": "10:35",
+      "exit_at_et": "10:56",
+      "entry": 610.475,
+      "stop": 610.01,
+      "target": 610.94,
+      "exit": 610.01,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.72,
+        "5": -10.60194,
+        "10": -15.48388,
+        "20": -25.24776
+      }
+    },
+    {
+      "date": "2025-02-26",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:12",
+      "entry": 597.21,
+      "stop": 595.8,
+      "target": 598.62,
+      "exit": 598.62,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.28,
+        "5": 4.49668,
+        "10": -0.28664,
+        "20": -9.85328
+      }
+    },
+    {
+      "date": "2025-02-28",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:31",
+      "entry": 586.674,
+      "stop": 584.8,
+      "target": 588.548,
+      "exit": 588.548,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 14.992,
+        "5": 8.291112,
+        "10": 3.590224,
+        "20": -5.811552
+      }
+    },
+    {
+      "date": "2025-03-06",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:15",
+      "entry": 576.24,
+      "stop": 574.6,
+      "target": 577.88,
+      "exit": 577.88,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.12,
+        "5": 6.50352,
+        "10": 1.88704,
+        "20": -7.34592
+      }
+    },
+    {
+      "date": "2025-03-07",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 575.37,
+      "stop": 572.795,
+      "target": 577.945,
+      "exit": 572.795,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -20.6,
+        "5": -27.19266,
+        "10": -31.78532,
+        "20": -40.97064
+      }
+    },
+    {
+      "date": "2025-03-11",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:54",
+      "entry": 561.52,
+      "stop": 559.635,
+      "target": 563.405,
+      "exit": 559.635,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -15.08,
+        "5": -21.56462,
+        "10": -26.04924,
+        "20": -35.01848
+      }
+    },
+    {
+      "date": "2025-03-14",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 559.19,
+      "stop": 557.0396,
+      "target": 561.3404,
+      "exit": 557.0396,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -17.2032,
+        "5": -23.668118,
+        "10": -28.133037,
+        "20": -37.062874
+      }
+    },
+    {
+      "date": "2025-03-17",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:30",
+      "entry": 566.26,
+      "stop": 564.255,
+      "target": 568.265,
+      "exit": 564.255,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -16.04,
+        "5": -22.56206,
+        "10": -27.08412,
+        "20": -36.12824
+      }
+    },
+    {
+      "date": "2025-03-19",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:54",
+      "entry": 563.26,
+      "stop": 562.4325,
+      "target": 564.0875,
+      "exit": 564.0875,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.62,
+        "5": 0.11061,
+        "10": -4.39878,
+        "20": -13.41756
+      }
+    },
+    {
+      "date": "2025-03-20",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:02",
+      "entry": 566.04,
+      "stop": 564.0456,
+      "target": 568.0344,
+      "exit": 568.0344,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 15.9552,
+        "5": 9.418902,
+        "10": 4.882605,
+        "20": -4.18999
+      }
+    },
+    {
+      "date": "2025-03-21",
+      "entry_at_et": "10:55",
+      "exit_at_et": "10:59",
+      "entry": 560.33,
+      "stop": 559.275,
+      "target": 561.385,
+      "exit": 561.385,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.44,
+        "5": 1.95314,
+        "10": -2.53372,
+        "20": -11.50744
+      }
+    },
+    {
+      "date": "2025-03-24",
+      "entry_at_et": "09:50",
+      "exit_at_et": "11:07",
+      "entry": 572.6,
+      "stop": 571.255,
+      "target": 573.945,
+      "exit": 573.945,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.76,
+        "5": 4.17382,
+        "10": -0.41236,
+        "20": -9.58472
+      }
+    },
+    {
+      "date": "2025-03-25",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:52",
+      "entry": 575.8,
+      "stop": 574.9825,
+      "target": 576.6175,
+      "exit": 574.9825,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.54,
+        "5": -13.14313,
+        "10": -17.74626,
+        "20": -26.95252
+      }
+    },
+    {
+      "date": "2025-03-27",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:29",
+      "entry": 567.82,
+      "stop": 566.23,
+      "target": 569.41,
+      "exit": 569.41,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 12.72,
+        "5": 6.17108,
+        "10": 1.62216,
+        "20": -7.47568
+      }
+    },
+    {
+      "date": "2025-03-31",
+      "entry_at_et": "10:10",
+      "exit_at_et": "11:40",
+      "entry": 551.38,
+      "stop": 549.005,
+      "target": 553.755,
+      "exit": 553.755,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 21.375,
+        "5": 14.401893,
+        "10": 9.428785,
+        "20": -0.51743
+      }
+    },
+    {
+      "date": "2025-04-01",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 558.38,
+      "stop": 556.86,
+      "target": 559.9,
+      "exit": 556.86,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.16,
+        "5": -18.62096,
+        "10": -23.08192,
+        "20": -32.00384
+      }
+    },
+    {
+      "date": "2025-04-02",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:57",
+      "entry": 559.37,
+      "stop": 556.905,
+      "target": 561.835,
+      "exit": 561.835,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 19.72,
+        "5": 13.23518,
+        "10": 8.75036,
+        "20": -0.21928
+      }
+    },
+    {
+      "date": "2025-04-07",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:10",
+      "entry": 492.2,
+      "stop": 485.55,
+      "target": 498.85,
+      "exit": 498.85,
+      "outcome": "target",
+      "shares": 6,
+      "cohort": "development",
+      "pnl": {
+        "0": 39.9,
+        "5": 34.92685,
+        "10": 31.9537,
+        "20": 26.0074
+      }
+    },
+    {
+      "date": "2025-04-08",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:53",
+      "entry": 522.59,
+      "stop": 519.98,
+      "target": 525.2,
+      "exit": 519.98,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -23.49,
+        "5": -30.181565,
+        "10": -34.87313,
+        "20": -44.25626
+      }
+    },
+    {
+      "date": "2025-04-11",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:03",
+      "entry": 527.22,
+      "stop": 523.685,
+      "target": 530.755,
+      "exit": 523.685,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -31.815,
+        "5": -38.544072,
+        "10": -43.273145,
+        "20": -52.73129
+      }
+    },
+    {
+      "date": "2025-04-15",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:17",
+      "entry": 542.47,
+      "stop": 540.7345,
+      "target": 544.2055,
+      "exit": 540.7345,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -15.6195,
+        "5": -22.49392,
+        "10": -27.36834,
+        "20": -37.117181
+      }
+    },
+    {
+      "date": "2025-04-17",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:07",
+      "entry": 528.86,
+      "stop": 527.425,
+      "target": 530.295,
+      "exit": 527.425,
+      "outcome": "stop",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": -12.915,
+        "5": -19.668283,
+        "10": -24.421565,
+        "20": -33.92813
+      }
+    },
+    {
+      "date": "2025-04-22",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:10",
+      "entry": 521.85,
+      "stop": 520.3212,
+      "target": 523.3788,
+      "exit": 523.3788,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.75875,
+        "5": 7.055221,
+        "10": 2.351691,
+        "20": -7.055367
+      }
+    },
+    {
+      "date": "2025-04-24",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:01",
+      "entry": 538.27,
+      "stop": 536.6902,
+      "target": 539.8498,
+      "exit": 539.8498,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 14.2182,
+        "5": 7.366661,
+        "10": 2.515122,
+        "20": -7.187956
+      }
+    },
+    {
+      "date": "2025-04-29",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:06",
+      "entry": 550.97,
+      "stop": 549.48,
+      "target": 552.46,
+      "exit": 552.46,
+      "outcome": "target",
+      "shares": 9,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.41,
+        "5": 6.444565,
+        "10": 1.47913,
+        "20": -8.45174
+      }
+    },
+    {
+      "date": "2025-05-01",
+      "entry_at_et": "10:25",
+      "exit_at_et": "11:13",
+      "entry": 561.75,
+      "stop": 560.025,
+      "target": 563.475,
+      "exit": 563.475,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.8,
+        "5": 7.2991,
+        "10": 2.7982,
+        "20": -6.2036
+      }
+    },
+    {
+      "date": "2025-05-02",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:26",
+      "entry": 566.3,
+      "stop": 564.655,
+      "target": 567.945,
+      "exit": 564.655,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -13.16,
+        "5": -19.68382,
+        "10": -24.20764,
+        "20": -33.25528
+      }
+    },
+    {
+      "date": "2025-05-05",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:39",
+      "entry": 563.47,
+      "stop": 562.51,
+      "target": 564.43,
+      "exit": 564.43,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.68,
+        "5": 1.1684,
+        "10": -3.3432,
+        "20": -12.3664
+      }
+    },
+    {
+      "date": "2025-05-06",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:34",
+      "entry": 559.96,
+      "stop": 558.6055,
+      "target": 561.3145,
+      "exit": 561.3145,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.836,
+        "5": 4.350902,
+        "10": -0.134196,
+        "20": -9.104392
+      }
+    },
+    {
+      "date": "2025-05-07",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:52",
+      "entry": 561.46,
+      "stop": 560.3601,
+      "target": 562.5599,
+      "exit": 560.3601,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -8.7992,
+        "5": -15.28648,
+        "10": -19.773761,
+        "20": -28.748322
+      }
+    },
+    {
+      "date": "2025-05-13",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:04",
+      "entry": 584.75,
+      "stop": 583.755,
+      "target": 585.745,
+      "exit": 585.745,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.96,
+        "5": 1.27802,
+        "10": -3.40396,
+        "20": -12.76792
+      }
+    },
+    {
+      "date": "2025-05-15",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:10",
+      "entry": 586.81,
+      "stop": 585.9851,
+      "target": 587.6349,
+      "exit": 585.9851,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.5996,
+        "5": -13.29078,
+        "10": -17.98196,
+        "20": -27.364321
+      }
+    },
+    {
+      "date": "2025-05-19",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:06",
+      "entry": 591.02,
+      "stop": 589.3,
+      "target": 592.74,
+      "exit": 592.74,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.7604,
+        "5": 7.02536,
+        "10": 2.29032,
+        "20": -7.179761
+      }
+    },
+    {
+      "date": "2025-05-20",
+      "entry_at_et": "10:40",
+      "exit_at_et": "10:57",
+      "entry": 593.74,
+      "stop": 593.195,
+      "target": 594.285,
+      "exit": 593.195,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.36,
+        "5": -11.10774,
+        "10": -15.85548,
+        "20": -25.35096
+      }
+    },
+    {
+      "date": "2025-05-21",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:01",
+      "entry": 590.14,
+      "stop": 589.195,
+      "target": 591.085,
+      "exit": 591.085,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.56,
+        "5": 0.8351,
+        "10": -3.8898,
+        "20": -13.3396
+      }
+    },
+    {
+      "date": "2025-05-22",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:37",
+      "entry": 584.19,
+      "stop": 582.4625,
+      "target": 585.9175,
+      "exit": 582.4625,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -13.82,
+        "5": -20.48661,
+        "10": -25.15322,
+        "20": -34.48644
+      }
+    },
+    {
+      "date": "2025-05-23",
+      "entry_at_et": "10:15",
+      "exit_at_et": "11:06",
+      "entry": 578.27,
+      "stop": 576.88,
+      "target": 579.66,
+      "exit": 576.88,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -11.12,
+        "5": -17.7406,
+        "10": -22.3612,
+        "20": -31.6024
+      }
+    },
+    {
+      "date": "2025-05-27",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:28",
+      "entry": 586.79,
+      "stop": 585.37,
+      "target": 588.21,
+      "exit": 588.21,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.36,
+        "5": 4.66,
+        "10": -0.04,
+        "20": -9.44
+      }
+    },
+    {
+      "date": "2025-05-30",
+      "entry_at_et": "10:15",
+      "exit_at_et": "11:17",
+      "entry": 589.22,
+      "stop": 588.245,
+      "target": 590.195,
+      "exit": 588.245,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.8,
+        "5": -14.50986,
+        "10": -19.21972,
+        "20": -28.63944
+      }
+    },
+    {
+      "date": "2025-06-03",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:54",
+      "entry": 593.4151,
+      "stop": 592.66,
+      "target": 594.1702,
+      "exit": 594.1702,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.0408,
+        "5": -0.709541,
+        "10": -5.459882,
+        "20": -14.960565
+      }
+    },
+    {
+      "date": "2025-06-09",
+      "entry_at_et": "10:35",
+      "exit_at_et": "10:45",
+      "entry": 600.06,
+      "stop": 599.24,
+      "target": 600.88,
+      "exit": 599.24,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.56,
+        "5": -13.3572,
+        "10": -18.1544,
+        "20": -27.7488
+      }
+    },
+    {
+      "date": "2025-06-10",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:44",
+      "entry": 601.0784,
+      "stop": 600.57,
+      "target": 601.5868,
+      "exit": 601.5868,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.0672,
+        "5": -2.743461,
+        "10": -7.554122,
+        "20": -17.175443
+      }
+    },
+    {
+      "date": "2025-06-11",
+      "entry_at_et": "10:20",
+      "exit_at_et": "11:10",
+      "entry": 604.52,
+      "stop": 603.525,
+      "target": 605.515,
+      "exit": 603.525,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.96,
+        "5": -14.79218,
+        "10": -19.62436,
+        "20": -29.28872
+      }
+    },
+    {
+      "date": "2025-06-12",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:07",
+      "entry": 600.89,
+      "stop": 600.17,
+      "target": 601.61,
+      "exit": 601.61,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.76,
+        "5": -1.05,
+        "10": -5.86,
+        "20": -15.48
+      }
+    },
+    {
+      "date": "2025-06-16",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:56",
+      "entry": 602.14,
+      "stop": 600.9625,
+      "target": 603.3175,
+      "exit": 603.3175,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.42,
+        "5": 2.59817,
+        "10": -2.22366,
+        "20": -11.86732
+      }
+    },
+    {
+      "date": "2025-06-17",
+      "entry_at_et": "10:10",
+      "exit_at_et": "11:31",
+      "entry": 601.16,
+      "stop": 600.325,
+      "target": 601.995,
+      "exit": 600.325,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.68,
+        "5": -13.48594,
+        "10": -18.29188,
+        "20": -27.90376
+      }
+    },
+    {
+      "date": "2025-06-18",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:04",
+      "entry": 598.81,
+      "stop": 597.905,
+      "target": 599.715,
+      "exit": 599.715,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.24,
+        "5": 0.4459,
+        "10": -4.3482,
+        "20": -13.9364
+      }
+    },
+    {
+      "date": "2025-06-23",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:05",
+      "entry": 596.15,
+      "stop": 594.69,
+      "target": 597.61,
+      "exit": 597.61,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.68,
+        "5": 4.90496,
+        "10": 0.12992,
+        "20": -9.42016
+      }
+    },
+    {
+      "date": "2025-06-26",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:09",
+      "entry": 609.47,
+      "stop": 609.075,
+      "target": 609.865,
+      "exit": 609.075,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.16,
+        "5": -10.03418,
+        "10": -14.90836,
+        "20": -24.65672
+      }
+    },
+    {
+      "date": "2025-06-27",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:55",
+      "entry": 613.82,
+      "stop": 613.2025,
+      "target": 614.4375,
+      "exit": 614.4375,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.94,
+        "5": -1.97303,
+        "10": -6.88606,
+        "20": -16.71212
+      }
+    },
+    {
+      "date": "2025-07-01",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:15",
+      "entry": 617.285,
+      "stop": 616.5825,
+      "target": 617.9875,
+      "exit": 617.9875,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.62,
+        "5": -1.32109,
+        "10": -6.26218,
+        "20": -16.14436
+      }
+    },
+    {
+      "date": "2025-07-02",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:25",
+      "entry": 617.68,
+      "stop": 617.05,
+      "target": 618.31,
+      "exit": 618.31,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.04,
+        "5": -1.90396,
+        "10": -6.84792,
+        "20": -16.73584
+      }
+    },
+    {
+      "date": "2025-07-09",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:28",
+      "entry": 624.53,
+      "stop": 623.42,
+      "target": 625.64,
+      "exit": 623.42,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -8.88,
+        "5": -15.8718,
+        "10": -20.8636,
+        "20": -30.8472
+      }
+    },
+    {
+      "date": "2025-07-10",
+      "entry_at_et": "10:45",
+      "exit_at_et": "11:31",
+      "entry": 624.82,
+      "stop": 623.969,
+      "target": 625.671,
+      "exit": 625.671,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.95665,
+        "5": -0.420068,
+        "10": -4.796787,
+        "20": -13.550223
+      }
+    },
+    {
+      "date": "2025-07-11",
+      "entry_at_et": "10:15",
+      "exit_at_et": "11:42",
+      "entry": 623.58,
+      "stop": 622.605,
+      "target": 624.555,
+      "exit": 624.555,
+      "outcome": "target",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.8,
+        "5": 0.80746,
+        "10": -4.18508,
+        "20": -14.17016
+      }
+    },
+    {
+      "date": "2025-07-14",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:30",
+      "entry": 623.53,
+      "stop": 622.5749,
+      "target": 624.4851,
+      "exit": 622.5749,
+      "outcome": "stop",
+      "shares": 8,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.6404,
+        "5": -14.62482,
+        "10": -19.60924,
+        "20": -29.578079
+      }
+    },
+    {
+      "date": "2025-07-17",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:24",
+      "entry": 625.96,
+      "stop": 624.91,
+      "target": 627.01,
+      "exit": 624.91,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.35,
+        "5": -13.728045,
+        "10": -18.10609,
+        "20": -26.86218
+      }
+    },
+    {
+      "date": "2025-07-21",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:21",
+      "entry": 630.09,
+      "stop": 629.095,
+      "target": 631.085,
+      "exit": 631.085,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.965,
+        "5": 0.550888,
+        "10": -3.863225,
+        "20": -12.69145
+      }
+    },
+    {
+      "date": "2025-07-24",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:13",
+      "entry": 635.21,
+      "stop": 634.45,
+      "target": 635.97,
+      "exit": 634.45,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.32,
+        "5": -11.76381,
+        "10": -16.20762,
+        "20": -25.09524
+      }
+    },
+    {
+      "date": "2025-07-25",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:23",
+      "entry": 635.57,
+      "stop": 635.165,
+      "target": 635.975,
+      "exit": 635.165,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -2.835,
+        "5": -9.282573,
+        "10": -13.730145,
+        "20": -22.62529
+      }
+    },
+    {
+      "date": "2025-07-28",
+      "entry_at_et": "10:15",
+      "exit_at_et": "10:21",
+      "entry": 637.96,
+      "stop": 637.46,
+      "target": 638.46,
+      "exit": 637.46,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.5,
+        "5": -9.96397,
+        "10": -14.42794,
+        "20": -23.35588
+      }
+    },
+    {
+      "date": "2025-07-30",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:23",
+      "entry": 636.15,
+      "stop": 635.67,
+      "target": 636.63,
+      "exit": 636.63,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.36,
+        "5": -3.09473,
+        "10": -7.54946,
+        "20": -16.45892
+      }
+    },
+    {
+      "date": "2025-08-04",
+      "entry_at_et": "09:50",
+      "exit_at_et": "11:58",
+      "entry": 628.35,
+      "stop": 626.74,
+      "target": 629.96,
+      "exit": 629.96,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.27,
+        "5": 4.865915,
+        "10": 0.46183,
+        "20": -8.34634
+      }
+    },
+    {
+      "date": "2025-08-06",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 629.6845,
+      "stop": 628.86,
+      "target": 630.509,
+      "exit": 628.86,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.7715,
+        "5": -12.176406,
+        "10": -16.581311,
+        "20": -25.391123
+      }
+    },
+    {
+      "date": "2025-08-08",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:03",
+      "entry": 635.29,
+      "stop": 634.27,
+      "target": 636.31,
+      "exit": 636.31,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.14,
+        "5": 0.6894,
+        "10": -3.7612,
+        "20": -12.6624
+      }
+    },
+    {
+      "date": "2025-08-11",
+      "entry_at_et": "10:20",
+      "exit_at_et": "10:25",
+      "entry": 637.95,
+      "stop": 637.32,
+      "target": 638.58,
+      "exit": 637.32,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.41,
+        "5": -10.873445,
+        "10": -15.33689,
+        "20": -24.26378
+      }
+    },
+    {
+      "date": "2025-08-13",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:11",
+      "entry": 645.87,
+      "stop": 645.025,
+      "target": 646.715,
+      "exit": 645.025,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.915,
+        "5": -12.433132,
+        "10": -16.951265,
+        "20": -25.98753
+      }
+    },
+    {
+      "date": "2025-08-14",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:18",
+      "entry": 643.63,
+      "stop": 642.895,
+      "target": 644.365,
+      "exit": 644.365,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.145,
+        "5": -1.362982,
+        "10": -5.870965,
+        "20": -14.88693
+      }
+    },
+    {
+      "date": "2025-08-18",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:28",
+      "entry": 643.84,
+      "stop": 643.19,
+      "target": 644.49,
+      "exit": 643.19,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.55,
+        "5": -11.054605,
+        "10": -15.55921,
+        "20": -24.56842
+      }
+    },
+    {
+      "date": "2025-08-19",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:38",
+      "entry": 644.09,
+      "stop": 642.7099,
+      "target": 645.4701,
+      "exit": 642.7099,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -9.66035,
+        "5": -16.16415,
+        "10": -20.66795,
+        "20": -29.675549
+      }
+    },
+    {
+      "date": "2025-08-21",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:17",
+      "entry": 636.75,
+      "stop": 635.88,
+      "target": 637.62,
+      "exit": 637.62,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.09,
+        "5": -0.370295,
+        "10": -4.83059,
+        "20": -13.75118
+      }
+    },
+    {
+      "date": "2025-08-22",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:57",
+      "entry": 639.57,
+      "stop": 638.34,
+      "target": 640.8,
+      "exit": 638.34,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -8.61,
+        "5": -15.082685,
+        "10": -19.55537,
+        "20": -28.50074
+      }
+    },
+    {
+      "date": "2025-08-25",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:13",
+      "entry": 644.44,
+      "stop": 643.8895,
+      "target": 644.9905,
+      "exit": 643.8895,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.8535,
+        "5": -10.362653,
+        "10": -14.871806,
+        "20": -23.890113
+      }
+    },
+    {
+      "date": "2025-08-26",
+      "entry_at_et": "10:25",
+      "exit_at_et": "11:11",
+      "entry": 643.17,
+      "stop": 642.3899,
+      "target": 643.95,
+      "exit": 642.3899,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.46035,
+        "5": -11.95981,
+        "10": -16.45927,
+        "20": -25.458189
+      }
+    },
+    {
+      "date": "2025-08-27",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:33",
+      "entry": 645.665,
+      "stop": 644.975,
+      "target": 646.355,
+      "exit": 646.355,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.83,
+        "5": -1.69207,
+        "10": -6.21414,
+        "20": -15.25828
+      }
+    },
+    {
+      "date": "2025-09-02",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:51",
+      "entry": 637.81,
+      "stop": 636.79,
+      "target": 638.83,
+      "exit": 638.83,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.14,
+        "5": 0.67176,
+        "10": -3.79648,
+        "20": -12.73296
+      }
+    },
+    {
+      "date": "2025-09-03",
+      "entry_at_et": "10:35",
+      "exit_at_et": "10:43",
+      "entry": 643.25,
+      "stop": 642.82,
+      "target": 643.68,
+      "exit": 643.68,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.01,
+        "5": -3.494255,
+        "10": -7.99851,
+        "20": -17.00702
+      }
+    },
+    {
+      "date": "2025-09-04",
+      "entry_at_et": "10:40",
+      "exit_at_et": "11:54",
+      "entry": 645.6,
+      "stop": 644.745,
+      "target": 646.455,
+      "exit": 646.455,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.985,
+        "5": -0.537192,
+        "10": -5.059385,
+        "20": -14.10377
+      }
+    },
+    {
+      "date": "2025-09-08",
+      "entry_at_et": "10:40",
+      "exit_at_et": "10:56",
+      "entry": 649.1,
+      "stop": 648.56,
+      "target": 649.64,
+      "exit": 649.64,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 3.78,
+        "5": -2.76559,
+        "10": -7.31118,
+        "20": -16.40236
+      }
+    },
+    {
+      "date": "2025-09-10",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:51",
+      "entry": 653.74,
+      "stop": 653.205,
+      "target": 654.275,
+      "exit": 653.205,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.74535,
+        "5": -10.319657,
+        "10": -14.893965,
+        "20": -24.042579
+      }
+    },
+    {
+      "date": "2025-09-11",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:06",
+      "entry": 655.1,
+      "stop": 654.16,
+      "target": 656.04,
+      "exit": 656.04,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.58,
+        "5": -0.00899,
+        "10": -4.59798,
+        "20": -13.77596
+      }
+    },
+    {
+      "date": "2025-09-12",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:15",
+      "entry": 658.01,
+      "stop": 657.4575,
+      "target": 658.5625,
+      "exit": 657.4575,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.8675,
+        "5": -10.471636,
+        "10": -15.075772,
+        "20": -24.284045
+      }
+    },
+    {
+      "date": "2025-09-15",
+      "entry_at_et": "09:55",
+      "exit_at_et": "13:18",
+      "entry": 660.47,
+      "stop": 659.8875,
+      "target": 661.0525,
+      "exit": 659.8875,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.0775,
+        "5": -10.698751,
+        "10": -15.320002,
+        "20": -24.562505
+      }
+    },
+    {
+      "date": "2025-09-18",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:16",
+      "entry": 662.74,
+      "stop": 661.6,
+      "target": 663.88,
+      "exit": 663.88,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.98,
+        "5": 1.33683,
+        "10": -3.30634,
+        "20": -12.59268
+      }
+    },
+    {
+      "date": "2025-09-19",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:18",
+      "entry": 662.41,
+      "stop": 661.845,
+      "target": 662.975,
+      "exit": 661.845,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.955,
+        "5": -10.589892,
+        "10": -15.224785,
+        "20": -24.49457
+      }
+    },
+    {
+      "date": "2025-09-22",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:54",
+      "entry": 662.885,
+      "stop": 662.485,
+      "target": 663.285,
+      "exit": 663.285,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 2.8,
+        "5": -3.841595,
+        "10": -8.48319,
+        "20": -17.76638
+      }
+    },
+    {
+      "date": "2025-09-25",
+      "entry_at_et": "10:15",
+      "exit_at_et": "13:36",
+      "entry": 658.0092,
+      "stop": 656.53,
+      "target": 659.4884,
+      "exit": 656.53,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.3544,
+        "5": -16.955287,
+        "10": -21.556174,
+        "20": -30.757949
+      }
+    },
+    {
+      "date": "2025-09-26",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:06",
+      "entry": 661.8,
+      "stop": 660.3025,
+      "target": 663.2974,
+      "exit": 660.3025,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.48215,
+        "5": -17.109509,
+        "10": -21.736868,
+        "20": -30.991586
+      }
+    },
+    {
+      "date": "2025-09-29",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:19",
+      "entry": 665.09,
+      "stop": 664.2425,
+      "target": 665.9375,
+      "exit": 664.2425,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.9325,
+        "5": -12.585164,
+        "10": -17.237827,
+        "20": -26.543155
+      }
+    },
+    {
+      "date": "2025-09-30",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:06",
+      "entry": 663.245,
+      "stop": 662.715,
+      "target": 663.775,
+      "exit": 662.715,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.71,
+        "5": -10.35086,
+        "10": -14.99172,
+        "20": -24.27344
+      }
+    },
+    {
+      "date": "2025-10-01",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:37",
+      "entry": 665.53,
+      "stop": 664.2575,
+      "target": 666.8025,
+      "exit": 666.8025,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 8.9075,
+        "5": 2.244336,
+        "10": -2.418827,
+        "20": -11.745155
+      }
+    },
+    {
+      "date": "2025-10-03",
+      "entry_at_et": "10:30",
+      "exit_at_et": "10:40",
+      "entry": 671.39,
+      "stop": 670.63,
+      "target": 672.15,
+      "exit": 672.15,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.32,
+        "5": -1.38239,
+        "10": -6.08478,
+        "20": -15.48956
+      }
+    },
+    {
+      "date": "2025-10-08",
+      "entry_at_et": "10:05",
+      "exit_at_et": "11:25",
+      "entry": 671.29,
+      "stop": 669.9254,
+      "target": 672.6545,
+      "exit": 672.6545,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.55185,
+        "5": 2.848044,
+        "10": -1.855762,
+        "20": -11.263374
+      }
+    },
+    {
+      "date": "2025-10-13",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:22",
+      "entry": 662.87,
+      "stop": 660.735,
+      "target": 665.005,
+      "exit": 660.735,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -14.945,
+        "5": -21.577618,
+        "10": -26.210235,
+        "20": -35.47547
+      }
+    },
+    {
+      "date": "2025-10-14",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:27",
+      "entry": 657.56,
+      "stop": 655.355,
+      "target": 659.765,
+      "exit": 659.765,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 15.435,
+        "5": 8.824363,
+        "10": 4.213725,
+        "20": -5.00755
+      }
+    },
+    {
+      "date": "2025-10-15",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:07",
+      "entry": 668.34,
+      "stop": 666.9275,
+      "target": 669.7525,
+      "exit": 669.7525,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.8875,
+        "5": 3.204176,
+        "10": -1.479147,
+        "20": -10.845795
+      }
+    },
+    {
+      "date": "2025-10-16",
+      "entry_at_et": "10:45",
+      "exit_at_et": "11:05",
+      "entry": 668.45,
+      "stop": 666.855,
+      "target": 670.045,
+      "exit": 666.855,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -11.165,
+        "5": -17.838567,
+        "10": -22.512135,
+        "20": -31.85927
+      }
+    },
+    {
+      "date": "2025-10-17",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 661.71,
+      "stop": 659.795,
+      "target": 663.625,
+      "exit": 659.795,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -13.405,
+        "5": -20.030267,
+        "10": -24.655535,
+        "20": -33.90607
+      }
+    },
+    {
+      "date": "2025-10-20",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:27",
+      "entry": 669.24,
+      "stop": 668.1955,
+      "target": 670.2845,
+      "exit": 670.2845,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 7.3115,
+        "5": 0.623164,
+        "10": -4.065171,
+        "20": -13.441843
+      }
+    },
+    {
+      "date": "2025-10-21",
+      "entry_at_et": "10:55",
+      "exit_at_et": "12:46",
+      "entry": 672.08,
+      "stop": 671.2375,
+      "target": 672.9225,
+      "exit": 672.9225,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 5.8975,
+        "5": -0.810009,
+        "10": -5.517517,
+        "20": -14.932535
+      }
+    },
+    {
+      "date": "2025-10-23",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:16",
+      "entry": 670.27,
+      "stop": 668.6675,
+      "target": 671.8725,
+      "exit": 668.6675,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -11.2175,
+        "5": -17.903781,
+        "10": -22.590062,
+        "20": -31.962625
+      }
+    },
+    {
+      "date": "2025-10-24",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:30",
+      "entry": 677.81,
+      "stop": 676.7,
+      "target": 678.92,
+      "exit": 676.7,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.77,
+        "5": -14.510785,
+        "10": -19.25157,
+        "20": -28.73314
+      }
+    },
+    {
+      "date": "2025-10-27",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:19",
+      "entry": 683.36,
+      "stop": 682.6525,
+      "target": 684.0675,
+      "exit": 682.6525,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.9525,
+        "5": -11.733544,
+        "10": -16.514587,
+        "20": -26.076675
+      }
+    },
+    {
+      "date": "2025-10-29",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:08",
+      "entry": 689.29,
+      "stop": 688.705,
+      "target": 689.875,
+      "exit": 688.705,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -4.095,
+        "5": -10.917983,
+        "10": -15.740965,
+        "20": -25.38693
+      }
+    },
+    {
+      "date": "2025-10-30",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:54",
+      "entry": 683.97,
+      "stop": 682.65,
+      "target": 685.29,
+      "exit": 685.29,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.24,
+        "5": 2.44759,
+        "10": -2.34482,
+        "20": -11.92964
+      }
+    },
+    {
+      "date": "2025-11-04",
+      "entry_at_et": "09:55",
+      "exit_at_et": "12:20",
+      "entry": 678.31,
+      "stop": 675.92,
+      "target": 680.7,
+      "exit": 675.92,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -16.73,
+        "5": -23.469805,
+        "10": -28.20961,
+        "20": -37.68922
+      }
+    },
+    {
+      "date": "2025-11-05",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:57",
+      "entry": 676.06,
+      "stop": 674.7547,
+      "target": 677.3653,
+      "exit": 677.3653,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 9.1371,
+        "5": 2.400111,
+        "10": -2.336877,
+        "20": -11.810854
+      }
+    },
+    {
+      "date": "2025-11-11",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:04",
+      "entry": 680.68,
+      "stop": 680.13,
+      "target": 681.23,
+      "exit": 680.13,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.85,
+        "5": -10.612835,
+        "10": -15.37567,
+        "20": -24.90134
+      }
+    },
+    {
+      "date": "2025-11-14",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:38",
+      "entry": 667.85,
+      "stop": 665.0625,
+      "target": 670.6375,
+      "exit": 670.6375,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 19.5125,
+        "5": 12.827794,
+        "10": 8.143088,
+        "20": -1.226325
+      }
+    },
+    {
+      "date": "2025-11-17",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:09",
+      "entry": 672.8,
+      "stop": 670.795,
+      "target": 674.805,
+      "exit": 670.795,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -14.035,
+        "5": -20.737582,
+        "10": -25.440165,
+        "20": -34.84533
+      }
+    },
+    {
+      "date": "2025-11-19",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:58",
+      "entry": 663.54,
+      "stop": 661.715,
+      "target": 665.365,
+      "exit": 665.365,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 12.775,
+        "5": 6.123833,
+        "10": 1.472665,
+        "20": -7.82967
+      }
+    },
+    {
+      "date": "2025-11-20",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:00",
+      "entry": 674.24,
+      "stop": 673.31,
+      "target": 675.17,
+      "exit": 675.17,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.51,
+        "5": -0.212935,
+        "10": -4.93587,
+        "20": -14.38174
+      }
+    },
+    {
+      "date": "2025-11-24",
+      "entry_at_et": "10:35",
+      "exit_at_et": "11:09",
+      "entry": 665.94,
+      "stop": 663.955,
+      "target": 667.925,
+      "exit": 667.925,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 13.895,
+        "5": 7.226473,
+        "10": 2.557945,
+        "20": -6.77911
+      }
+    },
+    {
+      "date": "2025-11-25",
+      "entry_at_et": "10:45",
+      "exit_at_et": "12:00",
+      "entry": 670.43,
+      "stop": 668.585,
+      "target": 672.275,
+      "exit": 672.275,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 12.915,
+        "5": 6.215533,
+        "10": 1.516065,
+        "20": -7.88287
+      }
+    },
+    {
+      "date": "2025-11-26",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:55",
+      "entry": 679.34,
+      "stop": 678.13,
+      "target": 680.55,
+      "exit": 678.13,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -8.47,
+        "5": -15.221145,
+        "10": -19.97229,
+        "20": -29.47458
+      }
+    },
+    {
+      "date": "2025-12-01",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:19",
+      "entry": 681.21,
+      "stop": 679.525,
+      "target": 682.895,
+      "exit": 679.525,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -11.795,
+        "5": -18.557573,
+        "10": -23.320145,
+        "20": -32.84529
+      }
+    },
+    {
+      "date": "2025-12-02",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:28",
+      "entry": 683.04,
+      "stop": 682.295,
+      "target": 683.785,
+      "exit": 682.295,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -5.215,
+        "5": -11.993672,
+        "10": -16.772345,
+        "20": -26.32969
+      }
+    },
+    {
+      "date": "2025-12-03",
+      "entry_at_et": "10:05",
+      "exit_at_et": "12:23",
+      "entry": 682.205,
+      "stop": 680.72,
+      "target": 683.69,
+      "exit": 683.69,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 10.395,
+        "5": 3.614368,
+        "10": -1.166265,
+        "20": -10.72753
+      }
+    },
+    {
+      "date": "2025-12-05",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:06",
+      "entry": 686.93,
+      "stop": 685.945,
+      "target": 687.915,
+      "exit": 687.915,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.895,
+        "5": 0.083043,
+        "10": -4.728915,
+        "20": -14.35283
+      }
+    },
+    {
+      "date": "2025-12-09",
+      "entry_at_et": "09:55",
+      "exit_at_et": "11:35",
+      "entry": 684.41,
+      "stop": 683.475,
+      "target": 685.345,
+      "exit": 685.345,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 6.545,
+        "5": -0.249142,
+        "10": -5.043285,
+        "20": -14.63157
+      }
+    },
+    {
+      "date": "2025-12-10",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:36",
+      "entry": 683.115,
+      "stop": 682.19,
+      "target": 684.04,
+      "exit": 682.19,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -6.475,
+        "5": -13.253567,
+        "10": -18.032135,
+        "20": -27.58927
+      }
+    },
+    {
+      "date": "2025-12-11",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:48",
+      "entry": 686.44,
+      "stop": 685.15,
+      "target": 687.73,
+      "exit": 685.15,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -9.03,
+        "5": -15.830565,
+        "10": -20.63113,
+        "20": -30.23226
+      }
+    },
+    {
+      "date": "2025-12-16",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:03",
+      "entry": 680.82,
+      "stop": 679.33,
+      "target": 682.31,
+      "exit": 679.33,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -10.43,
+        "5": -17.190525,
+        "10": -21.95105,
+        "20": -31.4721
+      }
+    },
+    {
+      "date": "2025-12-18",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:12",
+      "entry": 679.01,
+      "stop": 677.335,
+      "target": 680.685,
+      "exit": 680.685,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 11.725,
+        "5": 4.966068,
+        "10": 0.207135,
+        "20": -9.31073
+      }
+    },
+    {
+      "date": "2025-12-19",
+      "entry_at_et": "10:00",
+      "exit_at_et": "15:55",
+      "entry": 679.81,
+      "stop": 677.9425,
+      "target": 681.6775,
+      "exit": 680.48,
+      "outcome": "flat",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": 4.69,
+        "5": -2.071015,
+        "10": -6.83203,
+        "20": -16.35406
+      }
+    },
+    {
+      "date": "2025-12-23",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:02",
+      "entry": 685.92,
+      "stop": 684.835,
+      "target": 687.005,
+      "exit": 684.835,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -7.595,
+        "5": -14.392642,
+        "10": -19.190285,
+        "20": -28.78557
+      }
+    },
+    {
+      "date": "2025-12-30",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:09",
+      "entry": 688.01,
+      "stop": 687.485,
+      "target": 688.535,
+      "exit": 687.485,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "development",
+      "pnl": {
+        "0": -3.675,
+        "5": -10.489232,
+        "10": -15.303465,
+        "20": -24.93193
+      }
+    },
+    {
+      "date": "2026-01-02",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:11",
+      "entry": 686.21,
+      "stop": 685.135,
+      "target": 687.285,
+      "exit": 685.135,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -7.525,
+        "5": -14.324707,
+        "10": -19.124415,
+        "20": -28.72383
+      }
+    },
+    {
+      "date": "2026-01-05",
+      "entry_at_et": "10:05",
+      "exit_at_et": "10:27",
+      "entry": 687.66,
+      "stop": 687.0075,
+      "target": 688.3125,
+      "exit": 688.3125,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 4.5675,
+        "5": -2.248404,
+        "10": -7.064307,
+        "20": -16.696115
+      }
+    },
+    {
+      "date": "2026-01-06",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 689.2301,
+      "stop": 688.22,
+      "target": 690.2402,
+      "exit": 690.2402,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 7.0707,
+        "5": 0.242554,
+        "10": -4.585592,
+        "20": -14.241884
+      }
+    },
+    {
+      "date": "2026-01-08",
+      "entry_at_et": "10:10",
+      "exit_at_et": "11:36",
+      "entry": 689.8,
+      "stop": 688.44,
+      "target": 691.16,
+      "exit": 688.44,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -9.52,
+        "5": -16.34384,
+        "10": -21.16768,
+        "20": -30.81536
+      }
+    },
+    {
+      "date": "2026-01-09",
+      "entry_at_et": "10:25",
+      "exit_at_et": "10:45",
+      "entry": 692.48,
+      "stop": 691.3775,
+      "target": 693.5825,
+      "exit": 691.3775,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -7.7175,
+        "5": -14.561001,
+        "10": -19.404502,
+        "20": -29.091505
+      }
+    },
+    {
+      "date": "2026-01-12",
+      "entry_at_et": "09:55",
+      "exit_at_et": "13:02",
+      "entry": 693.41,
+      "stop": 691.93,
+      "target": 694.89,
+      "exit": 694.89,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 10.36,
+        "5": 3.50095,
+        "10": -1.3581,
+        "20": -11.0762
+      }
+    },
+    {
+      "date": "2026-01-20",
+      "entry_at_et": "10:30",
+      "exit_at_et": "11:54",
+      "entry": 683.85,
+      "stop": 682.33,
+      "target": 685.37,
+      "exit": 682.33,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -10.64,
+        "5": -17.42163,
+        "10": -22.20326,
+        "20": -31.76652
+      }
+    },
+    {
+      "date": "2026-01-21",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:58",
+      "entry": 681.15,
+      "stop": 679.835,
+      "target": 682.465,
+      "exit": 682.465,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 9.205,
+        "5": 2.432348,
+        "10": -2.340305,
+        "20": -11.88561
+      }
+    },
+    {
+      "date": "2026-01-23",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:24",
+      "entry": 688.83,
+      "stop": 687.92,
+      "target": 689.74,
+      "exit": 689.74,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 6.37,
+        "5": -0.454995,
+        "10": -5.27999,
+        "20": -14.92998
+      }
+    },
+    {
+      "date": "2026-01-26",
+      "entry_at_et": "09:55",
+      "exit_at_et": "12:04",
+      "entry": 692.39,
+      "stop": 691.105,
+      "target": 693.675,
+      "exit": 693.675,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 8.995,
+        "5": 2.143773,
+        "10": -2.707455,
+        "20": -12.40991
+      }
+    },
+    {
+      "date": "2026-01-27",
+      "entry_at_et": "09:50",
+      "exit_at_et": "09:51",
+      "entry": 694.48,
+      "stop": 693.985,
+      "target": 694.975,
+      "exit": 694.975,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 3.465,
+        "5": -3.398092,
+        "10": -8.261185,
+        "20": -17.98737
+      }
+    },
+    {
+      "date": "2026-02-02",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:11",
+      "entry": 692.87,
+      "stop": 691.0775,
+      "target": 694.6625,
+      "exit": 694.6625,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 12.5475,
+        "5": 5.691136,
+        "10": 0.834772,
+        "20": -8.877955
+      }
+    },
+    {
+      "date": "2026-02-06",
+      "entry_at_et": "10:30",
+      "exit_at_et": "12:07",
+      "entry": 685.65,
+      "stop": 683.21,
+      "target": 688.09,
+      "exit": 688.09,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 17.08,
+        "5": 10.27191,
+        "10": 5.46382,
+        "20": -4.15236
+      }
+    },
+    {
+      "date": "2026-02-09",
+      "entry_at_et": "10:10",
+      "exit_at_et": "10:34",
+      "entry": 691.6,
+      "stop": 689.955,
+      "target": 693.245,
+      "exit": 693.245,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 11.515,
+        "5": 4.668043,
+        "10": -0.178915,
+        "20": -9.87283
+      }
+    },
+    {
+      "date": "2026-02-10",
+      "entry_at_et": "10:00",
+      "exit_at_et": "11:15",
+      "entry": 695.74,
+      "stop": 694.5025,
+      "target": 696.9775,
+      "exit": 694.5025,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -8.6625,
+        "5": -15.528349,
+        "10": -20.394197,
+        "20": -30.125895
+      }
+    },
+    {
+      "date": "2026-02-13",
+      "entry_at_et": "10:30",
+      "exit_at_et": "12:14",
+      "entry": 682.94,
+      "stop": 680.015,
+      "target": 685.865,
+      "exit": 685.865,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 20.475,
+        "5": 13.684183,
+        "10": 8.893365,
+        "20": -0.68827
+      }
+    },
+    {
+      "date": "2026-02-18",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:16",
+      "entry": 686.16,
+      "stop": 684.145,
+      "target": 688.175,
+      "exit": 688.175,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 14.105,
+        "5": 7.294827,
+        "10": 2.484655,
+        "20": -7.13569
+      }
+    },
+    {
+      "date": "2026-02-19",
+      "entry_at_et": "09:55",
+      "exit_at_et": "10:03",
+      "entry": 684.86,
+      "stop": 683.61,
+      "target": 686.11,
+      "exit": 686.11,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 8.75,
+        "5": 1.951605,
+        "10": -2.84679,
+        "20": -12.44358
+      }
+    },
+    {
+      "date": "2026-02-20",
+      "entry_at_et": "10:05",
+      "exit_at_et": "15:55",
+      "entry": 686.94,
+      "stop": 683.54,
+      "target": 690.34,
+      "exit": 688.84,
+      "outcome": "flat",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 13.3,
+        "5": 6.48477,
+        "10": 1.66954,
+        "20": -7.96092
+      }
+    },
+    {
+      "date": "2026-02-24",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:00",
+      "entry": 684.88,
+      "stop": 682.19,
+      "target": 687.57,
+      "exit": 682.19,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -18.83,
+        "5": -25.614745,
+        "10": -30.39949,
+        "20": -39.96898
+      }
+    },
+    {
+      "date": "2026-02-25",
+      "entry_at_et": "09:50",
+      "exit_at_et": "10:06",
+      "entry": 691.68,
+      "stop": 690.755,
+      "target": 692.605,
+      "exit": 690.755,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -6.475,
+        "5": -13.313522,
+        "10": -18.152045,
+        "20": -27.82909
+      }
+    },
+    {
+      "date": "2026-02-27",
+      "entry_at_et": "10:10",
+      "exit_at_et": "15:55",
+      "entry": 684.72,
+      "stop": 682.945,
+      "target": 686.495,
+      "exit": 685.59,
+      "outcome": "flat",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 6.09,
+        "5": -0.706085,
+        "10": -5.50217,
+        "20": -15.09434
+      }
+    },
+    {
+      "date": "2026-03-02",
+      "entry_at_et": "09:50",
+      "exit_at_et": "11:42",
+      "entry": 683.23,
+      "stop": 680.24,
+      "target": 686.22,
+      "exit": 686.22,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 20.93,
+        "5": 14.136925,
+        "10": 9.34385,
+        "20": -0.2423
+      }
+    },
+    {
+      "date": "2026-03-04",
+      "entry_at_et": "10:20",
+      "exit_at_et": "15:55",
+      "entry": 684.46,
+      "stop": 681.774,
+      "target": 687.146,
+      "exit": 685.98,
+      "outcome": "flat",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 10.64,
+        "5": 3.84346,
+        "10": -0.95308,
+        "20": -10.54616
+      }
+    },
+    {
+      "date": "2026-03-05",
+      "entry_at_et": "10:00",
+      "exit_at_et": "10:08",
+      "entry": 685.09,
+      "stop": 683.15,
+      "target": 687.03,
+      "exit": 683.15,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -13.58,
+        "5": -20.36884,
+        "10": -25.15768,
+        "20": -34.73536
+      }
+    },
+    {
+      "date": "2026-03-06",
+      "entry_at_et": "10:30",
+      "exit_at_et": "12:42",
+      "entry": 674.13,
+      "stop": 672.23,
+      "target": 676.03,
+      "exit": 672.23,
+      "outcome": "stop",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": -13.3,
+        "5": -20.01226,
+        "10": -24.72452,
+        "20": -34.14904
+      }
+    },
+    {
+      "date": "2026-03-09",
+      "entry_at_et": "10:55",
+      "exit_at_et": "12:24",
+      "entry": 668.12,
+      "stop": 665.635,
+      "target": 670.605,
+      "exit": 670.605,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 17.395,
+        "5": 10.709463,
+        "10": 6.023925,
+        "20": -3.34715
+      }
+    },
+    {
+      "date": "2026-03-10",
+      "entry_at_et": "10:35",
+      "exit_at_et": "10:51",
+      "entry": 678.94,
+      "stop": 677.3075,
+      "target": 680.5725,
+      "exit": 680.5725,
+      "outcome": "target",
+      "shares": 7,
+      "cohort": "holdout",
+      "pnl": {
+        "0": 11.4275,
+        "5": 4.669206,
+        "10": -0.089087,
+        "20": -9.605675
+      }
+    }
+  ]
+}

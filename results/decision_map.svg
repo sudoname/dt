@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1530 1120" role="img" aria-label="Eleven-part trading decision map with three retrospective SPY examples">
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#091326"/><stop offset=".55" stop-color="#0c1735"/><stop offset="1" stop-color="#11102c"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#244c8d" stop-opacity=".5"/><stop offset="1" stop-color="#244c8d" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#5a6995" stroke-opacity=".12"/></pattern>
+  <marker id="arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#38daca"/></marker>
+  <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#617097"/></marker>
+  <style>
+    text {font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif}
+    .title {font-size:39px;font-weight:800;fill:#f2f7ff;letter-spacing:.5px}
+    .subtitle {font-size:17px;fill:#a7b7d3} .label {font-size:13px;fill:#84a6d0;letter-spacing:2.3px;font-weight:700}
+    .node-bg {fill:#172441;stroke:#506582;stroke-opacity:.55;stroke-width:1.3}
+    .node-title {fill:#f1f6ff;font-size:19px;font-weight:700}
+    .node-sub {fill:#a5b5d0;font-size:13px} .node-count {fill:#7189aa;font-size:9px;letter-spacing:1px}
+    .dormant {fill:none;stroke:#7080a6;stroke-width:2;stroke-dasharray:6 7;opacity:.5}
+    .active {fill:none;stroke:#34e0d0;stroke-width:3.5;opacity:.9}
+    .decision-bg {fill:#182540;stroke:#526a91;stroke-width:1.2}
+    .card-kicker {fill:#8dabc8;letter-spacing:1.5px;font-size:12px;font-weight:700}
+    .card-title {fill:#fff;font-size:22px;font-weight:750} .card-detail {fill:#bdcbe0;font-size:13px}
+    .card-pnl {font-size:22px;font-weight:800}
+  </style>
+</defs>
+<rect width="1530" height="1120" fill="url(#bg)"/>
+<rect width="1530" height="1120" fill="url(#grid)"/>
+<circle cx="685" cy="350" r="540" fill="url(#glow)"/>
+<text x="62" y="66" class="label">DAY TRADER 11 LAB  /  EVIDENCE FLOW</text>
+<text x="62" y="116" class="title">The Decision Constellation</text>
+<text x="62" y="148" class="subtitle">11 components · 3 decision states · 1 cost-sensitive SPY experiment</text>
+<rect x="1170" y="62" width="292" height="55" rx="15" fill="#213253" stroke="#487b92"/>
+<text x="1190" y="86" fill="#37ddcb" font-size="12" font-weight="800">READ ONLY  ·  PAPER RESEARCH</text>
+<text x="1190" y="105" fill="#afc2dd" font-size="11">No live order or alert delivery</text>
+<text x="72" y="204" class="label">01  /  OBSERVE</text>
+<text x="540" y="185" class="label">02  /  DECIDE</text>
+<text x="1090" y="300" class="label">03  /  EXECUTE &amp; MONITOR</text>
+<g><path d="M382,265 C461.0,265 461.0,245 540,245" class="active" marker-end="url(#arrow-hot)"/><path d="M382,385 C381.0,385 381.0,245 540,245" class="dormant" marker-end="url(#arrow-dim)"/><path d="M382,505 C441.0,505 441.0,705 540,705" class="dormant" marker-end="url(#arrow-dim)"/><path d="M382,625 C521.0,625 521.0,705 540,705" class="dormant" marker-end="url(#arrow-dim)"/><path d="M850,245 C930.0,245 930.0,360 540,360" class="active" marker-end="url(#arrow-hot)"/><path d="M850,360 C935.0,360 935.0,475 540,475" class="dormant" marker-end="url(#arrow-dim)"/><path d="M850,475 C945.0,475 945.0,590 540,590" class="dormant" marker-end="url(#arrow-dim)"/><path d="M850,590 C945.0,590 945.0,705 540,705" class="active" marker-end="url(#arrow-hot)"/><path d="M850,705 C1010.0,705 1010.0,360 1090,360" class="dormant" marker-end="url(#arrow-dim)"/><path d="M1400,360 C1355.0,360 1355.0,550 1090,550" class="dormant" marker-end="url(#arrow-dim)"/></g>
+<g><g class="node">
+      <title>Chart Scanner: MODELLED IN SPY REPLAY. completed bars and setup.</title>
+      <rect x="72" y="230" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="72" y="239" width="4" height="56" rx="2" fill="#ac8dff"/>
+      <text x="94" y="259" class="node-title">Chart Scanner</text>
+      <text x="94" y="284" class="node-sub">completed bars and setup</text>
+      <circle cx="349" cy="255" r="6" fill="#ac8dff"/>
+      <text x="377" y="297" class="node-count" text-anchor="end">MODELLED IN SPY REPLAY</text>
+    </g><g class="node">
+      <title>News Monitor: AWAITING EVIDENCE. headline first seen.</title>
+      <rect x="72" y="350" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="72" y="359" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="94" y="379" class="node-title">News Monitor</text>
+      <text x="94" y="404" class="node-sub">headline first seen</text>
+      <circle cx="349" cy="375" r="6" fill="#60708b"/>
+      <text x="377" y="417" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g><g class="node">
+      <title>Entry Timer: MODELLED IN SPY REPLAY. signal then next open.</title>
+      <rect x="540" y="210" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="540" y="219" width="4" height="56" rx="2" fill="#ac8dff"/>
+      <text x="562" y="239" class="node-title">Entry Timer</text>
+      <text x="562" y="264" class="node-sub">signal then next open</text>
+      <circle cx="817" cy="235" r="6" fill="#ac8dff"/>
+      <text x="845" y="277" class="node-count" text-anchor="end">MODELLED IN SPY REPLAY</text>
+    </g><g class="node">
+      <title>Exit Planner: MODELLED IN SPY REPLAY. stop / target / flat.</title>
+      <rect x="540" y="325" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="540" y="334" width="4" height="56" rx="2" fill="#ac8dff"/>
+      <text x="562" y="354" class="node-title">Exit Planner</text>
+      <text x="562" y="379" class="node-sub">stop / target / flat</text>
+      <circle cx="817" cy="350" r="6" fill="#ac8dff"/>
+      <text x="845" y="392" class="node-count" text-anchor="end">MODELLED IN SPY REPLAY</text>
+    </g><g class="node">
+      <title>Time Machine: AWAITING EVIDENCE. 10k simulated paths.</title>
+      <rect x="540" y="440" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="540" y="449" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="562" y="469" class="node-title">Time Machine</text>
+      <text x="562" y="494" class="node-sub">10k simulated paths</text>
+      <circle cx="817" cy="465" r="6" fill="#60708b"/>
+      <text x="845" y="507" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g><g class="node">
+      <title>Risk Manager: MODELLED IN SPY REPLAY. allow / block + reason.</title>
+      <rect x="540" y="670" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="540" y="679" width="4" height="56" rx="2" fill="#ac8dff"/>
+      <text x="562" y="699" class="node-title">Risk Manager</text>
+      <text x="562" y="724" class="node-sub">allow / block + reason</text>
+      <circle cx="817" cy="695" r="6" fill="#ac8dff"/>
+      <text x="845" y="737" class="node-count" text-anchor="end">MODELLED IN SPY REPLAY</text>
+    </g><g class="node">
+      <title>Budget Manager: MODELLED IN SPY REPLAY. $50 planned loss cap.</title>
+      <rect x="540" y="555" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="540" y="564" width="4" height="56" rx="2" fill="#ac8dff"/>
+      <text x="562" y="584" class="node-title">Budget Manager</text>
+      <text x="562" y="609" class="node-sub">$50 planned loss cap</text>
+      <circle cx="817" cy="580" r="6" fill="#ac8dff"/>
+      <text x="845" y="622" class="node-count" text-anchor="end">MODELLED IN SPY REPLAY</text>
+    </g><g class="node">
+      <title>Paper Broker: AWAITING EVIDENCE. exact order + fills + fees.</title>
+      <rect x="1090" y="325" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="1090" y="334" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="1112" y="354" class="node-title">Paper Broker</text>
+      <text x="1112" y="379" class="node-sub">exact order + fills + fees</text>
+      <circle cx="1367" cy="350" r="6" fill="#60708b"/>
+      <text x="1395" y="392" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g><g class="node">
+      <title>Price Alerts: AWAITING EVIDENCE. touch != delivery or fill.</title>
+      <rect x="1090" y="515" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="1090" y="524" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="1112" y="544" class="node-title">Price Alerts</text>
+      <text x="1112" y="569" class="node-sub">touch != delivery or fill</text>
+      <circle cx="1367" cy="540" r="6" fill="#60708b"/>
+      <text x="1395" y="582" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g><g class="node">
+      <title>Earnings Analyst: AWAITING EVIDENCE. earnings facts as known.</title>
+      <rect x="72" y="470" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="72" y="479" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="94" y="499" class="node-title">Earnings Analyst</text>
+      <text x="94" y="524" class="node-sub">earnings facts as known</text>
+      <circle cx="349" cy="495" r="6" fill="#60708b"/>
+      <text x="377" y="537" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g><g class="node">
+      <title>Pelosi Tracker: AWAITING EVIDENCE. public filing lag.</title>
+      <rect x="72" y="590" width="310" height="74" rx="17" class="node-bg"/>
+      <rect x="72" y="599" width="4" height="56" rx="2" fill="#60708b"/>
+      <text x="94" y="619" class="node-title">Pelosi Tracker</text>
+      <text x="94" y="644" class="node-sub">public filing lag</text>
+      <circle cx="349" cy="615" r="6" fill="#60708b"/>
+      <text x="377" y="657" class="node-count" text-anchor="end">AWAITING EVIDENCE</text>
+    </g></g>
+<line x1="62" y1="796" x2="1464" y2="796" stroke="#6886ae" opacity=".38"/>
+<text x="62" y="829" class="label">THREE REAL DATES  /  RETROSPECTIVE MODELS, NOT BROKER FILLS</text>
+<text x="62" y="854" class="subtitle">An observed signal can be profitable before costs and lose after execution.</text>
+<g>
+      <rect x="62" y="875" width="445" height="170" rx="20" class="decision-bg"/>
+      <text x="86" y="904" class="card-kicker">BEST HOLDOUT  /  2026-03-02</text>
+      <text x="86" y="938" class="card-title">SPY  /  7 shares</text>
+      <text x="86" y="965" class="card-detail">09:50 entry  →  11:42 target</text>
+      <text x="86" y="993" class="card-detail">Entry $683.23  ·  Stop $680.24</text>
+      <text x="86" y="1023" class="card-detail">MODELLED 5 bps/side + $2</text>
+      <text x="479" y="1019" text-anchor="end" class="card-pnl" fill="#48e3bf">+$14.14</text>
+    </g><g>
+      <rect x="552" y="875" width="445" height="170" rx="20" class="decision-bg"/>
+      <text x="576" y="904" class="card-kicker">WORST HOLDOUT  /  2026-02-24</text>
+      <text x="576" y="938" class="card-title">SPY  /  7 shares</text>
+      <text x="576" y="965" class="card-detail">09:50 entry  →  10:00 stop</text>
+      <text x="576" y="993" class="card-detail">Entry $684.88  ·  Stop $682.19</text>
+      <text x="576" y="1023" class="card-detail">MODELLED 5 bps/side + $2</text>
+      <text x="969" y="1019" text-anchor="end" class="card-pnl" fill="#ff6f91">−$25.61</text>
+    </g><g>
+      <rect x="1042" y="875" width="445" height="170" rx="20" class="decision-bg"/>
+      <text x="1066" y="904" class="card-kicker">TIME EXIT  /  2026-02-20</text>
+      <text x="1066" y="938" class="card-title">SPY  /  7 shares</text>
+      <text x="1066" y="965" class="card-detail">10:05 entry  →  15:55 flat</text>
+      <text x="1066" y="993" class="card-detail">Entry $686.94  ·  Stop $683.54</text>
+      <text x="1066" y="1023" class="card-detail">MODELLED 5 bps/side + $2</text>
+      <text x="1459" y="1019" text-anchor="end" class="card-pnl" fill="#48e3bf">+$6.48</text>
+    </g>
+<circle cx="80" cy="1081" r="6" fill="#34e2d5"/><text x="95" y="1086" fill="#b8cce3" font-size="13">Forward event captured</text>
+<circle cx="327" cy="1081" r="6" fill="#ac8dff"/><text x="342" y="1086" fill="#b8cce3" font-size="13">Historical model only</text>
+<circle cx="580" cy="1081" r="6" fill="#60708b"/><text x="595" y="1086" fill="#b8cce3" font-size="13">Evidence missing</text>
+<text x="1464" y="1086" text-anchor="end" fill="#9cabc7" font-size="13">Holdout: 28 trades · +$118.04 no cost · −$72.57 assumed net</text>
+</svg>
