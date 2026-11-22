@@ -358,10 +358,10 @@ class PaperService:
         day = now.astimezone(ET).date()
         candidate = f"SPY:{day}:orb"
         account = self.api.broker("/v2/account")
-        self.ledger.lock_paper_account(account.get("id"))
         expected = os.getenv("PAPER_EXPECTED_ACCOUNT_ID")
-        if expected and account["id"] != expected:
+        if expected and account.get("id") != expected:
             raise SafetyHalt("paper account ID does not match configured account")
+        self.ledger.lock_paper_account(account.get("id"))
         market = self.api.broker("/v2/clock")
         positions = self.api.broker("/v2/positions")
         open_orders = self.api.broker("/v2/orders", params={"status": "open", "limit": 500})
