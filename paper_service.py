@@ -304,6 +304,8 @@ class PaperService:
         return self.state.intents()
 
     def submit(self, candidate, phase, contract, qty, plan, now, *, limit=None):
+        if not OCC.fullmatch(contract) or (phase != "entry" and not phase.startswith("exit")) or qty < 1:
+            raise SafetyHalt("paper service accepts only SPY option orders")
         if not self.config.enabled:
             self.event("risk", "observation_only", {"reason": "paper orders disabled"}, candidate)
             return None

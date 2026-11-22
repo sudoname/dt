@@ -280,6 +280,12 @@ class ServiceTests(unittest.TestCase):
             with self.assertRaises(SafetyHalt):
                 Config.environment()
 
+    def test_share_order_cannot_be_submitted(self):
+        with self.assertRaisesRegex(SafetyHalt, "only SPY option"):
+            self.service.submit("SPY:2026-11-23:orb", "entry", "SPY", 1,
+                                {}, self.broker.now, limit=100.0)
+        self.assertEqual(self.broker.post_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
