@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter
 from pathlib import Path
 
 from forward_capture import Ledger
 from forward_report import reconcile
+from option_shadow import summarize as shadow_summarize
 from paper_service import State
 
 
@@ -20,7 +22,7 @@ def _lower_bound(values, *, seed=17):
     return round(draws[49], 2)  # 2.5th percentile, resampling paired sessions.
 
 
-def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
+def compare(rows, intents, *, capture_coverage=None, min_sessions=60, min_entry_fills=100):
     audit = {d["candidate_id"]: d for d in reconcile(rows)["decisions"]}
     candidates = {r["candidate_id"]: r for r in rows
                   if r["component"] == "entry" and r["kind"] == "candidate"}
@@ -29,7 +31,8 @@ def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
         by_candidate.setdefault(intent["candidate"], []).append(intent)
     dates = sorted({cid.split(":")[1] for cid in candidates
                     if cid and cid.startswith("SPY:") and len(cid.split(":")) >= 3
-                    and cid.endswith(":orb")})
+                    and cid.endswith(":orb")} |
+                   set(capture_coverage or {}))
     sessions = []
     model_ids = set()
     for day in dates:
@@ -57,7 +60,8 @@ def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
             arms[arm] = {"candidate_id": cid, "state": state, "pnl_after_fees": pnl,
                          "entry_fills": sum(1 for i in own if i["phase"] == "entry" and
                                             float((i["order"] or {}).get("filled_qty") or 0) > 0)}
-        sessions.append({"date": day, **arms,
+        sessions.append({"date": day, "capture_complete": bool((capture_coverage or {}).get(day)),
+                         **arms,
                          "paired_delta": (round(arms["neural"]["pnl_after_fees"] -
                                                 arms["baseline"]["pnl_after_fees"], 2)
                                           if all(arms[a]["pnl_after_fees"] is not None
@@ -70,6 +74,8 @@ def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
     entry_fills = sum(s[a]["entry_fills"] for s in complete for a in ("baseline", "neural"))
     eligible = (len(complete) >= min_sessions and entry_fills >= min_entry_fills
                 and len(complete) == len(sessions) and len(model_ids) == 1
+                and all(re.fullmatch(r"[0-9a-f]{64}", str(sha)) for sha in model_ids)
+                and all(s["capture_complete"] for s in sessions)
                 and sum(neural) > 0 and sum(delta) > 0
                 and (_lower_bound(neural) or float("-inf")) > 0
                 and (_lower_bound(delta) or float("-inf")) > 0)
@@ -84,7 +90,8 @@ def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
             "promotion": "eligible" if eligible else "blocked",
             "requirements": {"complete_sessions": min_sessions,
                              "exact_entry_fills": min_entry_fills,
-                             "conditions": "single frozen neural model; no unresolved results; "
+                             "conditions": "single valid frozen neural model; independent quote "
+                             "capture complete for each opportunity; no unresolved results; "
                              "positive absolute neural after-fee P&L and paired delta; "
                              "positive session-bootstrap lower bounds"},
             "note": "Only exact-order fee-linked results count. Abstentions and unfilled "
@@ -95,6 +102,7 @@ def compare(rows, intents, *, min_sessions=60, min_entry_fills=100):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path("data/forward_evidence.sqlite"))
+    parser.add_argument("--capture-db", type=Path, default=Path("data/option_evidence.sqlite"))
     parser.add_argument("--out", type=Path, default=Path("results/paired_paper_report.json"))
     args = parser.parse_args(argv)
     ledger = Ledger(args.db)
@@ -106,7 +114,37 @@ def main(argv=None):
         intents = [{"cid": cid, "candidate": candidate, "phase": phase,
                     "order": json.loads(order) if order else None}
                    for cid, candidate, phase, order in cur]
-        report = compare(rows, intents)
+        capture_coverage = {}
+        capture_counts = {}
+        if args.capture_db.exists():
+            capture = Ledger(args.capture_db)
+            try:
+                try:
+                    plan_rows = capture.db.execute("SELECT candidate_id,plan_json,created_at,finished_at "
+                                                   "FROM option_capture_plans")
+                    plans = [(cid, json.loads(p), created, finished)
+                             for cid, p, created, finished in plan_rows]
+                except Exception as exc:
+                    if "no such table" not in str(exc):
+                        raise
+                    plans = []
+                shadow = shadow_summarize(list(capture.rows()), plans)
+                capture_counts = shadow["counts"]
+                plan_by_id = {cid: p for cid, p, _, _ in plans}
+                for session in shadow["sessions"]:
+                    day = session["candidate_id"].split(":")[1]
+                    marked = {r["symbol"] for r in session["contract_coverage"]
+                              if r["state"] == "mark_derived_fee_unknown"}
+                    rights = {c["type"] for c in plan_by_id[session["candidate_id"]]["contracts"]
+                              if c["symbol"] in marked}
+                    capture_coverage[day] = (session["capture_state"] == "complete" and
+                                             rights == {"call", "put"})
+            finally:
+                capture.close()
+        report = compare(rows, intents, capture_coverage=capture_coverage)
+        report["separate_evidence"] = {"mark_derived_contract_counts": capture_counts,
+                                       "fill_backed_session_counts": report["states"],
+                                       "note": "Mark-derived quotes are never added to broker P&L."}
     finally:
         ledger.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)

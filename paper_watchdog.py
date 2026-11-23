@@ -10,9 +10,9 @@ from forward_capture import load_paper_env
 from paper_status import status
 
 
-def check(db, state_file, *, now=None, send=None):
+def check(db, state_file, *, now=None, send=None, prefix="paper"):
     now = now or datetime.now(timezone.utc)
-    health = status(db, now=now)
+    health = status(db, now=now, prefix=prefix)
     if health["healthy"]:
         return health
     last = None
@@ -23,7 +23,7 @@ def check(db, state_file, *, now=None, send=None):
             pass
     if last and (now - last).total_seconds() < 300:
         return health
-    message = "dt11 paper service unhealthy: " + json.dumps(health, sort_keys=True)
+    message = "dt11 " + prefix + " service unhealthy: " + json.dumps(health, sort_keys=True)
     if send:
         send(message)
     state_file.parent.mkdir(parents=True, exist_ok=True)
@@ -37,6 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path("data/forward_evidence.sqlite"))
     parser.add_argument("--state", type=Path, default=Path("data/paper_watchdog_state.json"))
+    parser.add_argument("--prefix", choices=("paper", "capture"), default="paper")
     args = parser.parse_args()
     load_paper_env()
     webhook = os.getenv("PAPER_ALERT_WEBHOOK_URL")
@@ -52,7 +53,7 @@ def main():
             if response.status >= 300:
                 raise RuntimeError(f"webhook HTTP {response.status}")
 
-    health = check(args.db, args.state, send=send)
+    health = check(args.db, args.state, send=send, prefix=args.prefix)
     print(json.dumps(health), flush=True)
     raise SystemExit(0 if health["healthy"] else 1)
 

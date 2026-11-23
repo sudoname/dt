@@ -2,10 +2,13 @@ __pycache__/
 *.pyc
 .env
 data/forward_evidence.sqlite*
+data/option_evidence.sqlite*
 data/*.lock
 data/paper_watchdog_state.json
+data/capture_watchdog_state.json
 spy_orb_state.json
 archives/
 results/forward_audit.json
 results/forward_events.jsonl
 results/paired_paper_report.json
+results/option_shadow_report.json

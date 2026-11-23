@@ -66,6 +66,60 @@ paper service's frozen model.
 
 `paper_service.py` is a separate, continuously running SPY options paper experiment. It **only** uses `https://paper-api.alpaca.markets` for broker operations and `https://data.alpaca.markets` for market data. It does not connect to a live brokerage host. `run_lab.py` and the historical results remain offline.
 
+## Four profitability evidence improvements
+
+1. **Same-opportunity quote capture.** Run `python -u option_capture.py` as an
+   independent, GET-only process. At the first 60-minute/10-bps breakout it
+   freezes nearby call **and** put contracts across up to two expiries and three
+   strikes per right, then records timestamped underlying quotes, option
+   bid/ask, IV, Greeks, and missing/stale observations through the 60-minute
+   window in `data/option_evidence.sqlite`. It resumes the same universe after
+   a restart. An absent optional neural artifact does not stop quote capture.
+   `python option_capture.py --once` checks a single cycle; a first breakout
+   must occur during market hours to create a capture plan. The default
+   indicative feed is research data and may differ from executable quotes.
+2. **Breakout-specific benchmark.** `python -m pip install -r
+   requirements-train.txt` followed by `python breakout_benchmark.py --csv
+   data/spy_1min.csv` trains logistic/ridge and small MLP research models on
+   one first-breakout example per session. 2024 trains, 2025 calibrates, and
+   January–March 2026 is an **already inspected** historical comparison. Both
+   use the same 60-minute, ±10-bps labels and compare direction, predicted
+   price error, and OHLC target touches with the frozen ORB direction. See
+   [breakout_benchmark.json](results/breakout_benchmark.json). The simpler
+   logistic/ridge model selected 7/48 holdout sessions, got 4 directions
+   right versus 5 for ORB on those 7; the MLP selected none. Neither artifact
+   replaces the frozen paper model. These results have no option P&L.
+3. **Quote-aware shadow choice.** `python option_shadow.py` creates
+   `results/option_shadow_report.json`. It compares the current nearest-ATM
+   reference to a ranked option among the frozen alternatives, or abstains.
+   It rejects absent/stale entry quotes, missing Greeks/IV, wide spreads, and
+   excessive premium. Its delta/gamma/theta 60-minute target calculation
+   includes assumed entry buffer, exit slippage and fee. This is a **point
+   scenario**, not calibrated expected value or an executable option forecast.
+   The report separately labels gross ask-to-bid horizon marks as
+   `mark_derived_fee_unknown` and missing outcomes as `unresolved`; no
+   shadow orders are sent. The current paper selection is unchanged.
+4. **Forward promotion gate.** Run `python paired_report.py --db
+   data/forward_evidence.sqlite --capture-db data/option_evidence.sqlite`
+   only after collecting new paper sessions. Each first-breakout opportunity
+   must have complete independent call/put quote coverage and both arms must
+   resolve to exact-order, fee-linked fills or genuine abstentions. At least
+   60 complete paired sessions and 100 exact entry fills, one frozen model,
+   positive **absolute** neural after-fee P&L and positive paired improvement,
+   with positive session-bootstrap lower bounds, are required. Missing quote
+   capture, fees, fills, or a candidate blocks promotion. The gate reports a
+   verdict; it does not change orders or allocation. Paper profitability is
+   still not live profitability.
+
+Install the separate collector on Linux with `deploy/dt11-capture.service`
+and its independent `deploy/dt11-capture-watchdog.timer`/`.service` after
+editing the account, paths and private environment. On Windows use
+`deploy/install_windows_capture_task.ps1`. Check
+`python paper_status.py --prefix capture --db data/option_evidence.sqlite`
+and the collector watchdog. These are installation templates; no server
+process is established by committing them. Keep the two SQLite databases,
+private environment, and report with trade details off the public site.
+
 ## Strategy and data
 
 - Poll completed Alpaca SPY one-minute bars (IEX by default) and latest SPY bid/ask every 15 seconds. A missing opening minute prevents a signal. The **first** completed five-minute close above the first 15-minute high selects a **call** for the baseline; the first close below its low selects a **put**. The signal window is 09:50–11:00 ET. If discovered more than 65 seconds late, abstain.

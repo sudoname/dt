@@ -25,6 +25,12 @@ historical breakouts and establishes no option profit. The
 breakout sessions. It is underlying-only exploratory research. No variant is
 promoted into the paper service.
 
+The [paper experiment guide](PAPER.md#four-profitability-evidence-improvements)
+also covers the independent multi-contract quote collector, a first-breakout
+logistic versus MLP benchmark, a quote-aware research-only option selector,
+and the fee-linked forward promotion gate. The historical benchmark found no
+promotable challenger; future option quotes and broker fills are needed.
+
 ## Eleven-part coverage
 
 | Component | What we can test now | What needs forward data |

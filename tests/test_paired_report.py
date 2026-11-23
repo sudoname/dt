@@ -29,7 +29,7 @@ class PairedTests(unittest.TestCase):
                 cid = f"SPY:{day}:orb{arm}"
                 rows.append({"component": "entry", "kind": "candidate",
                              "candidate_id": cid, "payload": {
-                                 "forecast": {"model_sha256": "frozen"} if arm else None}})
+                                 "forecast": {"model_sha256": "a" * 64} if arm else None}})
                 entry, exit_id = cid + ":entry", cid + ":exit"
                 rows.append({"component": "broker", "kind": "order_link",
                              "candidate_id": cid, "payload": {"account": "paper",
@@ -46,12 +46,20 @@ class PairedTests(unittest.TestCase):
                     rows.append({"component": "broker", "kind": "account_activity",
                                  "payload": {"id": oid + ":fee", "activity_type": "FEE",
                                   "order_id": oid, "net_amount": "-0.01"}})
-        report = compare(rows, intents, min_sessions=2, min_entry_fills=4)
+        coverage = {"2026-11-23": True, "2026-11-24": True}
+        report = compare(rows, intents, capture_coverage=coverage,
+                         min_sessions=2, min_entry_fills=4)
         self.assertEqual(report["promotion"], "eligible")
         self.assertEqual(report["totals_after_order_fees"]["neural"], 59.96)
         rows.pop()  # Missing one fee makes the session unresolved, blocking promotion.
-        self.assertEqual(compare(rows, intents, min_sessions=2, min_entry_fills=4)
+        self.assertEqual(compare(rows, intents, capture_coverage=coverage,
+                                 min_sessions=2, min_entry_fills=4)
                          ["promotion"], "blocked")
+        rows.append({"component": "broker", "kind": "account_activity",
+                     "payload": {"id": "new-fee", "activity_type": "FEE",
+                     "order_id": "SPY:2026-11-24:orb:neural:exit", "net_amount": "-0.01"}})
+        self.assertEqual(compare(rows, intents, min_sessions=2, min_entry_fills=4)
+                         ["promotion"], "blocked")  # No independent quote capture.
 
 
 if __name__ == "__main__":
