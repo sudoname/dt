@@ -6,4 +6,4 @@ Type=oneshot
 User=dt
 WorkingDirectory=/opt/dt
 EnvironmentFile=-/etc/dt11-paper.env
-ExecStart=/opt/dt/.venv/bin/python /opt/dt/paper_watchdog.py --prefix capture --db data/option_evidence.sqlite --state data/capture_watchdog_state.json
+ExecStart=/opt/dt/.venv/bin/python /opt/dt/paper_watchdog.py --prefix capture --paper-db data/forward_evidence.sqlite --db data/option_evidence.sqlite --state data/capture_watchdog_state.json

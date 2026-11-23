@@ -10,9 +10,13 @@ from forward_capture import load_paper_env
 from paper_status import status
 
 
-def check(db, state_file, *, now=None, send=None, prefix="paper"):
+def check(db, state_file, *, now=None, send=None, prefix="paper", paired_db=None):
     now = now or datetime.now(timezone.utc)
     health = status(db, now=now, prefix=prefix)
+    if prefix == "capture" and paired_db is not None:
+        from capture_readiness import readiness
+        health = readiness(paired_db, db, now=now)
+        health["healthy"] = health["ready"]
     if health["healthy"]:
         return health
     last = None
@@ -38,6 +42,8 @@ def main():
     parser.add_argument("--db", type=Path, default=Path("data/forward_evidence.sqlite"))
     parser.add_argument("--state", type=Path, default=Path("data/paper_watchdog_state.json"))
     parser.add_argument("--prefix", choices=("paper", "capture"), default="paper")
+    parser.add_argument("--paper-db", type=Path,
+                        help="for capture, alert when a paper breakout has no matching plan")
     args = parser.parse_args()
     load_paper_env()
     webhook = os.getenv("PAPER_ALERT_WEBHOOK_URL")
@@ -53,7 +59,8 @@ def main():
             if response.status >= 300:
                 raise RuntimeError(f"webhook HTTP {response.status}")
 
-    health = check(args.db, args.state, send=send, prefix=args.prefix)
+    health = check(args.db, args.state, send=send, prefix=args.prefix,
+                   paired_db=args.paper_db)
     print(json.dumps(health), flush=True)
     raise SystemExit(0 if health["healthy"] else 1)
 

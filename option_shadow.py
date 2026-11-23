@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from forward_capture import Ledger
+from option_replay import replay
 from paper_service import finite, neural_target_plan
 
 
@@ -62,6 +63,17 @@ def score(contract, snapshot, forecast, spot, *, fee_dollars=1.0,
             "theta_fraction_of_day": 60 / 390}
 
 
+def contiguous(ticks, start, end, max_gap_seconds):
+    """Require fresh quotes across the entire interval, including both edges."""
+    times = sorted({datetime.fromisoformat(t["observed_at"]) for t in ticks
+                    if t["payload"].get("quality") == "fresh" and
+                    start <= datetime.fromisoformat(t["observed_at"]) <= end})
+    return bool(times and (times[0] - start).total_seconds() <= max_gap_seconds and
+                (end - times[-1]).total_seconds() <= max_gap_seconds and
+                all((b - a).total_seconds() <= max_gap_seconds for a, b in
+                    zip(times, times[1:])))
+
+
 def summarize(rows, plans, *, poll_seconds=15):
     by_candidate = defaultdict(list)
     for row in rows:
@@ -71,6 +83,7 @@ def summarize(rows, plans, *, poll_seconds=15):
     for candidate, plan, created, finished in plans:
         events = by_candidate[candidate]
         deadline = datetime.fromisoformat(plan["deadline"])
+        exit_until = datetime.fromisoformat(plan.get("exit_capture_until", plan["deadline"]))
         start = datetime.fromisoformat(created)
         quotes = defaultdict(list)
         for event in events:
@@ -78,6 +91,7 @@ def summarize(rows, plans, *, poll_seconds=15):
                 quotes[event["payload"]["contract"]["symbol"]].append(event)
         coverage = []
         entry = {}
+        max_gap = 2 * poll_seconds + 5
         for contract in plan["contracts"]:
             symbol = contract["symbol"]
             ticks = quotes[symbol]
@@ -90,11 +104,16 @@ def summarize(rows, plans, *, poll_seconds=15):
                          .total_seconds() <= poll_seconds + 5), None)
             if first:
                 entry[symbol] = first["payload"]["snapshot"]
+            horizon_complete = contiguous(fresh, start, deadline, max_gap)
+            exit_path_complete = contiguous(fresh, start, exit_until, max_gap)
             mark = (round(100 * (float(last["payload"]["snapshot"]["latestQuote"]["bp"]) -
                                  float(first["payload"]["snapshot"]["latestQuote"]["ap"])), 2)
-                    if first and last else None)
+                    if first and last and horizon_complete else None)
             coverage.append({"symbol": symbol, "snapshots": len(ticks), "fresh": len(fresh),
                 "missing_or_stale": len(ticks) - len(fresh),
+                "horizon_complete": horizon_complete,
+                "exit_path_complete": exit_path_complete,
+                "maximum_allowed_gap_seconds": max_gap,
                 "first_at": first["observed_at"] if first else None,
                 "last_at": last["observed_at"] if last else None,
                 "state": "mark_derived_fee_unknown" if mark is not None else "unresolved",
@@ -132,6 +151,23 @@ def summarize(rows, plans, *, poll_seconds=15):
         marked_pair = (gross_marks[shadow_symbol] - gross_marks[atm_symbol]
                        if shadow_symbol in gross_marks and atm_symbol in gross_marks
                        else None)
+        baseline_contracts = [c for c in plan["contracts"]
+                              if c["type"] == plan["signal"]["direction"]]
+        baseline_symbol = min(baseline_contracts, key=lambda c: (
+            c["expiration_date"], abs(c["strike_price"] - spot), c["symbol"]))["symbol"] if baseline_contracts else None
+        def path_for(symbol, strategy):
+            if symbol is None:
+                return {"state": "abstain", "reason": "no_selected_contract",
+                        "modeled_after_assumed_cost_dollars": 0.0}
+            return replay(events, symbol, created_at=created,
+                          exit_until=plan.get("exit_capture_until", plan["deadline"]),
+                          strategy=strategy,
+                          target_spy_price=target.get("target_spy_price") if strategy == "neural" else None,
+                          forecast_deadline=plan["deadline"] if strategy == "neural" else None,
+                          poll_seconds=poll_seconds)
+        path_replay = {"orb_atm": path_for(baseline_symbol, "baseline"),
+                       "neural_atm": path_for(atm_symbol, "neural"),
+                       "neural_shadow": path_for(shadow_symbol, "neural")}
         result.append({"candidate_id": candidate, "signal_at": plan["signal_at"],
             "deadline": plan["deadline"], "finished_at": finished,
             "capture_state": ("complete" if any(e["kind"] == "capture_complete" for e in events)
@@ -140,7 +176,9 @@ def summarize(rows, plans, *, poll_seconds=15):
             "remaining_target_bps_at_selection": remaining_bps,
             "shadow_candidates": rankings,
             "current_atm_reference": atm_symbol,
+            "orb_atm_reference": baseline_symbol,
             "shadow_selected": shadow_symbol,
+            "quote_path_replay": path_replay,
             "gross_mark_comparison_fee_unknown": {
                 "current_atm": gross_marks.get(atm_symbol),
                 "shadow_selected": gross_marks.get(shadow_symbol),
@@ -153,7 +191,8 @@ def summarize(rows, plans, *, poll_seconds=15):
             "note": "Separate mark-derived, unresolved, and broker fill-backed outcomes. "
                     "Point scenario uses delta/gamma/theta, assumed fees/slippage and "
                     "observed entry quotes; it is not expected value, an executable "
-                    "option price, or a promotion signal. Unfilled limits are missed trades."}
+                    "option price, or a promotion signal. Replayed limit crossings and "
+                    "bid exits are assumptions, not broker fills."}
 
 
 def main(argv=None):

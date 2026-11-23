@@ -95,22 +95,26 @@ class CaptureTests(unittest.TestCase):
 
     def test_late_restart_is_incomplete_not_invented_horizon_mark(self):
         self.capture.step()
-        self.feed.now += timedelta(minutes=61)
+        self.feed.now = self.feed.now.replace(hour=20, minute=46)
         self.assertEqual(self.capture.step(), "capture_incomplete")
         self.assertEqual(self.capture.step(), "capture_incomplete")
         events = [r["kind"] for r in self.ledger.rows(component="scanner")]
         self.assertIn("capture_incomplete", events)
 
-    def test_finishes_with_last_quote_before_forecast_deadline(self):
+    def test_keeps_quotes_after_horizon_through_exit_boundary(self):
         self.capture.step()
         plan, _ = self.capture.get_plan("SPY:2026-11-23:orb")
         deadline = datetime.fromisoformat(plan["deadline"])
         self.feed.now = deadline - timedelta(seconds=5)
         self.assertEqual(self.capture.step(), "snapshot_recorded")
         self.feed.now = deadline + timedelta(seconds=10)
+        self.assertEqual(self.capture.step(), "snapshot_recorded")
+        self.feed.now = datetime.fromisoformat(plan["exit_capture_until"]) - timedelta(seconds=5)
+        self.assertEqual(self.capture.step(), "snapshot_recorded")
+        self.feed.now += timedelta(seconds=10)
         self.assertEqual(self.capture.step(), "capture_complete")
         self.assertEqual(len([r for r in self.ledger.rows(component="scanner")
-                              if r["kind"] == "option_chain_quote"]), 24)
+                              if r["kind"] == "option_chain_quote"]), 48)
 
     def test_get_only_path_and_future_quote(self):
         with self.assertRaises(ValueError):

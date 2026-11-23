@@ -73,7 +73,7 @@ paper service's frozen model.
    freezes nearby call **and** put contracts across up to two expiries and three
    strikes per right, then records timestamped underlying quotes, option
    bid/ask, IV, Greeks, and missing/stale observations through the 60-minute
-   window in `data/option_evidence.sqlite`. It resumes the same universe after
+   window **and through 15:45 ET** in `data/option_evidence.sqlite`. It resumes the same universe after
    a restart. An absent optional neural artifact does not stop quote capture.
    `python option_capture.py --once` checks a single cycle; a first breakout
    must occur during market hours to create a capture plan. The default
@@ -97,7 +97,13 @@ paper service's frozen model.
    includes assumed entry buffer, exit slippage and fee. This is a **point
    scenario**, not calibrated expected value or an executable option forecast.
    The report separately labels gross ask-to-bid horizon marks as
-   `mark_derived_fee_unknown` and missing outcomes as `unresolved`; no
+   `mark_derived_fee_unknown` and missing outcomes as `unresolved`. It also
+   replays one-contract bounded limit entry and the hard stop, dynamic trail,
+   profit target, neural SPY target/deadline, and 15:45 ET exit on the
+   captured option bid path. Limits without a qualifying subsequent ask are
+   `missed_limit`; gaps or missing exits are `unresolved`. Its assumed entry
+   crossing, exit bid minus slippage and $1 round-trip fee are scenario
+   diagnostics, **never broker fills or executable P&L**. No
    shadow orders are sent. The current paper selection is unchanged.
 4. **Forward promotion gate.** Run `python paired_report.py --db
    data/forward_evidence.sqlite --capture-db data/option_evidence.sqlite`
@@ -108,15 +114,40 @@ paper service's frozen model.
    positive **absolute** neural after-fee P&L and positive paired improvement,
    with positive session-bootstrap lower bounds, are required. Missing quote
    capture, fees, fills, or a candidate blocks promotion. The gate reports a
-   verdict; it does not change orders or allocation. Paper profitability is
+   verdict; it does not change orders or allocation. The checked-in
+   [forward protocol](forward_protocol.json) limits the cohort to sessions
+   starting November 24, 2026 and cannot mark a result eligible before its
+   April 1, 2027 review date. Pre-protocol sessions are excluded; the model
+   hash, thresholds, evidence floor, and review date are fixed for this cohort.
+   Paper profitability is
    still not live profitability.
+
+   Quote completeness now requires a fresh quote near both boundaries and
+   no more than a 35-second gap between fresh observations through the
+   **entire** hour and exit capture window for at least one call and one put.
+   A start/end quote pair cannot hide an outage. The collector may record an
+   overall end-of-day completion while a specific contract remains unresolved;
+   only contract-level continuous coverage passes the gate.
+
+To verify installation, run `python capture_readiness.py` on the server. It
+checks both process heartbeats, a matching capture plan for each paper
+breakout, and recent finished call/put quote paths. Run `python
+execution_quality.py` after actual paper activity to report each order's
+observed quote, feed, quote age, weighted paper fill, latency, and fill-versus-
+quote difference. It retains the separate exact fee-linked broker outcome.
+The capture watchdog also alerts if a paper breakout has no capture plan.
+Inspect these reports each session, including unfilled and unresolved cases.
+The default free indicative option feed is a **modified** quote feed; OPRA
+requires account entitlement. Neither paper fills nor quote-path crossing
+establishes live fill probability. Leave `PAPER_OPTION_FEED=indicative` when
+OPRA is unavailable and label each report accordingly.
 
 Install the separate collector on Linux with `deploy/dt11-capture.service`
 and its independent `deploy/dt11-capture-watchdog.timer`/`.service` after
 editing the account, paths and private environment. On Windows use
 `deploy/install_windows_capture_task.ps1`. Check
 `python paper_status.py --prefix capture --db data/option_evidence.sqlite`
-and the collector watchdog. These are installation templates; no server
+and `python capture_readiness.py` plus the collector watchdog. These are installation templates; no server
 process is established by committing them. Keep the two SQLite databases,
 private environment, and report with trade details off the public site.
 

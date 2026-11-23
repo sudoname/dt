@@ -1,7 +1,7 @@
 """Independent, GET-only SPY option-chain evidence collector for paper research.
 
 Archives both directions and nearby strikes at the first ORB, then follows
-the frozen contract set through the 60-minute forecast window. No order API.
+the frozen contract set through the 15:45 ET paper exit boundary. No order API.
 """
 from __future__ import annotations
 
@@ -221,7 +221,7 @@ class Capture:
         candidate = f"SPY:{day}:orb"
         self.expire_prior(now)
         local = now.astimezone(ET).time()
-        if local < dtime(9, 49) or local > dtime(12, 5):
+        if local < dtime(9, 49) or local > dtime(15, 47):
             return "outside_capture_window"
         plan, finished = self.get_plan(candidate)
         if finished:
@@ -241,6 +241,7 @@ class Capture:
             if signal is None:
                 return "waiting_for_breakout"
             deadline = datetime.fromisoformat(stamp(signal["signal_at"])) + timedelta(minutes=60)
+            exit_until = datetime.combine(day, dtime(15, 45), ET).astimezone(timezone.utc)
             if now > deadline:
                 self.event("capture_incomplete", {"reason": "breakout discovered after forecast window",
                            "signal": signal}, candidate, now,
@@ -261,6 +262,7 @@ class Capture:
                 except Exception as exc:
                     forecast_error = f"{type(exc).__name__}: {exc}"
             plan = {"signal_at": signal["signal_at"], "deadline": deadline.isoformat(),
+                    "exit_capture_until": exit_until.isoformat(),
                     "signal": signal, "spot_at_selection": spot,
                     "contracts": universe, "stock_feed": self.config.stock_feed,
                     "option_feed": self.config.option_feed, "forecast": forecast,
@@ -273,14 +275,15 @@ class Capture:
             self.db.commit()
             self.event("option_universe", plan, candidate, now,
                        event_id="capture_universe:" + candidate)
-        deadline = datetime.fromisoformat(stamp(plan["deadline"]))
-        if now > deadline:
+        exit_until = datetime.fromisoformat(stamp(plan.get("exit_capture_until", plan["deadline"])))
+        if now > exit_until:
             last = self.db.execute("SELECT MAX(observed_at) FROM evidence WHERE candidate_id=? "
                                    "AND kind='option_chain_quote'", (candidate,)).fetchone()[0]
             kind = ("capture_complete" if last and
-                    (deadline - datetime.fromisoformat(last)).total_seconds() <=
+                    (exit_until - datetime.fromisoformat(last)).total_seconds() <=
                     self.config.poll_seconds + 5 else "capture_incomplete")
-            self.event(kind, {"reason": "window elapsed", "deadline": plan["deadline"],
+            self.event(kind, {"reason": "exit capture elapsed", "deadline": plan["deadline"],
+                              "exit_capture_until": exit_until.isoformat(),
                               "last_observed_at": last}, candidate, now,
                        event_id=kind + ":" + candidate)
             self.db.execute("UPDATE option_capture_plans SET finished_at=? WHERE candidate_id=?",
@@ -310,8 +313,9 @@ class Capture:
                 "signal_at": plan["signal_at"], "deadline": plan["deadline"]},
                 candidate, now, event_id=f"capture_option:{candidate}:{slot}:{symbol}:{self.config.option_feed}",
                 source_at=source)
-        if now >= deadline:
-            self.event("capture_complete", {"deadline": plan["deadline"]}, candidate, now,
+        if now >= exit_until:
+            self.event("capture_complete", {"deadline": plan["deadline"],
+                       "exit_capture_until": exit_until.isoformat()}, candidate, now,
                        event_id="capture_complete:" + candidate)
             self.db.execute("UPDATE option_capture_plans SET finished_at=? WHERE candidate_id=?",
                             (stamp(now.isoformat()), candidate))

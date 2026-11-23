@@ -28,7 +28,11 @@ promoted into the paper service.
 The [paper experiment guide](PAPER.md#four-profitability-evidence-improvements)
 also covers the independent multi-contract quote collector, a first-breakout
 logistic versus MLP benchmark, a quote-aware research-only option selector,
-and the fee-linked forward promotion gate. The historical benchmark found no
+and the fee-linked forward promotion gate. The collector now follows option
+quotes through the 15:45 ET exit boundary; the shadow report replays
+trailing exits and missed limits, and `execution_quality.py` compares paper
+fills with quotes without blending either into live P&L. The frozen
+`forward_protocol.json` defines the future cohort and review date. The historical benchmark found no
 promotable challenger; future option quotes and broker fills are needed.
 
 ## Eleven-part coverage

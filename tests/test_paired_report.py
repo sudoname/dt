@@ -51,6 +51,19 @@ class PairedTests(unittest.TestCase):
                          min_sessions=2, min_entry_fills=4)
         self.assertEqual(report["promotion"], "eligible")
         self.assertEqual(report["totals_after_order_fees"]["neural"], 59.96)
+        protocol = {"start_date": "2026-11-23", "review_date": "2026-12-01",
+                    "model_sha256": "a" * 64, "minimum_complete_sessions": 2,
+                    "minimum_exact_entry_fills": 4}
+        self.assertEqual(compare(rows, intents, capture_coverage=coverage, protocol=protocol,
+                                 min_sessions=2, min_entry_fills=4,
+                                 review_as_of="2026-11-30")["promotion"], "blocked")
+        self.assertEqual(compare(rows, intents, capture_coverage=coverage, protocol=protocol,
+                                 min_sessions=2, min_entry_fills=4,
+                                 review_as_of="2026-12-01")["promotion"], "eligible")
+        self.assertEqual(compare(rows, intents, capture_coverage=coverage,
+                                 protocol={**protocol, "model_sha256": "b" * 64},
+                                 min_sessions=2, min_entry_fills=4,
+                                 review_as_of="2026-12-01")["promotion"], "blocked")
         rows.pop()  # Missing one fee makes the session unresolved, blocking promotion.
         self.assertEqual(compare(rows, intents, capture_coverage=coverage,
                                  min_sessions=2, min_entry_fills=4)
@@ -60,6 +73,17 @@ class PairedTests(unittest.TestCase):
                      "order_id": "SPY:2026-11-24:orb:neural:exit", "net_amount": "-0.01"}})
         self.assertEqual(compare(rows, intents, min_sessions=2, min_entry_fills=4)
                          ["promotion"], "blocked")  # No independent quote capture.
+
+    def test_frozen_forward_date_and_artifact_block_early_or_changed_models(self):
+        protocol = {"start_date": "2026-11-24", "review_date": "2027-04-01",
+                    "model_sha256": "a" * 64, "minimum_complete_sessions": 1,
+                    "minimum_exact_entry_fills": 0}
+        early = compare([], [], capture_coverage={"2026-11-23": True},
+                        min_sessions=1, min_entry_fills=0, protocol=protocol,
+                        review_as_of="2026-11-25")
+        self.assertEqual(early["candidate_sessions"], 0)
+        self.assertEqual(early["excluded_pre_protocol_sessions"], 1)
+        self.assertEqual(early["promotion"], "blocked")
 
 
 if __name__ == "__main__":

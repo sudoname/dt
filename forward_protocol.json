@@ -1,0 +1,16 @@
+{
+  "schema": "dt11-forward-protocol-v1",
+  "start_date": "2026-11-24",
+  "review_date": "2027-04-01",
+  "baseline": "first SPY 15/5-minute opening-range breakout; nearest standard call/put",
+  "challenger": "frozen 60-minute, 10-bps neural direction and SPY price target",
+  "model_sha256": "92542785c65c8f63eb0cd2281c3a5308260585347657c0b05918dbacb3484fda",
+  "minimum_complete_sessions": 60,
+  "minimum_exact_entry_fills": 100,
+  "capture_max_gap_seconds": 35,
+  "primary_outcome": "neural absolute paper P&L after exact order-linked fees and neural minus baseline paired session P&L",
+  "decision_rule": "Both sums and fixed-date 95% session-bootstrap lower bounds positive; no unresolved result or capture gap",
+  "missing_prediction": "abstain; no retrospective imputation",
+  "option_marking": "research only; excludes promotion",
+  "tuning": "No changes to the model, selection, exits, costs, thresholds, or review date within this cohort. Publish a new protocol and future start for a new experiment."
+}
