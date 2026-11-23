@@ -522,6 +522,14 @@ class PaperService:
         local = now.astimezone(ET)
         if local.time() < dtime(9, 30) or local.time() >= dtime(16):
             return "outside_regular_hours"
+        # Half days (e.g., day after Thanksgiving) close at 13:00 ET; flatten 15
+        # minutes before the actual bell. Falls back to the 15:45 ET rule below.
+        flatten_at = None
+        try:
+            flatten_at = (datetime.fromisoformat(stamp(market["next_close"]))
+                          - timedelta(minutes=15))
+        except (KeyError, TypeError, ValueError):
+            pass
         loss = (finite(account.get("last_equity")) or 0) - (finite(account.get("equity")) or 0)
         if not finite(account.get("equity")) or not finite(account.get("last_equity")):
             raise SafetyHalt("paper equity unavailable")
@@ -576,7 +584,8 @@ class PaperService:
                 pending_exit = True
                 continue
             entry_price = finite(order.get("filled_avg_price"))
-            close_reason = ("end_of_day" if local.time() >= dtime(15, 45) else
+            close_reason = ("end_of_day" if local.time() >= dtime(15, 45) or
+                            (flatten_at is not None and now >= flatten_at) else
                             "risk_limit_or_data_stale" if risk_hit or candidate.split(":")[1] != str(day) else
                             "option_quote_stale" if option_bid is None else
                             "entry_fill_price_missing" if entry_price is None or entry_price <= 0 else None)

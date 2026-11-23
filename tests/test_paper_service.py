@@ -43,13 +43,17 @@ class Broker:
         self.stock_ask = 101.02
         self.other_orders = []
         self.bars = bars()
+        self.next_close = None
 
     def __call__(self, method, url, body, missing_ok):
         if url.endswith("/v2/account"):
             return {"id": "paper-account-1", "equity": "5000", "last_equity": "5000",
                     "buying_power": "5000"}
         if url.endswith("/v2/clock"):
-            return {"is_open": self.market}
+            clock = {"is_open": self.market}
+            if self.next_close:
+                clock["next_close"] = self.next_close.isoformat()
+            return clock
         if url.endswith("/v2/positions"):
             return self.positions
         if "/v2/orders:by_client_order_id?" in url:
@@ -146,6 +150,18 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(links), 1)
         self.assertEqual(links[0]["payload"]["entry_order_ids"], [entry["id"]])
         self.assertEqual(links[0]["payload"]["exit_order_ids"], [exit_order["id"]])
+
+    def test_early_close_flattens_before_actual_bell(self):
+        self.assertEqual(self.service.step(), "entry_submitted")
+        self.fill_entry()
+        # Half day: 13:00 ET close. 12:46 ET is before the 15:45 rule but past
+        # next_close minus 15 minutes, so the position must flatten now.
+        self.broker.next_close = datetime(2026, 11, 23, 18, 0, tzinfo=timezone.utc)
+        self.broker.now = datetime(2026, 11, 23, 17, 46, tzinfo=timezone.utc)
+        self.broker.option_time = self.broker.now - timedelta(seconds=2)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
+                         "end_of_day")
 
     def test_uncertain_post_never_retries_even_if_broker_has_order(self):
         self.broker.fail_submit = True
