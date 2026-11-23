@@ -654,7 +654,7 @@ class PaperService:
             if result in {"entry_submitted", "observation_only"}:
                 return result
         return "exit_order_pending" if pending_exit else (
-            "position_open" if positions else "already_attempted_today")
+            "position_open" if positions else "waiting_for_signal")
 
     def enter(self, candidate, signal, day, now, account, risk_hit):
         if signal["late"]:
