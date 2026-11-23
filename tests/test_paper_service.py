@@ -343,6 +343,25 @@ class ServiceTests(unittest.TestCase):
             self.service.step()
         self.assertEqual(self.broker.post_count, 1)
 
+    def test_neural_exit_can_proceed_while_baseline_exit_is_pending(self):
+        self.service.neural = UpForecast()
+        self.service.step()
+        first = list(self.broker.orders.values())[-1]
+        first.update(status="filled", filled_qty="1", filled_avg_price="1.22")
+        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1",
+                                  "avg_entry_price": "1.22"}]
+        self.advance_quote(15, 1.20)
+        self.service.step()
+        second = list(self.broker.orders.values())[-1]
+        second.update(status="filled", filled_qty="1", filled_avg_price="1.32")
+        self.broker.positions[0].update(qty="2", qty_available="2")
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.broker.positions[0]["qty_available"] = "1"  # one sell is pending
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        self.assertEqual(list(self.broker.orders.values())[-1]["qty"], "1")
+
     def test_neural_abstention_is_recorded_and_never_copies_baseline(self):
         class Neutral:
             def predict(self, bars, now, signal_at):
