@@ -5,7 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from forward_capture import Ledger
-from paper_service import Alpaca, Config, PaperService, SafetyHalt, State, opening_signal
+from paper_service import (Alpaca, Config, PaperService, SafetyHalt, State,
+                           neural_exit_reason, neural_target_plan, opening_signal)
 from paper_status import status
 from paper_watchdog import check
 
@@ -90,7 +91,8 @@ class Broker:
 class UpForecast:
     def predict(self, bars, now, signal_at):
         return {"p_down": .1, "p_neutral": .1, "p_up": .8,
-                "predicted_spy_price": 102.0, "as_of": signal_at}
+                "spot": 101.0, "predicted_spy_price": 102.0, "as_of": signal_at,
+                "horizon_minutes": 60, "neutral_bps": 10}
 
 
 class ServiceTests(unittest.TestCase):
@@ -375,6 +377,106 @@ class ServiceTests(unittest.TestCase):
         abstentions = [r for r in self.ledger.rows(component="risk")
                        if r["candidate_id"].endswith(":neural") and r["kind"] == "abstain"]
         self.assertEqual(len(abstentions), 1)
+
+    def test_neural_target_and_horizon_are_in_frozen_entry_plan(self):
+        self.service.neural = UpForecast()
+        self.service.step()
+        self.fill_entry()
+        self.advance_quote(15, 1.20)
+        self.assertEqual(self.service.step(), "entry_submitted")
+        neural = self.service.state.intents(day="2026-11-23")[-1]
+        self.assertEqual(neural["candidate"], "SPY:2026-11-23:orb:neural")
+        self.assertEqual(neural["plan"]["target_spy_price"], 102.0)
+        self.assertEqual(neural["plan"]["target_at_utc"],
+                         "2026-11-23T15:50:00+00:00")
+        self.assertEqual(neural["plan"]["forecast"]["horizon_minutes"], 60)
+
+    def test_neural_target_hit_exits_only_its_attributed_contract(self):
+        self.service.neural = UpForecast()
+        self.service.step()
+        baseline = list(self.broker.orders.values())[-1]
+        baseline.update(status="filled", filled_qty="1", filled_avg_price="1.22")
+        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1",
+                                  "avg_entry_price": "1.22"}]
+        self.advance_quote(15, 1.20)
+        self.service.step()
+        neural = list(self.broker.orders.values())[-1]
+        neural.update(status="filled", filled_qty="1", filled_avg_price="1.32")
+        self.broker.positions[0].update(qty="2", qty_available="2")
+        self.broker.stock_bid, self.broker.stock_ask = 101.99, 102.01
+        self.advance_quote(15, 1.20)  # No option stop or +50% take-profit.
+        self.assertEqual(self.service.step(), "exit_submitted")
+        exit_order = list(self.broker.orders.values())[-1]
+        self.assertEqual(exit_order["qty"], "1")
+        exit_intent = self.service.state.intents(day="2026-11-23")[-1]
+        self.assertEqual(exit_intent["candidate"], "SPY:2026-11-23:orb:neural")
+        self.assertEqual(exit_intent["plan"]["exit_reason"], "forecast_target_reached")
+        self.assertEqual(exit_intent["plan"]["spy_mid_at_exit_decision"], 102.0)
+
+    def test_neural_abstains_when_target_conflicts_or_has_already_passed(self):
+        forecast = UpForecast().predict([], NOW, "2026-11-23T14:50:00+00:00")
+        bad = {**forecast, "predicted_spy_price": 100.5}
+        self.assertEqual(neural_target_plan(bad, forecast["as_of"])["direction"],
+                         "abstain")
+        self.service.neural = UpForecast()
+        self.service.step()
+        self.fill_entry()
+        self.broker.stock_bid, self.broker.stock_ask = 101.99, 102.01
+        self.advance_quote(15, 1.20)
+        self.assertEqual(self.service.step(), "position_open")
+        self.assertEqual(self.broker.post_count, 1)
+        self.assertTrue(any(r["kind"] == "abstain" and
+                            r["candidate_id"].endswith(":neural")
+                            for r in self.ledger.rows(component="risk")))
+
+    def test_neural_forecast_horizon_closes_even_without_target_quote(self):
+        plan = neural_target_plan(UpForecast().predict([], NOW,
+            "2026-11-23T14:50:00+00:00"), "2026-11-23T14:50:00+00:00")
+        self.assertIsNone(neural_exit_reason(plan, NOW, 101.0))
+        self.assertEqual(neural_exit_reason(plan, NOW + timedelta(minutes=60), None),
+                         "forecast_horizon")
+
+    def test_neural_put_target_and_near_target_abstention(self):
+        signal_at = "2026-11-23T14:50:00+00:00"
+        forecast = {"p_down": .8, "p_neutral": .1, "p_up": .1, "spot": 101.0,
+                    "predicted_spy_price": 100.0, "as_of": signal_at,
+                    "horizon_minutes": 60, "neutral_bps": 10}
+        plan = neural_target_plan(forecast, signal_at)
+        self.assertEqual(plan["direction"], "put")
+        self.assertIsNone(neural_exit_reason(plan, NOW, 100.5))
+        self.assertEqual(neural_exit_reason(plan, NOW, 100.0), "forecast_target_reached")
+        plan = neural_target_plan({**forecast, "predicted_spy_price": 100.98},
+                                  signal_at)
+        self.assertEqual(plan["direction"], "abstain")
+
+    def test_neural_horizon_submits_sell_after_baseline_has_closed(self):
+        self.service.neural = UpForecast()
+        self.service.step()
+        baseline = list(self.broker.orders.values())[-1]
+        baseline.update(status="filled", filled_qty="1", filled_avg_price="1.22")
+        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1",
+                                  "avg_entry_price": "1.22"}]
+        self.advance_quote(15, 1.20)
+        self.service.step()
+        neural = list(self.broker.orders.values())[-1]
+        neural.update(status="filled", filled_qty="1", filled_avg_price="1.32")
+        self.broker.positions[0].update(qty="2", qty_available="2")
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        baseline_exit = list(self.broker.orders.values())[-1]
+        baseline_exit.update(status="filled", filled_qty="1", filled_avg_price=".89")
+        self.broker.positions[0].update(qty="1", qty_available="1")
+        self.broker.now = datetime(2026, 11, 23, 15, 50, 20, tzinfo=timezone.utc)
+        self.broker.option_time = self.broker.now - timedelta(seconds=2)
+        self.broker.option_bid, self.broker.option_ask = 1.20, 1.22
+        start = datetime(2026, 11, 23, 14, 30, tzinfo=timezone.utc)
+        self.broker.bars.extend({"t": (start + timedelta(minutes=i)).isoformat(),
+                                 "o": 101, "h": 101.2, "l": 100.8, "c": 101,
+                                 "v": 200} for i in range(20, 80))
+        self.assertEqual(self.service.step(), "exit_submitted")
+        exit_intent = self.service.state.intents(day="2026-11-23")[-1]
+        self.assertEqual(exit_intent["candidate"], "SPY:2026-11-23:orb:neural")
+        self.assertEqual(exit_intent["plan"]["exit_reason"], "forecast_horizon")
 
 
 if __name__ == "__main__":

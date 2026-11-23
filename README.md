@@ -16,7 +16,11 @@ This executes the vendor's offline tests and our timing/cost/collector tests, th
 
 `FORWARD.md` explains the optional read-only collectors and exact-order fill audit. [PAPER.md](PAPER.md) describes the Alpaca paper-only SPY **call/put** service: the frozen opening-range baseline and a neural directional challenger evaluated on the same opportunities in one paper account. Each strategy owns exact entry/exit order IDs and virtual quantities even when both buy the same contract. `paired_report.py` gates promotion on complete after-fee results and forward evidence. The service also includes dynamic option trailing exits, risk limits, health monitoring, alerts, and process installation. It observes by default; paper order submission requires `PAPER_ORDERS_ENABLED=1` in the private server environment. The three later SPY **share** trading scripts were removed because they do not implement this options strategy. `run_lab.py` never calls a broker. Forward runtime files remain private.
 
-The [four-way neural sweep](results/nn_horizon_threshold_sweep.md) compares
+The frozen 60-minute/10-bps neural paper arm now uses its SPY target to gate
+entry and exit at the predicted price or forecast deadline. The
+[price-only target check](results/nn_target_eval.json) selects six of 48
+historical breakouts and establishes no option profit. The
+[four-way neural sweep](results/nn_horizon_threshold_sweep.md) compares
 30/60-minute forecasts with ±5/±10-bps movement labels on identical SPY
 breakout sessions. It is underlying-only exploratory research. No variant is
 promoted into the paper service.

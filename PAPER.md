@@ -6,9 +6,17 @@ The original SPY opening-range breakout (ORB) is the frozen baseline. A small
 neural network is an additional challenger on the **same opening-range
 opportunity**. It uses only completed SPY minute bars at that decision to predict
 the SPY price 60 minutes later and probabilities for an up, flat, or down move.
-The challenger buys a call or put only when its highest class is directional and
-the up/down probability margin is at least 0.10. Otherwise it records an explicit
+The challenger buys a call or put only when its highest class is directional,
+the up/down probability margin is at least 0.10, and its **predicted SPY price**
+is at least 10 bps in that same direction from both the signal close and
+the current underlying entry midpoint. Otherwise it records an explicit
 abstention. It may disagree with the baseline and choose a different contract.
+The entry plan freezes the predicted SPY target, model hash, and the signal's
+60-minute deadline. On a fresh SPY quote reaching the target, or at that
+deadline even without a quote, the neural arm requests a market sell of only
+its own option quantity. The existing option-bid hard stop, trailing stop,
+profit target, protective exits, and 15:45 ET flat rule take precedence.
+This is an **underlying target**, not a predicted option sale price or profit.
 
 Both arms use **one dedicated Alpaca paper account**. They may buy the same
 contract at different times. Each reserved entry and exit has its own broker
@@ -32,7 +40,11 @@ observed coverage in that holdout.
 On first opening-range breakouts specifically, it selected 16 of 48 holdout
 sessions and matched the forward SPY direction in 7 of 16, identical to the
 baseline on those 16 sessions. These are underlying-only diagnostics, not
-options returns. Rebuild with
+options returns. The stricter [target-aware historical check](results/nn_target_eval.json)
+selects 6 of 48 breakouts, with 4/6 correct 60-minute directions (the ORB also
+gets 4/6). SPY's minute high/low touches the predicted target on 5/6; those
+touches do not establish executable option fills or profits. The historical
+check proxies the unavailable entry quote with the signal close. Rebuild with
 `python -m pip install -r requirements-train.txt` and
 `python nn_forecast.py --csv data/spy_1min.csv`, and review the new frozen
 artifact before deploying it. Changing an artifact mid-experiment invalidates
@@ -59,7 +71,7 @@ paper service's frozen model.
 - Poll completed Alpaca SPY one-minute bars (IEX by default) and latest SPY bid/ask every 15 seconds. A missing opening minute prevents a signal. The **first** completed five-minute close above the first 15-minute high selects a **call** for the baseline; the first close below its low selects a **put**. The signal window is 09:50–11:00 ET. If discovered more than 65 seconds late, abstain.
 - Choose the closest-strike standard SPY call or put matching that direction, expiring 1–7 calendar days later. Collect its two-sided option quote, feed name, and source timestamp in the private SQLite ledger. The default free **indicative** option feed modifies quotes and delays trades; it is not OPRA execution evidence. A quote older than 30 seconds (configurable) blocks a paper entry. A subscription can use `PAPER_OPTION_FEED=opra`.
 - Enter up to one contract per arm with a day limit buy bounded by the observed ask plus $0.02, subject to the $200 per-arm maximum premium, 20% maximum spread, broker buying power, shared daily $100 equity decline limit, and one opportunity per day. A limit order that does not fill is a missed opportunity, not a profitable trade.
-- Manage each **long option**, using its observed bid and that arm's own broker entry fill price. The initial hard stop is 25% below the fill. When the peak observed bid reaches +10%, activate a 20% trail from that peak. At +20%, tighten the trail to 10%; the persisted stop never moves down. At a bid of +50%, take profit. A stop or target triggers a paper **market sell to close** for only that arm's filled, unsold quantity, never more than the broker reports available; at 15:45 ET, request a flat position. If an open position has stale quotes, missing entry cost, or stale underlying bars, request a protective market exit. The decision, peak, stop, and bid are archived before an order is submitted. Thresholds are configurable and frozen per entry, but are **research assumptions, not optimized or validated for profitability**.
+- Manage each **long option**, using its observed bid and that arm's own broker entry fill price. The initial hard stop is 25% below the fill. When the peak observed bid reaches +10%, activate a 20% trail from that peak. At +20%, tighten the trail to 10%; the persisted stop never moves down. At a bid of +50%, take profit. A stop or target triggers a paper **market sell to close** for only that arm's filled, unsold quantity, never more than the broker reports available; at 15:45 ET, request a flat position. The neural arm also requests an exit on the frozen SPY target or 60-minute deadline. If an open position has stale quotes, missing entry cost, or stale underlying bars, request a protective market exit. The decision, peak, stop, and bid are archived before an order is submitted. Thresholds are configurable and frozen per entry, but are **research assumptions, not optimized or validated for profitability**.
 
 Alpaca does not provide a native option trailing-stop order in this service: the process evaluates the trail on each fresh quote, so a stopped process or fast price gap can cross the threshold before a sell fills. The independent watchdog alerts on a missing heartbeat; it cannot guarantee an exit. Market sells can fill below the observed bid. The option strategy differs from the share-price historical replay, so compare it only after collecting same-time option opportunities and actual fills.
 

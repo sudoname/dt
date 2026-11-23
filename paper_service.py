@@ -271,6 +271,48 @@ def opening_signal(bars, now):
     return None
 
 
+def neural_target_plan(forecast, signal_at):
+    """Require a 60-minute, 10-bps target consistent with the direction vote."""
+    direction = neural_direction(forecast)
+    spot = finite(forecast.get("spot"))
+    target = finite(forecast.get("predicted_spy_price"))
+    if (forecast.get("horizon_minutes") != 60 or forecast.get("neutral_bps") != 10
+            or forecast.get("as_of") != signal_at or spot is None or spot <= 0
+            or target is None or target <= 0):
+        return {"direction": "abstain", "forecast_error": "invalid 60-minute/10-bps SPY target"}
+    move_bps = 10000 * math.log(target / spot)
+    if (direction == "abstain" or
+            direction == "call" and move_bps < 10 or
+            direction == "put" and move_bps > -10):
+        return {"direction": "abstain", "forecast_error": "direction and 10-bps price target do not agree"}
+    try:
+        signal_time = datetime.fromisoformat(stamp(signal_at))
+        if signal_time.tzinfo is None:
+            raise ValueError("naive signal time")
+    except (TypeError, ValueError):
+        return {"direction": "abstain", "forecast_error": "invalid forecast as-of time"}
+    return {"direction": direction, "target_spy_price": target,
+            "target_at_utc": (signal_time + timedelta(minutes=60)).isoformat(),
+            "predicted_move_bps_at_signal": move_bps}
+
+
+def neural_exit_reason(plan, now, spot_mid):
+    """A target hit or the end of its frozen forecast window closes the option."""
+    target = finite(plan.get("target_spy_price"))
+    try:
+        deadline = datetime.fromisoformat(stamp(plan["target_at_utc"]))
+    except (KeyError, TypeError, ValueError):
+        return "neural_target_plan_missing"
+    if target is None or target <= 0 or deadline.tzinfo is None:
+        return "neural_target_plan_missing"
+    if now >= deadline:
+        return "forecast_horizon"
+    if spot_mid is not None and ((plan.get("direction") == "call" and spot_mid >= target)
+                                 or (plan.get("direction") == "put" and spot_mid <= target)):
+        return "forecast_target_reached"
+    return None
+
+
 class PaperService:
     def __init__(self, api, ledger, config, *, clock=utc_now, neural=None):
         self.api, self.ledger, self.config, self.clock = api, ledger, config, clock
@@ -551,12 +593,25 @@ class PaperService:
                     close_reason = "trailing_stop"
                 elif option_bid >= trail["profit_target_bid"]:
                     close_reason = "take_profit"
+            spot_mid_at_exit = None
+            if close_reason is None and entry["plan"].get("strategy") == "neural":
+                # A time expiry does not need a fresh stock quote. Option stops
+                # and protective exits above retain precedence.
+                close_reason = neural_exit_reason(entry["plan"], now, None)
+                if close_reason is None:
+                    try:
+                        spot_mid_at_exit = self.stock_mid(now)
+                        close_reason = neural_exit_reason(entry["plan"], now, spot_mid_at_exit)
+                    except Exception as exc:
+                        self.event("risk", "target_quote_unavailable", {"reason": str(exc)},
+                                   candidate)
             if close_reason and len(exits) < self.config.max_exit_attempts:
                 available = finite(position.get("qty_available"))
                 if available is None or not available.is_integer() or available < qty_owned:
                     raise SafetyHalt("broker does not report sellable whole contract quantity")
                 plan = {**entry["plan"], "exit_reason": close_reason,
-                        "entry_fill_price": entry_price, "option_bid_at_decision": option_bid}
+                        "entry_fill_price": entry_price, "option_bid_at_decision": option_bid,
+                        "spy_mid_at_exit_decision": spot_mid_at_exit}
                 self.event("exit", "sell_decision", plan, candidate)
                 self.submit(candidate, "exit" + str(len(exits) + 1), entry["contract"], qty_owned,
                             plan, now)  # paper market sell; record broker fill separately
@@ -581,7 +636,8 @@ class PaperService:
             if strategy == "neural":
                 try:
                     forecast = self.neural.predict(bars, now, signal["signal_at"])
-                    arm_signal.update({"direction": neural_direction(forecast), "forecast": forecast})
+                    arm_signal.update({**neural_target_plan(forecast, signal["signal_at"]),
+                                       "forecast": forecast})
                 except Exception as exc:
                     arm_signal.update({"direction": "abstain", "forecast_error": str(exc)})
             self.event("entry", "candidate", arm_signal, candidate,
@@ -605,6 +661,15 @@ class PaperService:
             self.event("risk", "abstain", {"reason": "signal arrived late"}, candidate)
             return "late_signal"
         price = self.stock_mid(now)
+        if signal["strategy"] == "neural":
+            target = signal["target_spy_price"]
+            remaining_bps = 10000 * math.log(target / price)
+            if (signal["direction"] == "call" and remaining_bps < 10 or
+                    signal["direction"] == "put" and remaining_bps > -10):
+                self.event("risk", "abstain", {"reason": "forecast target is within 10 bps of entry or already passed",
+                           "spy_mid": price, "target_spy_price": target,
+                           "remaining_move_bps": remaining_bps}, candidate)
+                return "forecast_target_not_actionable"
         midpoint = (signal["range_high"] + signal["range_low"]) / 2
         if signal["strategy"] == "baseline" and (
                 signal["direction"] == "call" and price <= midpoint or
