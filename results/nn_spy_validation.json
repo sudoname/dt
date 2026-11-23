@@ -1,0 +1,22 @@
+{
+  "evidence": "SPY underlying direction/return only; no option quotes or fills",
+  "input_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "model_sha256": "92542785c65c8f63eb0cd2281c3a5308260585347657c0b05918dbacb3484fda",
+  "train_rows": 3030,
+  "validation_rows": 3705,
+  "holdout_rows": 735,
+  "train_end": "2024-12-31",
+  "validation_end": "2025-12-31",
+  "holdout_end": "2026-03-13",
+  "holdout_accuracy": 0.41768707482993195,
+  "majority_class_accuracy": 0.4421768707482993,
+  "holdout_logloss": 1.0701683679968015,
+  "holdout_return_mae_bps": 24.222528416736782,
+  "zero_return_mae_bps": 25.563476272488966,
+  "holdout_10_90_coverage": 0.7700680272108843,
+  "orb_holdout_sessions": 48,
+  "orb_neural_selected_sessions": 16,
+  "orb_neural_direction_accuracy_when_selected": 0.4375,
+  "orb_baseline_direction_accuracy_on_neural_selected": 0.4375,
+  "orb_baseline_direction_accuracy_all": 0.4791666666666667
+}

@@ -1,0 +1,3 @@
+# Optional training environment; the running paper service uses only requirements.txt.
+numpy==2.3.5
+scikit-learn==1.8.0

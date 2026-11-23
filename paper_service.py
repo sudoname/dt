@@ -22,6 +22,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from forward_capture import Ledger, collect_paper_activities, load_paper_env, stamp, utc_now
+from nn_forecast import DEFAULT_MODEL, ForecastUnavailable, NeuralForecast, neural_direction
 
 PAPER = "https://paper-api.alpaca.markets"
 DATA = "https://data.alpaca.markets"
@@ -32,6 +33,14 @@ TERMINAL = {"filled", "canceled", "expired", "rejected", "done_for_day"}
 
 class SafetyHalt(RuntimeError):
     """Do not place a new order until the operator resolves this condition."""
+
+
+class UnavailableNeural:
+    def __init__(self, error):
+        self.error = error
+
+    def predict(self, *_):
+        raise ForecastUnavailable(self.error)
 
 
 def finite(value):
@@ -263,8 +272,9 @@ def opening_signal(bars, now):
 
 
 class PaperService:
-    def __init__(self, api, ledger, config, *, clock=utc_now):
+    def __init__(self, api, ledger, config, *, clock=utc_now, neural=None):
         self.api, self.ledger, self.config, self.clock = api, ledger, config, clock
+        self.neural = neural
         self.state = State(ledger)
 
     def event(self, component, kind, payload, candidate=None, event_id=None, source_at=None):
@@ -391,14 +401,31 @@ class PaperService:
                     source_at=quote.get("t"))
         return quote_prices(quote, now, self.config.max_quote_age)
 
-    def maybe_link(self, candidate, intents, positions, open_orders):
-        if any(i["candidate"] == candidate and i["contract"] in {p.get("symbol") for p in positions}
-               for i in intents) or any(o.get("client_order_id") == i["cid"] for o in open_orders
-                                 for i in intents if i["candidate"] == candidate):
+    @staticmethod
+    def filled_qty(intent):
+        order = intent["order"]
+        amount = finite(order.get("filled_qty")) if order else None
+        if amount is None or amount < 0 or not amount.is_integer() or amount > intent["qty"]:
+            raise SafetyHalt("broker filled quantity invalid for " + intent["cid"])
+        return int(amount)
+
+    def virtual_qty(self, candidate, intents):
+        own = [i for i in intents if i["candidate"] == candidate]
+        quantity = sum(self.filled_qty(i) * (1 if i["phase"] == "entry" else -1)
+                       for i in own)
+        if quantity < 0 or quantity > 1:
+            raise SafetyHalt("strategy virtual position quantity invalid: " + candidate)
+        return quantity
+
+    def maybe_link(self, candidate, intents, open_orders):
+        if self.virtual_qty(candidate, intents) or any(
+                o.get("client_order_id") == i["cid"] for o in open_orders
+                for i in intents if i["candidate"] == candidate):
             return
         own = [i for i in intents if i["candidate"] == candidate]
         entries = [i["order"]["id"] for i in own if i["phase"] == "entry" and i["order"]]
-        exits = [i["order"]["id"] for i in own if i["phase"].startswith("exit") and i["order"]]
+        exits = [i["order"]["id"] for i in own if i["phase"].startswith("exit") and i["order"]
+                 and self.filled_qty(i)]
         if not entries or not exits:
             return
         self.event("broker", "order_link", {"account": "paper", "symbol": own[0]["contract"],
@@ -408,7 +435,8 @@ class PaperService:
     def step(self):
         now = self.clock()
         day = now.astimezone(ET).date()
-        candidate = f"SPY:{day}:orb"
+        baseline = f"SPY:{day}:orb"
+        challenger = baseline + ":neural"
         account = self.api.broker("/v2/account")
         expected = os.getenv("PAPER_EXPECTED_ACCOUNT_ID")
         if expected and account.get("id") != expected:
@@ -422,76 +450,92 @@ class PaperService:
         intents = self.reconcile(self.state.intents(since=now - timedelta(days=14)))
         self.event("broker", "account_snapshot", {"equity": account.get("equity"),
              "last_equity": account.get("last_equity"), "buying_power": account.get("buying_power"),
-             "positions": positions, "open_orders": open_orders, "market_open": market.get("is_open")}, candidate)
+             "positions": positions, "open_orders": open_orders, "market_open": market.get("is_open")}, baseline)
         for linked_candidate in {i["candidate"] for i in intents}:
-            self.maybe_link(linked_candidate, intents, positions, open_orders)
+            self.maybe_link(linked_candidate, intents, open_orders)
+        owned_contracts = {i["contract"] for i in intents if i["phase"] == "entry"}
+        if (any(p.get("symbol") not in owned_contracts for p in positions) or
+                any(o.get("client_order_id") not in {i["cid"] for i in intents}
+                    for o in open_orders)):
+            raise SafetyHalt("dedicated paper account has outside positions or orders")
+        expected_qty = {}
+        for candidate_id in {i["candidate"] for i in intents}:
+            entry = next((i for i in intents if i["candidate"] == candidate_id
+                          and i["phase"] == "entry"), None)
+            if entry:
+                expected_qty[entry["contract"]] = (expected_qty.get(entry["contract"], 0) +
+                                                     self.virtual_qty(candidate_id, intents))
+        actual_qty = {}
+        for p in positions:
+            qty = finite(p.get("qty"))
+            if qty is None or qty < 0 or not qty.is_integer() or p["symbol"] in actual_qty:
+                raise SafetyHalt("broker position quantity invalid")
+            actual_qty[p["symbol"]] = int(qty)
+        if {c: q for c, q in expected_qty.items() if q} != {c: q for c, q in actual_qty.items() if q}:
+            raise SafetyHalt("broker net position does not match summed strategy fills")
         if not market.get("is_open"):
             if positions:
-                self.alert("paper positions remain while market is closed", candidate)
+                self.alert("paper positions remain while market is closed", baseline)
             return "closed"
         local = now.astimezone(ET)
         if local.time() < dtime(9, 30) or local.time() >= dtime(16):
             return "outside_regular_hours"
-        today_entries = [i for i in intents if i["phase"] == "entry" and i["candidate"] == candidate]
-        active_entries = [i for i in intents if i["phase"] == "entry" and
-                          any(p.get("symbol") == i["contract"] for p in positions)]
-        entries = active_entries or today_entries
-        if active_entries and active_entries[0]["candidate"] != candidate:
-            candidate = active_entries[0]["candidate"]
-        exits = [i for i in intents if i["phase"].startswith("exit") and i["candidate"] == candidate]
-        if len(entries) > 1:
-            raise SafetyHalt("multiple entries for one candidate")
-        owned_contracts = {i["contract"] for i in entries}
-        foreign = [p for p in positions if p.get("symbol") not in owned_contracts]
-        if foreign or any(o.get("client_order_id") not in {i["cid"] for i in intents}
-                          for o in open_orders):
-            raise SafetyHalt("dedicated paper account has outside positions or orders")
         loss = (finite(account.get("last_equity")) or 0) - (finite(account.get("equity")) or 0)
         if not finite(account.get("equity")) or not finite(account.get("last_equity")):
             raise SafetyHalt("paper equity unavailable")
-        risk_hit = loss >= self.config.max_daily_loss or candidate != f"SPY:{day}:orb"
+        risk_hit = loss >= self.config.max_daily_loss
         bars = self.bars(now, day)
         newest_complete = max((datetime.fromisoformat(stamp(b["t"])) + timedelta(minutes=1)
                                for b in bars), default=None)
         if local.time() >= dtime(9, 33) and (
                 newest_complete is None or (now - newest_complete).total_seconds() > 180):
             risk_hit = True
-            self.alert("SPY bar feed stale; block entry and request exit of managed position", candidate)
-        pos = [p for p in positions if p.get("symbol") in owned_contracts]
-        if len(pos) > 1:
-            raise SafetyHalt("multiple strategy positions")
-        if entries:
-            entry = entries[0]
+            self.alert("SPY bar feed stale; block entry and request exit of managed position", baseline)
+        entries = [i for i in intents if i["phase"] == "entry"]
+        if any(sum(i["candidate"] == candidate_id for i in entries) > 1
+               for candidate_id in {i["candidate"] for i in entries}):
+            raise SafetyHalt("multiple entries for one candidate")
+        # Exits take priority. Only one order is submitted per cycle, so the next
+        # broker snapshot confirms aggregate inventory before another strategy acts.
+        pending_exit = False
+        for entry in entries:
+            candidate = entry["candidate"]
+            qty_owned = self.virtual_qty(candidate, intents)
+            exits = [i for i in intents if i["phase"].startswith("exit")
+                     and i["candidate"] == candidate]
             order = entry["order"]
-            if order.get("status") not in TERMINAL and (now - datetime.fromisoformat(entry["created"])).total_seconds() > self.config.entry_order_age:
-                self.api.cancel(order["id"])
-                self.event("broker", "entry_cancel_requested", {"order_id": order["id"]}, candidate)
-                return "entry_cancel_requested"
+            if order["status"] not in TERMINAL:
+                if qty_owned:
+                    self.api.cancel(order["id"])
+                    self.event("broker", "entry_remainder_cancel_requested",
+                               {"order_id": order["id"]}, candidate)
+                    return "entry_partial_waiting_cancel"
+                if (now - datetime.fromisoformat(entry["created"])).total_seconds() > self.config.entry_order_age:
+                    self.api.cancel(order["id"])
+                    self.event("broker", "entry_cancel_requested", {"order_id": order["id"]}, candidate)
+                    return "entry_cancel_requested"
+                # Do not submit a second buy while an entry is unsettled.
+                return "waiting_for_entry_fill"
+            if not qty_owned:
+                if self.filled_qty(entry) and not exits:
+                    raise SafetyHalt("filled entry has no position or matching exit; inspect expiry/assignment")
+                continue
+            position = next((p for p in positions if p["symbol"] == entry["contract"]), None)
+            if position is None:
+                raise SafetyHalt("strategy fill missing from broker net position")
             option_bid = None
             try:
                 option_bid, _option_ask = self.option_quote(entry["contract"], now, candidate)
             except Exception as exc:
                 # A quote API outage must not leave a held option unmanaged.
                 self.event("risk", "position_quote_unavailable", {"reason": str(exc)}, candidate)
-            if not pos:
-                if exits:
-                    return "closed_position"
-                if order.get("status") == "filled":
-                    raise SafetyHalt("filled entry has no position or matching exit; inspect expiry/assignment")
-                return "waiting_for_entry_fill" if order.get("status") not in TERMINAL else "no_fill"
-            if order.get("status") not in TERMINAL:
-                # A partial fill is a real position. Cancel the remaining buy
-                # immediately, then manage the held contracts after confirmation.
-                if pos:
-                    self.api.cancel(order["id"])
-                    self.event("broker", "entry_remainder_cancel_requested",
-                               {"order_id": order["id"]}, candidate)
-                return "entry_partial_waiting_cancel"
-            if any(o.get("symbol") == entry["contract"] for o in open_orders):
-                return "exit_order_pending"
-            entry_price = finite(order.get("filled_avg_price")) or finite(pos[0].get("avg_entry_price"))
+            if any(o.get("client_order_id") == i["cid"] for o in open_orders
+                   for i in exits):
+                pending_exit = True
+                continue
+            entry_price = finite(order.get("filled_avg_price"))
             close_reason = ("end_of_day" if local.time() >= dtime(15, 45) else
-                            "risk_limit_or_data_stale" if risk_hit else
+                            "risk_limit_or_data_stale" if risk_hit or candidate.split(":")[1] != str(day) else
                             "option_quote_stale" if option_bid is None else
                             "entry_fill_price_missing" if entry_price is None or entry_price <= 0 else None)
             if close_reason is None:
@@ -508,32 +552,62 @@ class PaperService:
                 elif option_bid >= trail["profit_target_bid"]:
                     close_reason = "take_profit"
             if close_reason and len(exits) < self.config.max_exit_attempts:
-                qty = finite(pos[0].get("qty_available"))
-                if qty is None or not qty.is_integer() or qty < 1:
+                available = finite(position.get("qty_available"))
+                if available is None or not available.is_integer() or available < qty_owned:
                     raise SafetyHalt("broker does not report sellable whole contract quantity")
                 plan = {**entry["plan"], "exit_reason": close_reason,
                         "entry_fill_price": entry_price, "option_bid_at_decision": option_bid}
                 self.event("exit", "sell_decision", plan, candidate)
-                self.submit(candidate, "exit" + str(len(exits) + 1), entry["contract"], int(qty),
+                self.submit(candidate, "exit" + str(len(exits) + 1), entry["contract"], qty_owned,
                             plan, now)  # paper market sell; record broker fill separately
                 return "exit_submitted"
             if close_reason:
                 raise SafetyHalt("exit attempt limit reached while position remains")
-            return "position_open"
-        if today_entries:
-            return "already_attempted_today"
+        if any(o.get("client_order_id") in {i["cid"] for i in intents}
+               for o in open_orders):
+            return "exit_order_pending" if pending_exit else "order_pending"
         if local.time() < dtime(9, 50) or local.time() >= dtime(11, 1):
-            return "outside_entry_window"
+            return "position_open" if positions else "outside_entry_window"
         signal = opening_signal(bars, now)
         if not signal:
             return "waiting_for_signal"
-        self.event("entry", "candidate", signal, candidate, event_id="paper_candidate:" + candidate)
+        arm_signals = []
+        for candidate, strategy in ((baseline, "baseline"), (challenger, "neural")):
+            if strategy == "neural" and self.neural is None:
+                continue
+            if any(i["candidate"] == candidate and i["phase"] == "entry" for i in intents):
+                continue
+            arm_signal = {**signal, "strategy": strategy}
+            if strategy == "neural":
+                try:
+                    forecast = self.neural.predict(bars, now, signal["signal_at"])
+                    arm_signal.update({"direction": neural_direction(forecast), "forecast": forecast})
+                except Exception as exc:
+                    arm_signal.update({"direction": "abstain", "forecast_error": str(exc)})
+            self.event("entry", "candidate", arm_signal, candidate,
+                       event_id="paper_candidate:" + candidate)
+            arm_signals.append((candidate, arm_signal))
+        for candidate, arm_signal in arm_signals:
+            if arm_signal["direction"] == "abstain":
+                self.event("risk", "abstain", {"reason": "neural forecast abstained",
+                           "forecast": arm_signal.get("forecast"),
+                           "forecast_error": arm_signal.get("forecast_error")}, candidate,
+                           event_id="paper_abstain:" + candidate)
+                continue
+            result = self.enter(candidate, arm_signal, day, now, account, risk_hit)
+            if result in {"entry_submitted", "observation_only"}:
+                return result
+        return "exit_order_pending" if pending_exit else (
+            "position_open" if positions else "already_attempted_today")
+
+    def enter(self, candidate, signal, day, now, account, risk_hit):
         if signal["late"]:
             self.event("risk", "abstain", {"reason": "signal arrived late"}, candidate)
             return "late_signal"
         price = self.stock_mid(now)
         midpoint = (signal["range_high"] + signal["range_low"]) / 2
-        if (signal["direction"] == "call" and price <= midpoint or
+        if signal["strategy"] == "baseline" and (
+                signal["direction"] == "call" and price <= midpoint or
                 signal["direction"] == "put" and price >= midpoint):
             return "invalid_underlying_entry"
         symbol = self.contract(day, price, signal["direction"])
@@ -606,7 +680,17 @@ def main(argv=None):
                  os.getenv("ALPACA_SECRET_KEY") or os.getenv("APCA_API_SECRET_KEY"))
     with SingleInstance(args.db.with_suffix(".lock")):
         ledger = Ledger(args.db)
-        service = PaperService(api, ledger, cfg)
+        neural = None
+        neural_error = None
+        if flag("PAPER_NN_ENABLED", "1"):
+            try:
+                neural = NeuralForecast(Path(os.getenv("PAPER_NN_MODEL", str(DEFAULT_MODEL))))
+            except (OSError, ValueError) as exc:
+                neural_error = f"neural artifact unavailable: {type(exc).__name__}: {exc}"
+                neural = UnavailableNeural(neural_error)
+        service = PaperService(api, ledger, cfg, neural=neural)
+        if neural_error:
+            service.alert(neural_error)
         try:
             while True:
                 result = "error"

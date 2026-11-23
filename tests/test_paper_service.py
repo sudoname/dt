@@ -87,6 +87,12 @@ class Broker:
         raise AssertionError((method, url))
 
 
+class UpForecast:
+    def predict(self, bars, now, signal_at):
+        return {"p_down": .1, "p_neutral": .1, "p_up": .8,
+                "predicted_spy_price": 102.0, "as_of": signal_at}
+
+
 class ServiceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -130,7 +136,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(exit_order["position_intent"], "sell_to_close")
         self.assertEqual(self.service.state.intents(day="2026-11-23")[-1]["plan"]["exit_reason"],
                          "trailing_stop")
-        exit_order["status"] = "filled"
+        exit_order.update(status="filled", filled_qty="1")
         self.broker.positions = []
         self.broker.now += timedelta(seconds=15)
         self.service.step()
@@ -285,6 +291,71 @@ class ServiceTests(unittest.TestCase):
             self.service.submit("SPY:2026-11-23:orb", "entry", "SPY", 1,
                                 {}, self.broker.now, limit=100.0)
         self.assertEqual(self.broker.post_count, 0)
+
+    def test_two_arms_same_contract_have_distinct_fills_and_exits(self):
+        self.service.neural = UpForecast()
+        self.assertEqual(self.service.step(), "entry_submitted")
+        baseline_order = list(self.broker.orders.values())[-1]
+        baseline_order.update(status="filled", filled_qty="1", filled_avg_price="1.22")
+        self.broker.positions = [{"symbol": CONTRACT, "qty": "1", "qty_available": "1",
+                                  "avg_entry_price": "1.22"}]
+        self.advance_quote(15, 1.20)
+        self.assertEqual(self.service.step(), "entry_submitted")
+        neural_order = list(self.broker.orders.values())[-1]
+        self.assertEqual(neural_order["symbol"], baseline_order["symbol"])
+        neural_order.update(status="filled", filled_qty="1", filled_avg_price="1.32")
+        self.broker.positions[0].update(qty="2", qty_available="2", avg_entry_price="1.27")
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        baseline_exit = list(self.broker.orders.values())[-1]
+        self.assertEqual(baseline_exit["qty"], "1")
+        baseline_plan = self.service.state.intents(day="2026-11-23")[-1]["plan"]
+        self.assertEqual(baseline_plan["entry_fill_price"], 1.22)
+        baseline_exit.update(status="filled", filled_qty="1", filled_avg_price=".89")
+        self.broker.positions[0].update(qty="1", qty_available="1")
+        self.advance_quote(15, .90)
+        self.assertEqual(self.service.step(), "exit_submitted")
+        neural_exit = list(self.broker.orders.values())[-1]
+        self.assertEqual(neural_exit["qty"], "1")
+        neural_plan = self.service.state.intents(day="2026-11-23")[-1]["plan"]
+        self.assertEqual(neural_plan["entry_fill_price"], 1.32)
+        neural_exit.update(status="filled", filled_qty="1", filled_avg_price=".88")
+        self.broker.positions = []
+        self.advance_quote(15, .90)
+        self.service.step()
+        links = {r["candidate_id"]: r["payload"] for r in self.ledger.rows(component="broker")
+                 if r["kind"] == "order_link"}
+        self.assertEqual(links["SPY:2026-11-23:orb"]["entry_order_ids"],
+                         [baseline_order["id"]])
+        self.assertEqual(links["SPY:2026-11-23:orb:neural"]["entry_order_ids"],
+                         [neural_order["id"]])
+        self.assertEqual(links["SPY:2026-11-23:orb"]["exit_order_ids"],
+                         [baseline_exit["id"]])
+        self.assertEqual(links["SPY:2026-11-23:orb:neural"]["exit_order_ids"],
+                         [neural_exit["id"]])
+
+    def test_net_quantity_mismatch_halts_before_second_buy(self):
+        self.service.neural = UpForecast()
+        self.service.step()
+        self.fill_entry()
+        self.broker.positions[0]["qty"] = "2"
+        with self.assertRaisesRegex(SafetyHalt, "net position"):
+            self.service.step()
+        self.assertEqual(self.broker.post_count, 1)
+
+    def test_neural_abstention_is_recorded_and_never_copies_baseline(self):
+        class Neutral:
+            def predict(self, bars, now, signal_at):
+                return {"p_down": .30, "p_neutral": .40, "p_up": .30}
+        self.service.neural = Neutral()
+        self.service.step()
+        self.fill_entry()
+        self.advance_quote(15, 1.20)
+        self.assertEqual(self.service.step(), "position_open")
+        self.assertEqual(self.broker.post_count, 1)
+        abstentions = [r for r in self.ledger.rows(component="risk")
+                       if r["candidate_id"].endswith(":neural") and r["kind"] == "abstain"]
+        self.assertEqual(len(abstentions), 1)
 
 
 if __name__ == "__main__":
