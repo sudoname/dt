@@ -47,6 +47,11 @@ Abstentions and unfilled entries count as zero. Missing fees or fills block the
 gate. The report does not claim live profitability and never changes allocation
 or enables live trading. The current model does not qualify for promotion.
 
+A fixed [30/60-minute by 5/10-bps research sweep](results/nn_horizon_threshold_sweep.md)
+also found no improvement on the same 48 historical breakout sessions. These
+exploratory artifacts live under `models/research/` and do not replace the
+paper service's frozen model.
+
 `paper_service.py` is a separate, continuously running SPY options paper experiment. It **only** uses `https://paper-api.alpaca.markets` for broker operations and `https://data.alpaca.markets` for market data. It does not connect to a live brokerage host. `run_lab.py` and the historical results remain offline.
 
 ## Strategy and data

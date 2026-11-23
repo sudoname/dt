@@ -1,4 +1,4 @@
-"""Frozen SPY 60-minute MLP forecast; pure-Python inference, no broker access.
+"""Frozen SPY MLP forecast; pure-Python inference, no broker access.
 
 Training uses completed 1-minute bars through the decision only. The output
 is a SPY return/price forecast, never a fabricated option price or fill.
@@ -70,7 +70,8 @@ class NeuralForecast:
         self.model = json.loads(path.read_text(encoding="utf-8"))
         if (self.model.get("schema") != "spy-mlp-v1" or
                 self.model.get("features") != list(FEATURES) or
-                self.model.get("horizon_minutes") != HORIZON or
+                self.model.get("horizon_minutes") not in (30, 60) or
+                self.model.get("neutral_bps") not in (5, 10) or
                 self.model.get("classes") != ["down", "neutral", "up"]):
             raise ForecastUnavailable("neural artifact schema mismatch")
 
@@ -97,7 +98,9 @@ class NeuralForecast:
         return_bps = _network(z, self.model["regressor"])[0]
         spot = float(by_index[end]["c"])
         qlow, qhigh = self.model["validation_residual_bps_10_90"]
-        return {"available": True, "model_sha256": self.sha256, "horizon_minutes": HORIZON,
+        return {"available": True, "model_sha256": self.sha256,
+                "horizon_minutes": self.model["horizon_minutes"],
+                "neutral_bps": self.model["neutral_bps"],
                 "as_of": signal_at, "spot": spot, "p_down": probabilities[0],
                 "p_neutral": probabilities[1], "p_up": probabilities[2],
                 "predicted_return_bps": return_bps,
@@ -135,7 +138,9 @@ def _read_sessions(path):
             if len(rows) == 390 and all(i in rows for i in range(390))}
 
 
-def train(path, model_path, report_path):
+def train(path, model_path, report_path, *, horizon=HORIZON, neutral_bps=NEUTRAL_BPS):
+    if horizon not in (30, 60) or neutral_bps not in (5, 10):
+        raise ValueError("only the prespecified 30/60-minute and 5/10-bps grid is supported")
     # Training dependency is optional for inference and for the paper service.
     import numpy as np
     import sklearn
@@ -146,8 +151,8 @@ def train(path, model_path, report_path):
     for day, bars in sorted(days.items()):
         cohort = "train" if day < "2025-01-01" else "validation" if day < "2026-01-01" else "holdout"
         for end in range(19, 90, 5):
-            ret = 10000 * math.log(bars[end + HORIZON]["c"] / bars[end]["c"])
-            label = 0 if ret < -NEUTRAL_BPS else 2 if ret > NEUTRAL_BPS else 1
+            ret = 10000 * math.log(bars[end + horizon]["c"] / bars[end]["c"])
+            label = 0 if ret < -neutral_bps else 2 if ret > neutral_bps else 1
             cohorts[cohort][0].append(features(bars, end))
             cohorts[cohort][1].append(label)
             cohorts[cohort][2].append(ret)
@@ -175,8 +180,8 @@ def train(path, model_path, report_path):
         calibrated(val_prob, t)[np.arange(len(val_y)), val_y] + 1e-12)))
     val_residual = np.asarray(val_ret) - regressor.predict(scaler.transform(val_x))
     artifact = {"schema": "spy-mlp-v1", "features": list(FEATURES),
-        "classes": ["down", "neutral", "up"], "horizon_minutes": HORIZON,
-        "neutral_bps": NEUTRAL_BPS, "train_end": "2024-12-31",
+        "classes": ["down", "neutral", "up"], "horizon_minutes": horizon,
+        "neutral_bps": neutral_bps, "train_end": "2024-12-31",
         "validation_end": "2025-12-31", "input_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
         "sklearn_version": sklearn.__version__, "temperature": temperature,
         "validation_residual_bps_10_90": np.quantile(val_residual, [.1, .9]).tolist(),
@@ -198,17 +203,21 @@ def train(path, model_path, report_path):
                     if bars[i]["c"] > high or bars[i]["c"] < low), None)
         if end is None:
             continue
-        ret = 10000 * math.log(bars[end + HORIZON]["c"] / bars[end]["c"])
+        ret = 10000 * math.log(bars[end + horizon]["c"] / bars[end]["c"])
         prob = calibrated(classifier.predict_proba(
             scaler.transform([features(bars, end)])), temperature)[0]
         direction = neural_direction({"p_down": prob[0], "p_neutral": prob[1],
                                       "p_up": prob[2]})
-        actual = "call" if ret > NEUTRAL_BPS else "put" if ret < -NEUTRAL_BPS else "neutral"
+        actual = "call" if ret > neutral_bps else "put" if ret < -neutral_bps else "neutral"
         baseline = "call" if bars[end]["c"] > high else "put"
         orb_sessions.append({"day": day, "neural": direction, "baseline": baseline,
-                             "actual": actual})
+                             "actual": actual, "forward_return_bps": ret,
+                             "p_down": float(prob[0]), "p_neutral": float(prob[1]),
+                             "p_up": float(prob[2])})
     selected = [r for r in orb_sessions if r["neural"] != "abstain"]
     report = {"evidence": "SPY underlying direction/return only; no option quotes or fills",
+        "horizon_minutes": horizon, "neutral_bps": neutral_bps,
+        "orb_decisions": orb_sessions,
         "input_sha256": artifact["input_sha256"], "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
         "train_rows": len(x), "validation_rows": len(val_x), "holdout_rows": len(hold_x),
         "train_end": artifact["train_end"], "validation_end": artifact["validation_end"],
@@ -243,5 +252,8 @@ if __name__ == "__main__":
     parser.add_argument("--csv", type=Path, default=Path("data/spy_1min.csv"))
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--report", type=Path, default=Path("results/nn_spy_validation.json"))
+    parser.add_argument("--horizon", type=int, choices=(30, 60), default=HORIZON)
+    parser.add_argument("--neutral-bps", type=int, choices=(5, 10), default=NEUTRAL_BPS)
     args = parser.parse_args()
-    print(json.dumps(train(args.csv, args.model, args.report), indent=2))
+    print(json.dumps(train(args.csv, args.model, args.report,
+                           horizon=args.horizon, neutral_bps=args.neutral_bps), indent=2))

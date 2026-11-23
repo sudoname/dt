@@ -1,0 +1,506 @@
+{
+  "evidence": "SPY underlying direction/return only; no option quotes or fills",
+  "horizon_minutes": 60,
+  "neutral_bps": 5,
+  "orb_decisions": [
+    {
+      "day": "2026-01-02",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -47.18195683540639,
+      "p_down": 0.4005539402681755,
+      "p_neutral": 0.21751386107909612,
+      "p_up": 0.38193219865272837
+    },
+    {
+      "day": "2026-01-05",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 7.704328614543602,
+      "p_down": 0.36154440784233677,
+      "p_neutral": 0.27558313234120446,
+      "p_up": 0.36287245981645877
+    },
+    {
+      "day": "2026-01-06",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 8.846477938657824,
+      "p_down": 0.4200138659489335,
+      "p_neutral": 0.24633334490009376,
+      "p_up": 0.33365278915097274
+    },
+    {
+      "day": "2026-01-07",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 13.943023704383966,
+      "p_down": 0.3597945204505929,
+      "p_neutral": 0.2863271425176308,
+      "p_up": 0.35387833703177624
+    },
+    {
+      "day": "2026-01-08",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -9.719272488366931,
+      "p_down": 0.3272678740209481,
+      "p_neutral": 0.22943276964997186,
+      "p_up": 0.4432993563290801
+    },
+    {
+      "day": "2026-01-09",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 51.132139797500614,
+      "p_down": 0.3276146150603477,
+      "p_neutral": 0.31797736850683056,
+      "p_up": 0.3544080164328217
+    },
+    {
+      "day": "2026-01-12",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "neutral",
+      "forward_return_bps": 4.757785556879475,
+      "p_down": 0.34088126755315545,
+      "p_neutral": 0.14635317267718584,
+      "p_up": 0.5127655597696587
+    },
+    {
+      "day": "2026-01-13",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -30.269857060972925,
+      "p_down": 0.35401258729056495,
+      "p_neutral": 0.293648629078528,
+      "p_up": 0.352338783630907
+    },
+    {
+      "day": "2026-01-14",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -22.67640591454505,
+      "p_down": 0.3637939173440985,
+      "p_neutral": 0.22959561593001723,
+      "p_up": 0.40661046672588425
+    },
+    {
+      "day": "2026-01-15",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 26.217621148410952,
+      "p_down": 0.3751475895235384,
+      "p_neutral": 0.2655995501047254,
+      "p_up": 0.3592528603717363
+    },
+    {
+      "day": "2026-01-16",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -22.10616188162279,
+      "p_down": 0.35650396089015357,
+      "p_neutral": 0.27862408848985165,
+      "p_up": 0.3648719506199948
+    },
+    {
+      "day": "2026-01-20",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 38.83158586425692,
+      "p_down": 0.3492622745912442,
+      "p_neutral": 0.30099322634639825,
+      "p_up": 0.3497444990623575
+    },
+    {
+      "day": "2026-01-21",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 51.68953925491881,
+      "p_down": 0.45852031677271776,
+      "p_neutral": 0.17979660595279234,
+      "p_up": 0.36168307727448995
+    },
+    {
+      "day": "2026-01-22",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 19.156607079336094,
+      "p_down": 0.34142913607332603,
+      "p_neutral": 0.25285030121869956,
+      "p_up": 0.40572056270797435
+    },
+    {
+      "day": "2026-01-23",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 24.79609753353032,
+      "p_down": 0.39086654372088114,
+      "p_neutral": 0.21698110522155886,
+      "p_up": 0.39215235105756
+    },
+    {
+      "day": "2026-01-26",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 11.042666951567556,
+      "p_down": 0.3350574461045335,
+      "p_neutral": 0.19154731945661302,
+      "p_up": 0.47339523443885345
+    },
+    {
+      "day": "2026-01-27",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 22.078477427698715,
+      "p_down": 0.37780851086411044,
+      "p_neutral": 0.2980988250362999,
+      "p_up": 0.3240926640995896
+    },
+    {
+      "day": "2026-01-28",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -7.178654818194471,
+      "p_down": 0.3481129755163853,
+      "p_neutral": 0.29833122921241995,
+      "p_up": 0.3535557952711947
+    },
+    {
+      "day": "2026-01-29",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -110.27709770673869,
+      "p_down": 0.43058037411201744,
+      "p_neutral": 0.1856691604661971,
+      "p_up": 0.3837504654217856
+    },
+    {
+      "day": "2026-02-02",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 25.9452125305354,
+      "p_down": 0.3687040703309946,
+      "p_neutral": 0.11760098335275922,
+      "p_up": 0.5136949463162462
+    },
+    {
+      "day": "2026-02-03",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "neutral",
+      "forward_return_bps": -4.904011290966484,
+      "p_down": 0.3695237058791513,
+      "p_neutral": 0.2136738909265291,
+      "p_up": 0.4168024031943196
+    },
+    {
+      "day": "2026-02-04",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 5.810659818628703,
+      "p_down": 0.40754765676722005,
+      "p_neutral": 0.194332540629498,
+      "p_up": 0.398119802603282
+    },
+    {
+      "day": "2026-02-05",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -14.04525759991023,
+      "p_down": 0.49128549789486026,
+      "p_neutral": 0.09743332472003366,
+      "p_up": 0.411281177385106
+    },
+    {
+      "day": "2026-02-06",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 21.198255258313107,
+      "p_down": 0.3293630336094609,
+      "p_neutral": 0.17476459004599842,
+      "p_up": 0.4958723763445408
+    },
+    {
+      "day": "2026-02-09",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 37.23539062360569,
+      "p_down": 0.3227238490713812,
+      "p_neutral": 0.15870105641132387,
+      "p_up": 0.518575094517295
+    },
+    {
+      "day": "2026-02-10",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -5.103709645016697,
+      "p_down": 0.3328253879151617,
+      "p_neutral": 0.22763358960794597,
+      "p_up": 0.43954102247689236
+    },
+    {
+      "day": "2026-02-11",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -38.259583663987534,
+      "p_down": 0.3206561190490647,
+      "p_neutral": 0.3187719840471478,
+      "p_up": 0.3605718969037874
+    },
+    {
+      "day": "2026-02-12",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -40.74086587697476,
+      "p_down": 0.3250993167634993,
+      "p_neutral": 0.3229146530234886,
+      "p_up": 0.3519860302130122
+    },
+    {
+      "day": "2026-02-13",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 12.877171143470722,
+      "p_down": 0.37240788268607045,
+      "p_neutral": 0.09216911362851903,
+      "p_up": 0.5354230036854105
+    },
+    {
+      "day": "2026-02-17",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "neutral",
+      "forward_return_bps": 1.6596010725907362,
+      "p_down": 0.40761523940533284,
+      "p_neutral": 0.20215069337366004,
+      "p_up": 0.3902340672210072
+    },
+    {
+      "day": "2026-02-18",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 34.26267741596116,
+      "p_down": 0.3252053549526178,
+      "p_neutral": 0.15413383913938025,
+      "p_up": 0.5206608059080019
+    },
+    {
+      "day": "2026-02-19",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -7.741577769548119,
+      "p_down": 0.33208391903812434,
+      "p_neutral": 0.18309381038452027,
+      "p_up": 0.4848222705773553
+    },
+    {
+      "day": "2026-02-20",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 28.83921093519658,
+      "p_down": 0.4430285008704402,
+      "p_neutral": 0.09067436530494312,
+      "p_up": 0.4662971338246166
+    },
+    {
+      "day": "2026-02-23",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -48.81600114728839,
+      "p_down": 0.4189955281421513,
+      "p_neutral": 0.1997376459344919,
+      "p_up": 0.38126682592335687
+    },
+    {
+      "day": "2026-02-24",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 17.14184012460149,
+      "p_down": 0.4210697351042619,
+      "p_neutral": 0.08189607114546012,
+      "p_up": 0.49703419375027813
+    },
+    {
+      "day": "2026-02-25",
+      "neural": "abstain",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -17.07472776939274,
+      "p_down": 0.36431568421928373,
+      "p_neutral": 0.24232971302889336,
+      "p_up": 0.39335460275182293
+    },
+    {
+      "day": "2026-02-26",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -42.94903510004811,
+      "p_down": 0.3573603077146789,
+      "p_neutral": 0.25925602391434405,
+      "p_up": 0.38338366837097704
+    },
+    {
+      "day": "2026-02-27",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "neutral",
+      "forward_return_bps": 1.4603656781588306,
+      "p_down": 0.3284186992724657,
+      "p_neutral": 0.17112299234441994,
+      "p_up": 0.5004583083831143
+    },
+    {
+      "day": "2026-03-02",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "call",
+      "forward_return_bps": 13.164247809222447,
+      "p_down": 0.2884088062346881,
+      "p_neutral": 0.046934543748456174,
+      "p_up": 0.6646566500168558
+    },
+    {
+      "day": "2026-03-03",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -17.266224747222417,
+      "p_down": 0.47791983959389706,
+      "p_neutral": 0.11972399060193394,
+      "p_up": 0.40235616980416905
+    },
+    {
+      "day": "2026-03-04",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "neutral",
+      "forward_return_bps": 1.0226666772958561,
+      "p_down": 0.3438227187132188,
+      "p_neutral": 0.12634224182394735,
+      "p_up": 0.529835039462834
+    },
+    {
+      "day": "2026-03-05",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "put",
+      "forward_return_bps": -43.885383481796914,
+      "p_down": 0.35487261253335783,
+      "p_neutral": 0.14103790672236693,
+      "p_up": 0.5040894807442752
+    },
+    {
+      "day": "2026-03-06",
+      "neural": "call",
+      "baseline": "call",
+      "actual": "neutral",
+      "forward_return_bps": 3.7075761033935017,
+      "p_down": 0.3330451748847085,
+      "p_neutral": 0.19472725344181654,
+      "p_up": 0.47222757167347507
+    },
+    {
+      "day": "2026-03-09",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 74.51509750482424,
+      "p_down": 0.41430289452576324,
+      "p_neutral": 0.2048791634589285,
+      "p_up": 0.3808179420153083
+    },
+    {
+      "day": "2026-03-10",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 83.65903710713177,
+      "p_down": 0.4066131667926977,
+      "p_neutral": 0.18295379885928595,
+      "p_up": 0.4104330343480163
+    },
+    {
+      "day": "2026-03-11",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "call",
+      "forward_return_bps": 15.062022930225536,
+      "p_down": 0.32862790793514407,
+      "p_neutral": 0.3073232879801682,
+      "p_up": 0.36404880408468776
+    },
+    {
+      "day": "2026-03-12",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -8.523173827967025,
+      "p_down": 0.3567341255029278,
+      "p_neutral": 0.24280442525048287,
+      "p_up": 0.4004614492465894
+    },
+    {
+      "day": "2026-03-13",
+      "neural": "abstain",
+      "baseline": "put",
+      "actual": "put",
+      "forward_return_bps": -30.096375967853675,
+      "p_down": 0.408543046866505,
+      "p_neutral": 0.2019258098222368,
+      "p_up": 0.3895311433112582
+    }
+  ],
+  "input_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "model_sha256": "0653430b51244c5d64b15bd6ac6919e6823df438dd46f178fdf0c9010a52e9b9",
+  "train_rows": 3030,
+  "validation_rows": 3705,
+  "holdout_rows": 735,
+  "train_end": "2024-12-31",
+  "validation_end": "2025-12-31",
+  "holdout_end": "2026-03-13",
+  "holdout_accuracy": 0.4666666666666667,
+  "majority_class_accuracy": 0.5061224489795918,
+  "holdout_logloss": 1.0248436784552948,
+  "holdout_return_mae_bps": 24.222528416736782,
+  "zero_return_mae_bps": 25.563476272488966,
+  "holdout_10_90_coverage": 0.7700680272108843,
+  "orb_holdout_sessions": 48,
+  "orb_neural_selected_sessions": 15,
+  "orb_neural_direction_accuracy_when_selected": 0.4666666666666667,
+  "orb_baseline_direction_accuracy_on_neural_selected": 0.4666666666666667,
+  "orb_baseline_direction_accuracy_all": 0.5625
+}
