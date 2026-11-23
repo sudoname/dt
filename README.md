@@ -35,6 +35,17 @@ fills with quotes without blending either into live P&L. The frozen
 `forward_protocol.json` defines the future cohort and review date. The historical benchmark found no
 promotable challenger; future option quotes and broker fills are needed.
 
+The public [dashboard](index.html) now separates the SPY share replay from
+the first-breakout logistic/MLP comparison and the paper-option evidence gate.
+`python dashboard_data.py` regenerates `results/dashboard_data.json` from the
+published research artifacts and, when present, private reports. It exports
+only aggregate counts, protocol dates and status; raw sessions, contracts,
+orders, quote paths, account details and monetary paper outcomes remain private.
+The current public snapshot has no verified paper collector or fill data, so
+it displays dashes and a blocked promotion rather than fabricated zeros.
+This is a static published snapshot: deploying `index.html` and its JSON is
+separate from collecting server data.
+
 ## Eleven-part coverage
 
 | Component | What we can test now | What needs forward data |

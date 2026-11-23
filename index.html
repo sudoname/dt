@@ -358,6 +358,15 @@
             color: var(--text-tertiary);
         }
 
+        .research-note { color: var(--text-secondary); font-size: 14px; max-width: 920px; margin: -12px 0 24px; }
+        .evidence-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+        .flow-node { background: var(--surface); border: 1px solid var(--border); padding: 20px; min-height: 128px; }
+        .flow-node strong { display: block; color: var(--text-primary); font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+        .flow-node span { color: var(--text-secondary); font-size: 12px; }
+        .flow-arrow { color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+        .badge { display: inline-block; padding: 4px 8px; color: var(--neutral); border: 1px solid var(--neutral); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+        .evidence-caption { color: var(--text-tertiary); font-size: 12px; margin-top: 16px; }
+
         /* Responsive */
         @media (max-width: 768px) {
             .container {
@@ -385,6 +394,8 @@
                 grid-template-columns: 1fr;
             }
 
+            .evidence-flow { grid-template-columns: 1fr 1fr; }
+
             .performance-table {
                 font-size: 12px;
             }
@@ -394,6 +405,7 @@
                 padding: 12px 16px;
             }
         }
+        @media (max-width: 480px) { .evidence-flow { grid-template-columns: 1fr; } }
 
         /* Footer */
         footer {
@@ -444,7 +456,7 @@
                 <h2 class="section-title">Performance Metrics</h2>
                 <div class="stats-grid">
                     <div class="stat-cell">
-                        <div class="stat-label">Total Return</div>
+                        <div class="stat-label">Development net P&amp;L · SPY shares</div>
                         <div class="stat-value" id="total-pnl">—</div>
                         <div class="stat-subtext">5 bps + $1 fee</div>
                     </div>
@@ -469,9 +481,9 @@
                         <div class="stat-subtext">Gross profit ÷ loss</div>
                     </div>
                     <div class="stat-cell">
-                        <div class="stat-label">Sharpe Ratio</div>
+                        <div class="stat-label">Trade P&amp;L / volatility</div>
                         <div class="stat-value neutral" id="sharpe-ratio">—</div>
-                        <div class="stat-subtext">Risk-adjusted return</div>
+                        <div class="stat-subtext">Per-trade statistic; not annualized Sharpe</div>
                     </div>
                 </div>
             </section>
@@ -591,11 +603,70 @@
 
             <div class="divider"></div>
 
+            <section class="section" id="research-comparison">
+                <h2 class="section-title">First-breakout direction and target comparison</h2>
+                <p class="research-note">One first breakout per session · 60-minute SPY price target · ±10 bps movement labels. 2024 trains, 2025 validates, and January–March 2026 is an already inspected historical holdout. These are price-only diagnostics, not option returns.</p>
+                <div class="stats-grid">
+                    <div class="stat-cell"><div class="stat-label">Training sessions</div><div class="stat-value" id="research-train">—</div><div class="stat-subtext">2024 first breakouts</div></div>
+                    <div class="stat-cell"><div class="stat-label">Validation sessions</div><div class="stat-value" id="research-validation">—</div><div class="stat-subtext">2025</div></div>
+                    <div class="stat-cell"><div class="stat-label">Inspected holdout</div><div class="stat-value" id="research-holdout">—</div><div class="stat-subtext">2026 through March 13</div></div>
+                    <div class="stat-cell"><div class="stat-label">SPY share holdout</div><div class="stat-value" id="research-share-pnl">—</div><div class="stat-subtext">Separate 5 bps/side + $1/side replay; not options</div></div>
+                </div>
+                <div style="overflow-x:auto; margin-top:24px;">
+                    <table class="performance-table" aria-label="First breakout model comparison">
+                        <thead><tr><th>Model</th><th>Window</th><th>Selected / sessions</th><th>Direction right</th><th>ORB right on same</th><th>Target touched*</th><th>Price error / zero move</th></tr></thead>
+                        <tbody id="research-model-rows"><tr><td colspan="7">Loading research snapshot…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="evidence-caption">*An OHLC target touch does not mean the option filled or sold at that price. Price error is mean absolute 60-minute return error in bps. Selected-session direction counts use the same opportunities for both models.</p>
+            </section>
+
+            <div class="divider"></div>
+
+            <section class="section" id="forward-evidence">
+                <h2 class="section-title">Paper option evidence and promotion</h2>
+                <p class="research-note">Public aggregate snapshot only. Private orders, contracts, fills, broker fees, quote paths and monetary paper outcomes stay off this page. <span class="badge" id="promotion-badge">Blocked</span></p>
+                <div class="evidence-flow" aria-label="Decision evidence connections">
+                    <div class="flow-node"><div class="flow-arrow">01 →</div><strong>First SPY breakout</strong><span>Frozen 60-minute, 10-bps opportunity for both arms.</span></div>
+                    <div class="flow-node"><div class="flow-arrow">02 →</div><strong>Direction + price</strong><span>ORB call/put versus neural target or abstention.</span></div>
+                    <div class="flow-node"><div class="flow-arrow">03 →</div><strong>Option alternatives</strong><span>Nearby calls and puts, timestamped quotes, and missing-data gaps.</span></div>
+                    <div class="flow-node"><div class="flow-arrow">04 →</div><strong>Execution evidence</strong><span>Quote-path replay and assumed limits remain separate from paper fills.</span></div>
+                    <div class="flow-node"><div class="flow-arrow">05</div><strong>Promotion gate</strong><span>Exact fee-linked paper outcomes and fixed-date forward review.</span></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-cell"><div class="stat-label">Paired complete sessions</div><div class="stat-value" id="forward-sessions">—</div><div class="stat-subtext" id="forward-sessions-floor">Floor: 60</div></div>
+                    <div class="stat-cell"><div class="stat-label">Exact entry fills</div><div class="stat-value" id="forward-fills">—</div><div class="stat-subtext" id="forward-fills-floor">Floor: 100</div></div>
+                    <div class="stat-cell"><div class="stat-label">Capture plans</div><div class="stat-value" id="forward-plans">—</div><div class="stat-subtext" id="forward-coverage">No verified export</div></div>
+                    <div class="stat-cell"><div class="stat-label">Paper fill / quote comparisons</div><div class="stat-value" id="forward-execution">—</div><div class="stat-subtext" id="forward-feed">Feed unverified</div></div>
+                </div>
+                <div class="period-grid" style="margin-top:24px;">
+                    <div class="period-card">
+                        <div class="period-title">Evidence states</div>
+                        <div class="metric-row"><span class="metric-label">Gross horizon marks</span><span class="metric-value" id="forward-marks">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Unresolved contracts</span><span class="metric-value" id="forward-unresolved">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Replayed missed limits</span><span class="metric-value" id="forward-missed">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Replayed quote exits</span><span class="metric-value" id="forward-replays">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Collector readiness</span><span class="metric-value" id="forward-ready">Not verified</span></div>
+                    </div>
+                    <div class="period-card">
+                        <div class="period-title">Frozen review</div>
+                        <div class="metric-row"><span class="metric-label">Forward cohort begins</span><span class="metric-value" id="forward-start">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Earliest review</span><span class="metric-value" id="forward-review">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Maximum fresh quote gap</span><span class="metric-value" id="forward-gap">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Frozen neural model</span><span class="metric-value" id="forward-model">—</span></div>
+                        <div class="metric-row"><span class="metric-label">Public snapshot generated</span><span class="metric-value" id="forward-generated">—</span></div>
+                    </div>
+                </div>
+                <p class="evidence-caption" id="forward-caveat">Loading public evidence snapshot…</p>
+            </section>
+
+            <div class="divider"></div>
+
             <!-- Visualization -->
             <section class="section">
-                <h2 class="section-title">Strategy Visualization</h2>
+                <h2 class="section-title">Historical share decision map</h2>
                 <div class="visualization">
-                    <img src="results/decision_map.png" alt="Strategy Decision Map" />
+                    <img src="results/decision_map.png" alt="Historical SPY share strategy decision map; not paper option fills" />
                     <div class="viz-actions">
                         <a href="results/decision_map.svg" class="btn" target="_blank">View Vector</a>
                         <a href="results/validation.json" class="btn" target="_blank">Raw Data</a>
@@ -606,11 +677,68 @@
         </div>
 
         <footer>
-            Backtested on historical SPY 1-minute OHLCV data · 2024-03-11 through 2026-03-13
+            Historical SPY shares and research comparisons are separate from paper option trading · Data is a published snapshot, not a live feed
         </footer>
     </div>
 
     <script>
+        const setText = (id, value) => { document.getElementById(id).textContent = value; };
+        const countOrDash = value => value == null ? '—' : Number(value).toLocaleString();
+
+        async function loadEvidence() {
+            try {
+                const response = await fetch('results/dashboard_data.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (data.schema !== 'dt11-public-dashboard-v1') throw new Error('Unsupported snapshot schema');
+                const h = data.historical, f = data.forward;
+                setText('research-train', countOrDash(h.first_breakout_train_sessions));
+                setText('research-validation', countOrDash(h.first_breakout_validation_sessions));
+                setText('research-holdout', countOrDash(h.first_breakout_holdout_sessions));
+                setText('research-share-pnl', `$${Number(h.share_holdout_5bps_pnl_dollars).toFixed(2)}`);
+                const body = document.getElementById('research-model-rows');
+                body.replaceChildren();
+                for (const model of h.models) {
+                    for (const window of ['validation', 'holdout']) {
+                        const p = model[window], row = document.createElement('tr');
+                        const values = [model.name, window === 'holdout' ? 'Inspected holdout' : 'Validation',
+                            `${p.selected} / ${p.sessions}`, `${p.correct} / ${p.selected}`,
+                            `${p.orb_correct_same_selected} / ${p.selected}`,
+                            `${p.targets_touched_by_ohlc} / ${p.selected}`,
+                            `${p.return_mae_bps.toFixed(2)} / ${p.zero_return_mae_bps.toFixed(2)} bps`];
+                        for (const value of values) {
+                            const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+                        }
+                        body.append(row);
+                    }
+                }
+                setText('promotion-badge', f.promotion === 'eligible_on_paper' ? 'Paper eligible for review' : 'Blocked');
+                setText('forward-sessions', countOrDash(f.paired_complete_sessions));
+                setText('forward-sessions-floor', `Floor: ${f.minimum_complete_sessions} complete matched sessions`);
+                setText('forward-fills', countOrDash(f.exact_entry_fills));
+                setText('forward-fills-floor', `Floor: ${f.minimum_exact_entry_fills} exact entries`);
+                setText('forward-plans', countOrDash(f.capture_plans));
+                setText('forward-coverage', `Candidate sessions: ${countOrDash(f.candidate_sessions)}`);
+                setText('forward-execution', countOrDash(f.paper_fill_quote_comparable_orders));
+                setText('forward-feed', f.feed_labels.length ? `Reported feeds: ${f.feed_labels.join(', ')}` : 'Feed unverified');
+                setText('forward-marks', countOrDash(f.horizon_marked_contracts));
+                setText('forward-unresolved', countOrDash(f.unresolved_contracts));
+                setText('forward-missed', countOrDash(f.quote_path_states?.missed_limit));
+                setText('forward-replays', countOrDash(f.quote_path_states?.mark_derived_assumed_cost));
+                setText('forward-ready', f.collector_ready_at_export == null ? 'Not verified' :
+                    f.collector_ready_at_export ? 'Healthy at export' : 'Unhealthy at export');
+                setText('forward-start', f.protocol_start_date);
+                setText('forward-review', f.review_date);
+                setText('forward-gap', `${f.capture_max_gap_seconds} seconds`);
+                setText('forward-model', `${f.frozen_model_sha256_prefix}…`);
+                setText('forward-generated', data.generated_at_utc.slice(0, 16).replace('T', ' ') + ' UTC');
+                setText('forward-caveat', f.note);
+            } catch (error) {
+                setText('research-model-rows', 'Research snapshot unavailable. Historical SPY share results remain above.');
+                setText('forward-caveat', `Forward evidence unavailable: ${error.message}. No promotion claim is shown.`);
+            }
+        }
+
         async function calculateMetrics(trades, stats) {
             // Calculate Sharpe Ratio (simplified - assuming daily returns)
             const returns = [];
@@ -753,6 +881,7 @@
         }
 
         loadResults();
+        loadEvidence();
     </script>
 </body>
 </html>

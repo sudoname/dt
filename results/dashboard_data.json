@@ -1,0 +1,78 @@
+{
+  "forward": {
+    "candidate_sessions": null,
+    "capture_max_gap_seconds": 35,
+    "capture_plans": null,
+    "collector_ready_at_export": null,
+    "evidence": "aggregate counts only; private broker P&L and quote paths are not published",
+    "exact_entry_fills": null,
+    "feed_labels": [],
+    "frozen_model_sha256_prefix": "92542785c65c",
+    "horizon_marked_contracts": null,
+    "minimum_complete_sessions": 60,
+    "minimum_exact_entry_fills": 100,
+    "note": "No live refresh. Missing values mean no verified public export. Paper fills and indicative quote marks do not establish live profitability.",
+    "paired_complete_sessions": null,
+    "paper_fill_quote_comparable_orders": null,
+    "paper_fill_quote_unresolved_orders": null,
+    "promotion": "blocked",
+    "protocol_start_date": "2026-11-24",
+    "quote_path_states": null,
+    "review_date": "2027-04-01",
+    "unresolved_contracts": null
+  },
+  "generated_at_utc": "2026-11-23T01:48:22.373251+00:00",
+  "historical": {
+    "first_breakout_holdout_sessions": 48,
+    "first_breakout_train_sessions": 195,
+    "first_breakout_validation_sessions": 242,
+    "models": [
+      {
+        "holdout": {
+          "correct": 4,
+          "orb_correct_same_selected": 5,
+          "return_mae_bps": 25.81,
+          "selected": 7,
+          "sessions": 48,
+          "targets_touched_by_ohlc": 6,
+          "zero_return_mae_bps": 25.55
+        },
+        "name": "Logistic + Ridge",
+        "validation": {
+          "correct": 14,
+          "orb_correct_same_selected": 10,
+          "return_mae_bps": 25.25,
+          "selected": 30,
+          "sessions": 242,
+          "targets_touched_by_ohlc": 19,
+          "zero_return_mae_bps": 25.14
+        }
+      },
+      {
+        "holdout": {
+          "correct": 0,
+          "orb_correct_same_selected": 0,
+          "return_mae_bps": 25.67,
+          "selected": 0,
+          "sessions": 48,
+          "targets_touched_by_ohlc": 0,
+          "zero_return_mae_bps": 25.55
+        },
+        "name": "Breakout MLP",
+        "validation": {
+          "correct": 0,
+          "orb_correct_same_selected": 0,
+          "return_mae_bps": 25.22,
+          "selected": 0,
+          "sessions": 242,
+          "targets_touched_by_ohlc": 0,
+          "zero_return_mae_bps": 25.14
+        }
+      }
+    ],
+    "note": "Historical SPY price-only direction/target diagnostics; the share replay is a separate strategy. No option profit is inferred.",
+    "share_holdout_5bps_pnl_dollars": -72.57,
+    "source_end": "2026-03-13"
+  },
+  "schema": "dt11-public-dashboard-v1"
+}
