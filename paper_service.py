@@ -267,7 +267,7 @@ def opening_signal(bars, now):
             return {"direction": "call" if close > high else "put",
                     "range_high": high, "range_low": low,
                     "signal_at": completed.astimezone(timezone.utc).isoformat(),
-                    "late": (now - completed.astimezone(timezone.utc)).total_seconds() > 65}
+                    "late": (now - completed.astimezone(timezone.utc)).total_seconds() > 180}
     return None
 
 
