@@ -5,12 +5,11 @@ This is underlying-only exploratory research. It cannot promote a paper model.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import Counter
 from pathlib import Path
 
-from nn_forecast import DEFAULT_MODEL, train
+from nn_forecast import DEFAULT_MODEL, NeuralForecast, train
 
 GRID = ((30, 5), (30, 10), (60, 5), (60, 10))
 
@@ -45,7 +44,7 @@ def summarize(report):
 
 
 def sweep(csv_path, root, out):
-    original_hash = hashlib.sha256(DEFAULT_MODEL.read_bytes()).hexdigest()
+    original_hash = NeuralForecast(DEFAULT_MODEL).sha256
     variants = []
     decisions = {}
     for horizon, neutral_bps in GRID:
@@ -58,7 +57,7 @@ def sweep(csv_path, root, out):
         decisions[tag] = {r["day"] for r in report["orb_decisions"]}
     if len({frozenset(days) for days in decisions.values()}) != 1:
         raise ValueError("model variants did not use identical breakout sessions")
-    if hashlib.sha256(DEFAULT_MODEL.read_bytes()).hexdigest() != original_hash:
+    if NeuralForecast(DEFAULT_MODEL).sha256 != original_hash:
         raise ValueError("frozen paper artifact changed during research sweep")
     result = {
         "evidence": "SPY minute-bar direction and return only; no option quotes, fills, fees or P&L",

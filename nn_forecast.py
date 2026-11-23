@@ -66,8 +66,11 @@ class ForecastUnavailable(ValueError):
 class NeuralForecast:
     def __init__(self, path=DEFAULT_MODEL):
         path = Path(path)
-        self.sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         self.model = json.loads(path.read_text(encoding="utf-8"))
+        # Windows may check out the same JSON with CRLF. Hash the canonical
+        # artifact so model identity is identical across operating systems.
+        canonical = json.dumps(self.model, sort_keys=True, separators=(",", ":")) + "\n"
+        self.sha256 = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         if (self.model.get("schema") != "spy-mlp-v1" or
                 self.model.get("features") != list(FEATURES) or
                 self.model.get("horizon_minutes") not in (30, 60) or
@@ -189,7 +192,8 @@ def train(path, model_path, report_path, *, horizon=HORIZON, neutral_bps=NEUTRAL
         "classifier": _layers(classifier), "regressor": _layers(regressor)}
     model_path = Path(model_path)
     model_path.parent.mkdir(parents=True, exist_ok=True)
-    model_path.write_text(json.dumps(artifact, sort_keys=True, separators=(",", ":")) + "\n")
+    model_path.write_text(json.dumps(artifact, sort_keys=True, separators=(",", ":")) + "\n",
+                          newline="\n")
     hold_x, hold_y, hold_ret = cohorts["holdout"]
     hold_prob = calibrated(classifier.predict_proba(scaler.transform(hold_x)), temperature)
     hold_pred = regressor.predict(scaler.transform(hold_x))
@@ -218,7 +222,7 @@ def train(path, model_path, report_path, *, horizon=HORIZON, neutral_bps=NEUTRAL
     report = {"evidence": "SPY underlying direction/return only; no option quotes or fills",
         "horizon_minutes": horizon, "neutral_bps": neutral_bps,
         "orb_decisions": orb_sessions,
-        "input_sha256": artifact["input_sha256"], "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        "input_sha256": artifact["input_sha256"], "model_sha256": NeuralForecast(model_path).sha256,
         "train_rows": len(x), "validation_rows": len(val_x), "holdout_rows": len(hold_x),
         "train_end": artifact["train_end"], "validation_end": artifact["validation_end"],
         "holdout_end": max(d for d in days if d >= "2026-01-01"),
