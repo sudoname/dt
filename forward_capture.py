@@ -46,7 +46,7 @@ def load_paper_env(path=ROOT / ".env"):
                         "PAPER_TRAIL_TIGHT_PCT", "PAPER_TAKE_PROFIT_PCT",
                         "PAPER_NN_ENABLED", "PAPER_NN_MODEL", "CAPTURE_POLL_SECONDS",
                         "CAPTURE_MAX_QUOTE_AGE_SECONDS", "CAPTURE_STRIKES_PER_RIGHT",
-                        "CAPTURE_EXPIRIES"})
+                        "CAPTURE_EXPIRIES", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"})
         if key in allowed and value.strip():
             os.environ.setdefault(key, value.strip().strip('"').strip("'"))
 

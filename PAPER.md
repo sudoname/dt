@@ -180,6 +180,22 @@ never become profit and block a complete strategy P&L. LightGBM paper inference
 requires `requirements-research-paper.txt`; logistic/ridge and MLP inference
 remain pure Python.
 
+### Daily report
+
+`python daily_report.py --send` builds a post-market digest from the private
+`strategy_report.py` and `paired_report.py` outputs plus the ledger
+heartbeats, applies deterministic rule-based recommendations, and delivers the
+full private version (exact after-fee dollars, candidate IDs) to Telegram using
+`TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` from the private environment. A
+sanitized public archive (counts and states only; the writer refuses to emit
+dollars, P&L fields, or candidate IDs) is written to `results/daily/` and
+rendered on the dashboard. Broker fees can post overnight, so same-day rows may
+be `unresolved` or `fill_backed_fee_unknown`; the next day's report restates
+them. Suggested weekday cron after the last service cycle:
+`10 22 * * 1-5 cd <install> && venv/bin/python paired_report.py &&
+venv/bin/python strategy_report.py && venv/bin/python daily_report.py --send
+&& venv/bin/python dashboard_data.py`.
+
 ## Strategy and data
 
 - Poll completed Alpaca SPY one-minute bars (IEX by default) and latest SPY bid/ask every 15 seconds. A missing opening minute prevents a signal. The **first** completed five-minute close above the first 15-minute high selects a **call** for the baseline; the first close below its low selects a **put**. The signal window is 09:50–11:00 ET. If discovered more than 65 seconds late, abstain.

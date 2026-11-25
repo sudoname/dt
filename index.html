@@ -684,6 +684,30 @@
 
             <div class="divider"></div>
 
+            <section class="section" id="daily-report">
+                <h2 class="section-title">Daily paper report</h2>
+                <p class="research-note">Post-market digest per trading day. Counts, evidence states and sanitized recommendations only — monetary paper outcomes stay private. <span id="daily-date">—</span>
+                    <select id="daily-archive-select" aria-label="Archived daily reports" style="margin-left:12px;"><option value="">Latest</option></select>
+                </p>
+                <div class="stats-grid">
+                    <div class="stat-cell"><div class="stat-label">Decisions today</div><div class="stat-value" id="daily-decisions">—</div><div class="stat-subtext" id="daily-signal">No verified export</div></div>
+                    <div class="stat-cell"><div class="stat-label">Gate sessions</div><div class="stat-value" id="daily-gate-sessions">—</div><div class="stat-subtext">Complete paired sessions / floor</div></div>
+                    <div class="stat-cell"><div class="stat-label">Gate fills</div><div class="stat-value" id="daily-gate-fills">—</div><div class="stat-subtext">Exact entry fills / floor</div></div>
+                    <div class="stat-cell"><div class="stat-label">Services at export</div><div class="stat-value" id="daily-health">—</div><div class="stat-subtext">Paper · quote capture</div></div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="performance-table" aria-label="Daily strategy decisions">
+                        <thead><tr><th>Strategy</th><th>Action</th><th>Direction</th><th>Evidence state</th></tr></thead>
+                        <tbody id="daily-decision-rows"><tr><td colspan="4">No daily report export.</td></tr></tbody>
+                    </table>
+                </div>
+                <h3 class="period-title" style="margin:28px 0 12px;">Recommendations</h3>
+                <ul id="daily-recommendations" class="research-note" style="list-style:disc inside;"><li>No daily report export.</li></ul>
+                <p class="evidence-caption" id="daily-caption">Recommendations are rule-based checks over the public evidence counts; anything referencing private dollar outcomes is withheld.</p>
+            </section>
+
+            <div class="divider"></div>
+
             <!-- Visualization -->
             <section class="section">
                 <h2 class="section-title">Historical share decision map</h2>
@@ -811,6 +835,7 @@ Historical proxy results and fee-linked paper evidence remain separate · Strate
                 setText('forward-model', `${f.frozen_model_sha256_prefix}…`);
                 setText('forward-generated', data.generated_at_utc.slice(0, 16).replace('T', ' ') + ' UTC');
                 setText('forward-caveat', f.note);
+                renderDaily(data.daily);
             } catch (error) {
                 unavailableRow(document.getElementById('research-model-rows'), 7,
                     'Research snapshot unavailable. Historical SPY share results remain above.');
@@ -818,7 +843,88 @@ Historical proxy results and fee-linked paper evidence remain separate · Strate
                     'Profitability snapshot unavailable.');
                 unavailableRow(document.getElementById('paper-strategy-rows'), 8,
                     'Paper strategy snapshot unavailable.');
+                unavailableRow(document.getElementById('daily-decision-rows'), 4,
+                    'No daily report export.');
                 setText('forward-caveat', `Forward evidence unavailable: ${error.message}. No promotion claim is shown.`);
+            }
+        }
+
+        function renderDailyView(view) {
+            setText('daily-date', view.date || '—');
+            setText('daily-decisions', countOrDash(view.decisions?.length ?? null));
+            setText('daily-signal', view.had_signal ? 'Breakout signal recorded' : 'No qualifying signal');
+            const gate = view.gate || {};
+            setText('daily-gate-sessions', gate.paired_complete_sessions == null ? '—' :
+                `${gate.paired_complete_sessions} / ${gate.required_sessions}`);
+            setText('daily-gate-fills', gate.entry_fills == null ? '—' :
+                `${gate.entry_fills} / ${gate.required_entry_fills}`);
+            setText('daily-health', `${view.paper_ok ? 'OK' : 'Stale'} · ${view.capture_ok ? 'OK' : 'Stale'}`);
+            const body = document.getElementById('daily-decision-rows');
+            if (view.decisions?.length) {
+                body.replaceChildren();
+                for (const decision of view.decisions) {
+                    const row = document.createElement('tr');
+                    appendCells(row, [decision.strategy, decision.action,
+                        decision.direction, decision.state]);
+                    body.append(row);
+                }
+            } else {
+                unavailableRow(body, 4, 'No strategy decisions recorded for this date.');
+            }
+            const list = document.getElementById('daily-recommendations');
+            list.replaceChildren();
+            for (const rec of view.recommendations || []) {
+                const item = document.createElement('li');
+                item.textContent = `[${rec.severity}] ${rec.text}`;
+                list.append(item);
+            }
+            if (!list.children.length) {
+                const item = document.createElement('li');
+                item.textContent = 'None — all checks clear.';
+                list.append(item);
+            }
+        }
+
+        function renderDaily(daily) {
+            if (!daily?.latest) {
+                unavailableRow(document.getElementById('daily-decision-rows'), 4,
+                    'No daily report export.');
+                return;
+            }
+            const latest = daily.latest;
+            renderDailyView({ date: latest.date, had_signal: latest.had_signal,
+                decisions: latest.decisions, gate: latest.gate,
+                paper_ok: latest.health?.paper_ok, capture_ok: latest.health?.capture_ok,
+                recommendations: latest.recommendations });
+            const select = document.getElementById('daily-archive-select');
+            select.replaceChildren();
+            for (const archiveDate of daily.archive_dates || []) {
+                const option = document.createElement('option');
+                option.value = archiveDate;
+                option.textContent = archiveDate === latest.date ?
+                    `${archiveDate} (latest)` : archiveDate;
+                select.append(option);
+            }
+            select.value = latest.date;
+            select.addEventListener('change', () => loadDailyDate(select.value));
+        }
+
+        async function loadDailyDate(date) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+            try {
+                const response = await fetch(`results/daily/${date}.json`, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const report = await response.json();
+                if (report.schema !== 'dt-daily-public-v1') throw new Error('Unsupported daily schema');
+                renderDailyView({ date: report.date,
+                    had_signal: report.today?.had_signal,
+                    decisions: report.today?.decisions, gate: report.gate,
+                    paper_ok: report.health?.paper_ok,
+                    capture_ok: report.health?.capture_ok,
+                    recommendations: report.recommendations });
+            } catch (error) {
+                unavailableRow(document.getElementById('daily-decision-rows'), 4,
+                    `Daily report for ${date} unavailable: ${error.message}`);
             }
         }
 

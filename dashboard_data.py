@@ -105,9 +105,39 @@ def _strategy_comparison(report):
     return rows
 
 
+def _daily_section(latest, index):
+    if not latest or latest.get("schema") != "dt-daily-public-v1":
+        return None
+    gate = latest.get("gate") or {}
+    health = latest.get("health") or {}
+    return {
+        "latest": {
+            "date": str(latest.get("date"))[:10],
+            "generated_at_utc": latest.get("generated_at_utc"),
+            "had_signal": bool((latest.get("today") or {}).get("had_signal")),
+            "decisions": [{"strategy": str(row.get("strategy"))[:64],
+                           "action": row.get("action"),
+                           "direction": row.get("direction"),
+                           "state": row.get("state")}
+                          for row in (latest.get("today") or {}).get("decisions", [])],
+            "gate": {key: gate.get(key) for key in (
+                "paired_complete_sessions", "required_sessions", "entry_fills",
+                "required_entry_fills", "review_date", "days_until_review",
+                "promotion")},
+            "health": {"paper_ok": bool(health.get("paper_ok")),
+                       "capture_ok": bool(health.get("capture_ok"))},
+            "recommendations": [
+                {"severity": rec.get("severity"), "text": str(rec.get("text"))[:300]}
+                for rec in (latest.get("recommendations") or [])
+                if "$" not in str(rec.get("text"))][:6],
+        },
+        "archive_dates": [str(d)[:10] for d in ((index or {}).get("dates") or [])][:90],
+    }
+
+
 def build(benchmark, validation, protocol, *, paired=None, shadow=None,
           execution=None, readiness=None, tournament=None, strategies=None,
-          generated_at=None):
+          daily=None, daily_index=None, generated_at=None):
     protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True,
         separators=(",", ":")).encode()).hexdigest()
     # A stale or differently frozen private report must not appear current.
@@ -183,6 +213,7 @@ def build(benchmark, validation, protocol, *, paired=None, shadow=None,
                  "evidence": "aggregate counts only; private broker P&L and quote paths are not published",
                  "note": "No live refresh. Missing values mean no verified public export. Paper fills "
                          "and indicative quote marks do not establish live profitability."}}
+    report["daily"] = _daily_section(daily, daily_index)
     return report
 
 
@@ -199,12 +230,17 @@ def main(argv=None):
                     default=ROOT / "results/profitability_tournament.json")
     ap.add_argument("--strategies", type=Path,
                     default=ROOT / "results/strategy_paper_report.json")
+    ap.add_argument("--daily-dir", type=Path, default=ROOT / "results/daily")
     ap.add_argument("--out", type=Path, default=ROOT / "results/dashboard_data.json")
     args = ap.parse_args(argv)
+    daily_index = _read(args.daily_dir / "index.json")
+    daily = (_read(args.daily_dir / (daily_index["latest"] + ".json"))
+             if daily_index and daily_index.get("latest") else None)
     result = build(_read(args.benchmark), _read(args.validation), _read(args.protocol),
                    paired=_read(args.paired), shadow=_read(args.shadow),
                    execution=_read(args.execution), readiness=_read(args.readiness),
-                   tournament=_read(args.tournament), strategies=_read(args.strategies))
+                   tournament=_read(args.tournament), strategies=_read(args.strategies),
+                   daily=daily, daily_index=daily_index)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"public_snapshot": str(args.out), "promotion": result["forward"]["promotion"]}))

@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from datetime import datetime, timezone
 from pathlib import Path
 
-from dashboard_data import build
+from dashboard_data import _daily_section, build
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +22,9 @@ class DashboardDataTests(unittest.TestCase):
         self.assertTrue({"research-model-rows", "profitability-model-rows",
                          "paper-strategy-rows", "strategy-decisions",
                          "forward-evidence", "promotion-badge", "forward-ready",
-                         "forward-missed"}.issubset(parser.ids))
+                         "forward-missed", "daily-report", "daily-decision-rows",
+                         "daily-recommendations",
+                         "daily-archive-select"}.issubset(parser.ids))
 
     def test_public_summary_distinguishes_history_and_omits_private_rows(self):
         benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
@@ -97,6 +99,36 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(paper["decisions"], 3)
         self.assertEqual(paper["pnl_state"], "blocked")
         self.assertEqual(result["forward"]["strategy_unresolved"], 1)
+
+    def test_daily_section_is_sanitized(self):
+        latest = {"schema": "dt-daily-public-v1", "date": "2026-11-25",
+                  "generated_at_utc": "2026-11-25T22:10:00+00:00",
+                  "today": {"had_signal": True,
+                            "decisions": [{"strategy": "baseline", "action": "trade",
+                                           "direction": "call",
+                                           "state": "fill_backed_after_order_fees",
+                                           "secret": "PRIVATE_EXTRA"}]},
+                  "gate": {"paired_complete_sessions": 12, "required_sessions": 60,
+                           "entry_fills": 20, "required_entry_fills": 100,
+                           "review_date": "2027-02-26", "days_until_review": 93,
+                           "promotion": "blocked",
+                           "totals_after_order_fees": {"baseline": -12.3}},
+                  "health": {"paper_ok": True, "capture_ok": False},
+                  "recommendations": [
+                      {"severity": "warn", "text": "lost $9 today"},
+                      {"severity": "info", "text": "quiet session"}]}
+        index = {"dates": ["2026-11-25", "2026-11-24"]}
+        section = _daily_section(latest, index)
+        serialized = json.dumps(section)
+        self.assertNotIn("$", serialized)
+        self.assertNotIn("PRIVATE_EXTRA", serialized)
+        self.assertNotIn("totals_after_order_fees", serialized)
+        self.assertEqual(section["latest"]["gate"]["paired_complete_sessions"], 12)
+        self.assertEqual([r["text"] for r in section["latest"]["recommendations"]],
+                         ["quiet session"])
+        self.assertEqual(section["archive_dates"], ["2026-11-25", "2026-11-24"])
+        self.assertIsNone(_daily_section({"schema": "wrong"}, index))
+        self.assertIsNone(_daily_section(None, index))
 
     def test_stale_paired_report_cannot_change_public_promotion(self):
         benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
