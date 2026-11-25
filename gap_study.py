@@ -1,25 +1,28 @@
 """Overnight-gap research study; never touches the frozen forward protocol.
 
-The 1-minute CSV covers regular hours only, so the "gap" here is the prior
-session 16:00 close to today's 09:30 open — a proxy for overnight (futures)
-direction, not a futures feed. Results are an underlying directional return
-proxy after an assumed cost, never option P&L. Promotion stays blocked.
+The regular-hours CSV gives a close-to-open "gap" proxy; the optional
+pre-market CSV (fetch_premarket.py) adds real 04:00-09:29 ET extended-hours
+features. Everything here is an underlying directional return proxy after an
+assumed cost, never option P&L. Promotion stays blocked.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 from breakout_benchmark import samples
-from nn_forecast import FEATURES, _read_sessions
+from nn_forecast import ET, FEATURES, _read_sessions
 from profitability_tournament import TournamentConfig, _direction, profitability_metrics
 
-SCHEMA = "dt-gap-study-v1"
+SCHEMA = "dt-gap-study-v2"
 FAMILIES = ("logistic_ridge", "breakout_mlp", "lightgbm")
+PREMARKET_KEYS = ("pm_gap_bps", "pm_trend_bps", "pm_range_bps")
 
 
 def session_gaps(sessions):
@@ -55,6 +58,82 @@ def gap_samples(csv_path):
     return attach_gaps(samples(csv_path), session_gaps(_read_sessions(csv_path)))
 
 
+def read_premarket(csv_path):
+    """Map ET day -> ascending 04:00-09:29 ET bars from the pre-market CSV."""
+    days = defaultdict(list)
+    with Path(csv_path).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            start = datetime.strptime(row["iminu"], "%Y%m%d%H%M%S").replace(
+                tzinfo=timezone.utc)
+            local = start.astimezone(ET)
+            minute = local.hour * 60 + local.minute
+            if not 4 * 60 <= minute < 9 * 60 + 30:
+                continue
+            days[local.date().isoformat()].append({
+                "minute": minute, "o": float(row["popn"]), "h": float(row["phgh"]),
+                "l": float(row["plow"]), "c": float(row["pcls"]),
+                "v": float(row["pvol"])})
+    return {day: sorted(bars, key=lambda bar: bar["minute"])
+            for day, bars in days.items()}
+
+
+def _prior_closes(sessions):
+    out = {}
+    prior = None
+    for day in sorted(sessions):
+        if prior is not None and prior > 0:
+            out[day] = prior
+        prior = float(sessions[day][-1]["c"])
+    return out
+
+
+def premarket_features(premarket_days, sessions):
+    """Per-day pre-market features, all known strictly before 09:30 ET.
+
+    pm_gap_bps: prior regular-session close to the last pre-market price.
+    pm_trend_bps: last pre-market price vs the last bar at/before 08:30 ET
+    (None when no bar trades after the anchor).
+    pm_range_bps: full pre-market high/low range.
+    """
+    priors = _prior_closes(sessions)
+    out = {}
+    for day, bars in premarket_days.items():
+        prior_close = priors.get(day)
+        if prior_close is None or not bars:
+            continue
+        last = bars[-1]
+        anchor = None
+        for bar in bars:
+            if bar["minute"] <= 8 * 60 + 30:
+                anchor = bar
+        high = max(bar["h"] for bar in bars)
+        low = min(bar["l"] for bar in bars)
+        if min(last["c"], high, low) <= 0:
+            continue
+        out[day] = {
+            "pm_gap_bps": 10000 * math.log(last["c"] / prior_close),
+            "pm_trend_bps": (10000 * math.log(last["c"] / anchor["c"])
+                             if anchor is not None and anchor is not last and
+                             anchor["c"] > 0 else None),
+            "pm_range_bps": 10000 * math.log(high / low),
+            "pm_minutes": len(bars),
+        }
+    return out
+
+
+def attach_premarket(rows, premarket):
+    """Keep rows whose day has complete pre-market features (trend included)."""
+    out = []
+    for row in rows:
+        values = premarket.get(row["day"])
+        if not values or values["pm_trend_bps"] is None:
+            continue
+        merged = dict(row)
+        merged.update(values)
+        out.append(merged)
+    return out
+
+
 def split_cohorts(rows):
     cohorts = {"train": [], "validation": [], "holdout": []}
     for row in rows:
@@ -79,25 +158,25 @@ def _quantiles(values, points=(0.25, 0.5, 0.75)):
     return out
 
 
-def gap_diagnostics(cohorts):
+def gap_diagnostics(cohorts, key="gap_bps"):
     """Sign-agreement and quartile diagnostics; quartile edges fit on train only."""
-    edges = _quantiles([row["gap_bps"] for row in cohorts["train"]])
+    edges = _quantiles([row[key] for row in cohorts["train"]])
 
     def bucket(gap):
         return sum(gap > edge for edge in edges)
 
-    result = {"gap_quartile_edges_bps_train": edges, "cohorts": {}}
+    result = {"signal": key, "gap_quartile_edges_bps_train": edges, "cohorts": {}}
     for name, rows in cohorts.items():
-        nonzero = [row for row in rows if row["gap_bps"] != 0]
-        breakout_agree = [(row["gap_bps"] > 0) == (row["baseline"] == "call")
+        nonzero = [row for row in rows if row[key] != 0]
+        breakout_agree = [(row[key] > 0) == (row["baseline"] == "call")
                           for row in nonzero]
         resolved = [row for row in nonzero if row["label"] != 1]
-        outcome_agree = [(row["gap_bps"] > 0) == (row["label"] == 2)
+        outcome_agree = [(row[key] > 0) == (row["label"] == 2)
                          for row in resolved]
         buckets = {}
         for index in range(4):
             returns = [row["return_bps"] for row in rows
-                       if bucket(row["gap_bps"]) == index]
+                       if bucket(row[key]) == index]
             buckets[f"q{index + 1}"] = {
                 "sessions": len(returns),
                 "mean_return_bps": sum(returns) / len(returns) if returns else None,
@@ -115,8 +194,8 @@ def gap_diagnostics(cohorts):
     return result
 
 
-def orb_gap_rule(rows, cost_bps):
-    """Baseline ORB proxy vs gap-filtered variants on the same sessions."""
+def orb_gap_rule(rows, cost_bps, key="gap_bps"):
+    """Baseline ORB proxy vs signal-filtered variants on the same sessions."""
     def evaluate(keep):
         nets = []
         for row in rows:
@@ -133,30 +212,30 @@ def orb_gap_rule(rows, cost_bps):
                 "net_proxy_mean_per_trade_bps": total / len(nets) if nets else None}
 
     def opposes(row):
-        return ((row["baseline"] == "call" and row["gap_bps"] < 0) or
-                (row["baseline"] == "put" and row["gap_bps"] > 0))
+        return ((row["baseline"] == "call" and row[key] < 0) or
+                (row["baseline"] == "put" and row[key] > 0))
 
     def aligned(row):
-        return ((row["baseline"] == "call" and row["gap_bps"] > 0) or
-                (row["baseline"] == "put" and row["gap_bps"] < 0))
+        return ((row["baseline"] == "call" and row[key] > 0) or
+                (row["baseline"] == "put" and row[key] < 0))
 
-    result = {"cost_bps": cost_bps,
+    result = {"cost_bps": cost_bps, "signal": key,
               "unfiltered": evaluate(lambda row: True),
               "skip_opposing_gap": evaluate(lambda row: not opposes(row)),
               "aligned_only": evaluate(aligned)}
     base = result["unfiltered"]["net_proxy_total_bps"]
-    for key in ("skip_opposing_gap", "aligned_only"):
-        result[key]["delta_vs_unfiltered_bps"] = (
-            result[key]["net_proxy_total_bps"] - base)
+    for variant in ("skip_opposing_gap", "aligned_only"):
+        result[variant]["delta_vs_unfiltered_bps"] = (
+            result[variant]["net_proxy_total_bps"] - base)
     return result
 
 
-def _variant_feature_names(with_gap):
-    return list(FEATURES) + (["gap_bps"] if with_gap else [])
+def _variant_feature_names(extra_keys=()):
+    return list(FEATURES) + list(extra_keys)
 
 
-def _variant_features(row, with_gap):
-    return list(row["features"]) + ([row["gap_bps"]] if with_gap else [])
+def _variant_features(row, extra_keys=()):
+    return list(row["features"]) + [row[key] for key in extra_keys]
 
 
 def _fit_family(name, matrix, labels, returns):
@@ -204,8 +283,8 @@ def _cohort_score(rows, matrix, classifier, regressor, temperature, adjust, conf
     return score
 
 
-def evaluate_variant(cohorts, family, with_gap, config):
-    """Fit one family with/without the gap on identical rows; score holdout.
+def evaluate_variant(cohorts, family, extra_keys, config):
+    """Fit one family with/without extra signals on identical rows.
 
     Fairness controls: the row set is the same for both variants, the scaler
     is refit per variant, and temperature calibration uses validation only.
@@ -218,7 +297,7 @@ def evaluate_variant(cohorts, family, with_gap, config):
                                   ("train", "validation", "holdout"))
 
     def features_of(rows):
-        return [_variant_features(row, with_gap) for row in rows]
+        return [_variant_features(row, extra_keys) for row in rows]
 
     scaler = StandardScaler().fit(features_of(train))
     classifier, regressor = _fit_family(
@@ -230,7 +309,7 @@ def evaluate_variant(cohorts, family, with_gap, config):
         scaler.transform(features_of(validation)))
     temperature, adjust = _temperature(
         validation_probability, np.asarray([row["label"] for row in validation]))
-    return {"feature_names": _variant_feature_names(with_gap),
+    return {"feature_names": _variant_feature_names(extra_keys),
             "temperature": temperature,
             "validation": _cohort_score(
                 validation, scaler.transform(features_of(validation)),
@@ -246,12 +325,12 @@ def _delta(after, before):
     return after - before
 
 
-def variant_deltas(cohorts, config):
+def variant_deltas(cohorts, config, extra_keys=("gap_bps",)):
     out = {}
     for family in FAMILIES:
         try:
-            base = evaluate_variant(cohorts, family, False, config)
-            with_gap = evaluate_variant(cohorts, family, True, config)
+            base = evaluate_variant(cohorts, family, (), config)
+            with_gap = evaluate_variant(cohorts, family, extra_keys, config)
         except ImportError:
             out[family] = {"skipped": "dependency unavailable"}
             continue
@@ -270,22 +349,25 @@ def variant_deltas(cohorts, config):
     return out
 
 
+def _models_or_skip(cohorts, config, extra_keys, include_models):
+    if not include_models:
+        return {"skipped": "disabled"}
+    try:
+        return variant_deltas(cohorts, config, extra_keys)
+    except ImportError:
+        return {"skipped": "numpy/scikit-learn unavailable"}
+
+
 def build_report(rows, *, cost_bps=10.0, now=None, source_sha256=None,
-                 include_models=True):
+                 include_models=True, premarket_rows=None,
+                 premarket_sha256=None):
     cohorts = split_cohorts(rows)
     config = TournamentConfig(underlying_round_trip_cost_bps=cost_bps)
-    if include_models:
-        try:
-            models = variant_deltas(cohorts, config)
-        except ImportError:
-            models = {"skipped": "numpy/scikit-learn unavailable"}
-    else:
-        models = {"skipped": "disabled"}
     now = now or datetime.now(timezone.utc)
-    return {
+    report = {
         "schema": SCHEMA,
         "generated_at_utc": now.isoformat(),
-        "evidence": "regular-hours SPY close-to-open gap proxy; no futures feed, options or fills",
+        "evidence": "SPY close-to-open gap proxy and optional pre-market bars; no futures feed, options or fills",
         "gap_definition": "10000*ln(09:30 open / prior session 16:00 close)",
         "source_sha256": source_sha256,
         "cost_bps": cost_bps,
@@ -295,9 +377,31 @@ def build_report(rows, *, cost_bps=10.0, now=None, source_sha256=None,
         "diagnostics": gap_diagnostics(cohorts),
         "orb_gap_filter": {key: orb_gap_rule(values, cost_bps)
                            for key, values in cohorts.items()},
-        "model_variants": models,
+        "model_variants": _models_or_skip(cohorts, config, ("gap_bps",),
+                                          include_models),
         "promotion": "blocked; research study only, frozen forward protocol unchanged",
     }
+    if premarket_rows is not None:
+        pm_cohorts = split_cohorts(premarket_rows)
+        report["premarket"] = {
+            "definition": "04:00-09:29 ET bars; pm_gap vs prior close, pm_trend from the 08:30 anchor, pm_range high/low",
+            "source_sha256": premarket_sha256,
+            "rows": len(premarket_rows),
+            "rows_dropped_without_premarket": len(rows) - len(premarket_rows),
+            "pm_minutes_mean": (sum(row["pm_minutes"] for row in premarket_rows) /
+                                len(premarket_rows)),
+            "cohorts": {key: {"sessions": len(values), "first": values[0]["day"],
+                              "last": values[-1]["day"]}
+                        for key, values in pm_cohorts.items()},
+            "diagnostics": {key: gap_diagnostics(pm_cohorts, key=key)
+                            for key in ("pm_gap_bps", "pm_trend_bps")},
+            "orb_filters": {key: {name: orb_gap_rule(values, cost_bps, key=key)
+                                  for name, values in pm_cohorts.items()}
+                            for key in ("pm_gap_bps", "pm_trend_bps")},
+            "model_variants": _models_or_skip(pm_cohorts, config,
+                                              PREMARKET_KEYS, include_models),
+        }
+    return report
 
 
 def main(argv=None):
@@ -307,10 +411,22 @@ def main(argv=None):
                         default=Path("results/research/gap_study.json"))
     parser.add_argument("--cost-bps", type=float, default=10.0,
                         help="Round-trip SPY proxy cost; never an option cost")
+    parser.add_argument("--premarket-csv", type=Path, default=None,
+                        help="Optional frozen pre-market CSV from fetch_premarket.py")
     args = parser.parse_args(argv)
+    rows = gap_samples(args.csv)
+    premarket_rows = None
+    premarket_sha256 = None
+    if args.premarket_csv:
+        premarket = premarket_features(read_premarket(args.premarket_csv),
+                                       _read_sessions(args.csv))
+        premarket_rows = attach_premarket(rows, premarket)
+        premarket_sha256 = hashlib.sha256(
+            args.premarket_csv.read_bytes()).hexdigest()
     report = build_report(
-        gap_samples(args.csv), cost_bps=args.cost_bps,
-        source_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest())
+        rows, cost_bps=args.cost_bps,
+        source_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest(),
+        premarket_rows=premarket_rows, premarket_sha256=premarket_sha256)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8",
@@ -329,6 +445,27 @@ def main(argv=None):
                                  {family: values.get("holdout_delta", values)
                                   for family, values in variants.items()}),
     }
+    if "premarket" in report:
+        premarket = report["premarket"]
+        pm_variants = premarket["model_variants"]
+        summary["premarket"] = {
+            "rows": premarket["rows"],
+            "rows_dropped_without_premarket":
+                premarket["rows_dropped_without_premarket"],
+            "pm_minutes_mean": premarket["pm_minutes_mean"],
+            "holdout_orb": {
+                key: {name: {"trades": stats[name]["trades"],
+                             "win_rate": stats[name]["win_rate"],
+                             "net_proxy_total_bps":
+                                 stats[name]["net_proxy_total_bps"]}
+                      for name in ("unfiltered", "skip_opposing_gap",
+                                   "aligned_only")}
+                for key, stats in ((key, premarket["orb_filters"][key]["holdout"])
+                                   for key in ("pm_gap_bps", "pm_trend_bps"))},
+            "holdout_model_deltas": (pm_variants if "skipped" in pm_variants else
+                                     {family: values.get("holdout_delta", values)
+                                      for family, values in pm_variants.items()}),
+        }
     print(json.dumps(summary, indent=2))
 
 

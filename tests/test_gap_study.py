@@ -1,10 +1,13 @@
 import json
 import math
+import tempfile
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 
-from gap_study import (_quantiles, attach_gaps, build_report, gap_diagnostics,
-                       orb_gap_rule, session_gaps, split_cohorts)
+from gap_study import (_quantiles, attach_gaps, attach_premarket, build_report,
+                       gap_diagnostics, orb_gap_rule, premarket_features,
+                       read_premarket, session_gaps, split_cohorts)
 from nn_forecast import FEATURES, NeuralForecast
 
 
@@ -15,6 +18,18 @@ def bar(o, c):
 def row(day, *, gap=1.0, baseline="call", return_bps=5.0, label=1):
     return {"day": day, "features": [0.0] * 10, "return_bps": return_bps,
             "label": label, "baseline": baseline, "gap_bps": gap}
+
+
+def pm_bar(minute, *, o=100.0, h=None, l=None, c=100.0, v=100.0):
+    return {"minute": minute, "o": o, "h": h if h is not None else max(o, c),
+            "l": l if l is not None else min(o, c), "c": c, "v": v}
+
+
+def pm_row(day, *, trend=1.0, **kwargs):
+    merged = row(day, **kwargs)
+    merged.update({"pm_gap_bps": 1.0, "pm_trend_bps": trend,
+                   "pm_range_bps": 2.0, "pm_minutes": 300})
+    return merged
 
 
 class SessionGapTests(unittest.TestCase):
@@ -94,6 +109,90 @@ class OrbGapRuleTests(unittest.TestCase):
         self.assertAlmostEqual(aligned["delta_vs_unfiltered_bps"], -20.0)
 
 
+class ReadPremarketTests(unittest.TestCase):
+    def test_et_window_filter_and_sorted_output(self):
+        # Winter: ET = UTC-5, so 04:00 ET == 09:00 UTC and 09:29 ET == 14:29 UTC.
+        lines = ["iminu,popn,phgh,plow,pcls,pvol",
+                 "20260105142900,101,102,100,101.5,10",  # 09:29 ET kept
+                 "20260105090000,100,101,99,100.5,20",   # 04:00 ET kept
+                 "20260105143000,1,1,1,1,1",             # 09:30 ET dropped
+                 "20260105085900,1,1,1,1,1"]             # 03:59 ET dropped
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pm.csv"
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            days = read_premarket(path)
+        self.assertEqual(list(days), ["2026-01-05"])
+        bars = days["2026-01-05"]
+        self.assertEqual([b["minute"] for b in bars], [240, 569])
+        self.assertEqual(bars[0]["c"], 100.5)
+        self.assertEqual(bars[1]["h"], 102.0)
+
+
+class PremarketFeatureTests(unittest.TestCase):
+    def _sessions(self):
+        return {"2026-01-02": [bar(100.0, 100.0)],
+                "2026-01-05": [bar(101.0, 101.0)]}
+
+    def test_exact_log_values_and_anchor(self):
+        premarket = {"2026-01-05": [pm_bar(500, c=100.0, h=100.5, l=99.0),
+                                    pm_bar(510, c=100.5),
+                                    pm_bar(560, c=101.0, h=101.2)]}
+        features = premarket_features(premarket, self._sessions())
+        values = features["2026-01-05"]
+        self.assertAlmostEqual(values["pm_gap_bps"],
+                               10000 * math.log(101.0 / 100.0))
+        self.assertAlmostEqual(values["pm_trend_bps"],
+                               10000 * math.log(101.0 / 100.5))
+        self.assertAlmostEqual(values["pm_range_bps"],
+                               10000 * math.log(101.2 / 99.0))
+        self.assertEqual(values["pm_minutes"], 3)
+
+    def test_trend_none_when_anchor_missing_or_is_last(self):
+        sessions = self._sessions()
+        no_anchor = premarket_features(
+            {"2026-01-05": [pm_bar(540, c=101.0)]}, sessions)
+        self.assertIsNone(no_anchor["2026-01-05"]["pm_trend_bps"])
+        anchor_is_last = premarket_features(
+            {"2026-01-05": [pm_bar(500, c=100.0), pm_bar(510, c=101.0)]},
+            sessions)
+        self.assertIsNone(anchor_is_last["2026-01-05"]["pm_trend_bps"])
+
+    def test_first_session_has_no_prior_close(self):
+        features = premarket_features(
+            {"2026-01-02": [pm_bar(500), pm_bar(560)]}, self._sessions())
+        self.assertEqual(features, {})
+
+    def test_attach_premarket_drops_unmatched_and_none_trend(self):
+        rows = [row("2026-01-05"), row("2026-01-06"), row("2026-01-07")]
+        premarket = {
+            "2026-01-05": {"pm_gap_bps": 3.0, "pm_trend_bps": 1.5,
+                           "pm_range_bps": 4.0, "pm_minutes": 12},
+            "2026-01-06": {"pm_gap_bps": 3.0, "pm_trend_bps": None,
+                           "pm_range_bps": 4.0, "pm_minutes": 12},
+        }
+        merged = attach_premarket(rows, premarket)
+        self.assertEqual([r["day"] for r in merged], ["2026-01-05"])
+        self.assertEqual(merged[0]["pm_trend_bps"], 1.5)
+        self.assertNotIn("pm_gap_bps", rows[0])
+
+
+class OrbRuleKeyTests(unittest.TestCase):
+    def test_rule_filters_on_the_requested_key(self):
+        rows = [pm_row("2026-01-05", trend=5.0, gap=-5.0, baseline="call",
+                       return_bps=30.0),
+                pm_row("2026-01-06", trend=-5.0, gap=5.0, baseline="call",
+                       return_bps=-20.0)]
+        result = orb_gap_rule(rows, 10.0, key="pm_trend_bps")
+        self.assertEqual(result["signal"], "pm_trend_bps")
+        self.assertEqual(result["aligned_only"]["trades"], 1)
+        self.assertAlmostEqual(result["aligned_only"]["net_proxy_total_bps"],
+                               20.0)
+        by_gap = orb_gap_rule(rows, 10.0)
+        self.assertEqual(by_gap["aligned_only"]["trades"], 1)
+        self.assertAlmostEqual(by_gap["aligned_only"]["net_proxy_total_bps"],
+                               -30.0)
+
+
 class DiagnosticsTests(unittest.TestCase):
     def test_quartile_edges_from_train_and_zero_gaps_excluded_from_agreement(self):
         train = [row(f"2024-01-{i + 1:02d}", gap=float(g), return_bps=float(g))
@@ -124,18 +223,44 @@ class DiagnosticsTests(unittest.TestCase):
 
 
 class BuildReportTests(unittest.TestCase):
+    def _rows(self, factory):
+        return ([factory(f"2024-03-{i + 1:02d}") for i in range(30)] +
+                [factory(f"2025-03-{i + 1:02d}") for i in range(30)] +
+                [factory(f"2026-03-{i + 1:02d}") for i in range(30)])
+
     def test_schema_required_keys_and_no_decisions(self):
-        rows = ([row(f"2024-03-{i + 1:02d}") for i in range(30)] +
-                [row(f"2025-03-{i + 1:02d}") for i in range(30)] +
-                [row(f"2026-03-{i + 1:02d}") for i in range(30)])
-        report = build_report(rows, cost_bps=10.0, include_models=False,
+        report = build_report(self._rows(row), cost_bps=10.0,
+                              include_models=False,
                               now=datetime(2026, 11, 25, tzinfo=timezone.utc))
-        self.assertEqual(report["schema"], "dt-gap-study-v1")
+        self.assertEqual(report["schema"], "dt-gap-study-v2")
         for key in ("generated_at_utc", "cohorts", "diagnostics",
                     "orb_gap_filter", "model_variants", "promotion"):
             self.assertIn(key, report)
         self.assertTrue(report["promotion"].startswith("blocked"))
         self.assertEqual(report["model_variants"], {"skipped": "disabled"})
+        self.assertNotIn("premarket", report)
+        self.assertNotIn("decisions", json.dumps(report))
+
+    def test_premarket_section_present_when_rows_supplied(self):
+        rows = self._rows(row) + [row("2026-04-01")]
+        premarket_rows = self._rows(pm_row)
+        report = build_report(rows, cost_bps=10.0, include_models=False,
+                              premarket_rows=premarket_rows,
+                              premarket_sha256="abc",
+                              now=datetime(2026, 11, 25, tzinfo=timezone.utc))
+        section = report["premarket"]
+        self.assertEqual(section["source_sha256"], "abc")
+        self.assertEqual(section["rows"], 90)
+        self.assertEqual(section["rows_dropped_without_premarket"], 1)
+        self.assertEqual(section["pm_minutes_mean"], 300.0)
+        self.assertEqual(set(section["diagnostics"]),
+                         {"pm_gap_bps", "pm_trend_bps"})
+        self.assertEqual(section["diagnostics"]["pm_trend_bps"]["signal"],
+                         "pm_trend_bps")
+        self.assertEqual(set(section["orb_filters"]),
+                         {"pm_gap_bps", "pm_trend_bps"})
+        self.assertIn("holdout", section["orb_filters"]["pm_gap_bps"])
+        self.assertEqual(section["model_variants"], {"skipped": "disabled"})
         self.assertNotIn("decisions", json.dumps(report))
 
 
@@ -149,7 +274,7 @@ class FrozenArmIntegrationTests(unittest.TestCase):
         from gap_study import gap_samples
         frozen = NeuralForecast().sha256
         report = build_report(gap_samples("data/spy_1min.csv"), cost_bps=10.0)
-        self.assertEqual(report["schema"], "dt-gap-study-v1")
+        self.assertEqual(report["schema"], "dt-gap-study-v2")
         self.assertTrue(report["promotion"].startswith("blocked"))
         scored = 0
         for family, values in report["model_variants"].items():
