@@ -258,6 +258,14 @@ class TelegramTests(unittest.TestCase):
             self.assertEqual(payload["chat_id"], "CHAT")
             self.assertTrue(payload["text"])
 
+    def test_format_telegram_distinguishes_empty_report_from_missing(self):
+        empty = build_digest("2026-11-25", strategies_report([], {}),
+                             paired_report(), HEALTHY, HEALTHY,
+                             now=datetime(2026, 11, 25, 22, 10, tzinfo=timezone.utc))
+        self.assertIn("no strategy activity recorded yet", format_telegram(empty))
+        missing = build_digest("2026-11-25", None, None, HEALTHY, HEALTHY)
+        self.assertIn("strategy report unavailable", format_telegram(missing))
+
     def test_format_telegram_includes_money_and_recommendations(self):
         digest = SanitizeTests().digest_with_private_detail()
         text = format_telegram(digest)

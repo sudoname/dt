@@ -323,6 +323,8 @@ def format_telegram(digest):
                 f"{values.get('unresolved')} unresolved)")
         if any(values.get("unresolved") for values in cumulative.values()):
             lines.append("  * unresolved items block the complete-P&L claim")
+    elif cumulative is not None:
+        lines.append("  no strategy activity recorded yet")
     else:
         lines.append("  strategy report unavailable")
     gate = digest.get("gate")
