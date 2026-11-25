@@ -1,0 +1,272 @@
+{
+  "schema": "dt-short-premium-study-v1",
+  "generated_at_utc": "2026-11-25T18:24:53.045530+00:00",
+  "evidence": "Bachelier premium from pre-break realized vol (zero variance risk premium), empirical settlement at the session close; underlying-bps proxy, never measured option P&L",
+  "source_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "spread_pct": 0.01,
+  "events": {
+    "breakouts": 485,
+    "priced": 485,
+    "skipped_no_pre_vol": 0
+  },
+  "cohorts": {
+    "train": {
+      "sessions": 195,
+      "first": "2024-03-11",
+      "last": "2024-12-31"
+    },
+    "validation": {
+      "sessions": 242,
+      "first": "2025-01-02",
+      "last": "2025-12-31"
+    },
+    "holdout": {
+      "sessions": 48,
+      "first": "2026-01-02",
+      "last": "2026-03-13"
+    }
+  },
+  "diagnostics": {
+    "train": {
+      "sessions": 195,
+      "sigma_bps_quartiles": [
+        48.855426289790856,
+        61.41779749168975,
+        84.25018968211867
+      ],
+      "abs_terminal_over_sigma_quartiles": [
+        0.25476913288170294,
+        0.53105737160969,
+        0.8761482779050731
+      ],
+      "model_expected_ratio_if_vol_continues": 0.7978845608028654,
+      "straddle_premium_bps_quartiles": [
+        38.98099034806654,
+        49.0043123771362,
+        67.22192559207537
+      ],
+      "breach_share": {
+        "25": 0.6153846153846154,
+        "50": 0.29743589743589743,
+        "75": 0.17435897435897435,
+        "100": 0.08205128205128205
+      }
+    },
+    "validation": {
+      "sessions": 242,
+      "sigma_bps_quartiles": [
+        53.0978310254863,
+        74.84753194789222,
+        112.96283426691298
+      ],
+      "abs_terminal_over_sigma_quartiles": [
+        0.19171357492356603,
+        0.4803516695039231,
+        0.7857874073874719
+      ],
+      "model_expected_ratio_if_vol_continues": 0.7978845608028654,
+      "straddle_premium_bps_quartiles": [
+        42.3659395873549,
+        59.71969015542243,
+        90.13130140610272
+      ],
+      "breach_share": {
+        "25": 0.5950413223140496,
+        "50": 0.3677685950413223,
+        "75": 0.2190082644628099,
+        "100": 0.10330578512396695
+      }
+    }
+  },
+  "grid": {
+    "policies": 6,
+    "selection": "positive mean on train AND validation; maximin of the two means",
+    "candidates": [
+      {
+        "policy": {
+          "width_bps": 0.0,
+          "wing_bps": 100.0,
+          "name": "w0_wing100"
+        },
+        "maximin_mean_bps": 7.410622410889979,
+        "train": {
+          "trades": 195,
+          "mean_bps": 7.410622410889979,
+          "total_bps": 1445.0713701235459,
+          "win_rate": 0.6410256410256411
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 9.931230177435955,
+          "total_bps": 2403.357702939501,
+          "win_rate": 0.6363636363636364
+        }
+      },
+      {
+        "policy": {
+          "width_bps": 25.0,
+          "wing_bps": 100.0,
+          "name": "w25_wing100"
+        },
+        "maximin_mean_bps": 6.65522386525956,
+        "train": {
+          "trades": 195,
+          "mean_bps": 6.65522386525956,
+          "total_bps": 1297.7686537256143,
+          "win_rate": 0.6871794871794872
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 8.570316024696968,
+          "total_bps": 2074.0164779766665,
+          "win_rate": 0.6652892561983471
+        }
+      },
+      {
+        "policy": {
+          "width_bps": 0.0,
+          "wing_bps": 75.0,
+          "name": "w0_wing75"
+        },
+        "maximin_mean_bps": 5.544342640297214,
+        "train": {
+          "trades": 195,
+          "mean_bps": 5.544342640297214,
+          "total_bps": 1081.1468148579568,
+          "win_rate": 0.5846153846153846
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 6.97731776694333,
+          "total_bps": 1688.510899600286,
+          "win_rate": 0.5826446280991735
+        }
+      },
+      {
+        "policy": {
+          "width_bps": 25.0,
+          "wing_bps": 75.0,
+          "name": "w25_wing75"
+        },
+        "maximin_mean_bps": 4.788944094666801,
+        "train": {
+          "trades": 195,
+          "mean_bps": 4.788944094666801,
+          "total_bps": 933.8440984600263,
+          "win_rate": 0.6564102564102564
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 5.6164036142043505,
+          "total_bps": 1359.1696746374528,
+          "win_rate": 0.6198347107438017
+        }
+      },
+      {
+        "policy": {
+          "width_bps": 50.0,
+          "wing_bps": 100.0,
+          "name": "w50_wing100"
+        },
+        "maximin_mean_bps": 4.0733283961063105,
+        "train": {
+          "trades": 195,
+          "mean_bps": 4.0733283961063105,
+          "total_bps": 794.2990372407306,
+          "win_rate": 0.7948717948717948
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 5.49363698826509,
+          "total_bps": 1329.4601511601518,
+          "win_rate": 0.743801652892562
+        }
+      },
+      {
+        "policy": {
+          "width_bps": 50.0,
+          "wing_bps": 75.0,
+          "name": "w50_wing75"
+        },
+        "maximin_mean_bps": 2.207048625513553,
+        "train": {
+          "trades": 195,
+          "mean_bps": 2.207048625513553,
+          "total_bps": 430.37448197514277,
+          "win_rate": 0.7435897435897436
+        },
+        "validation": {
+          "trades": 242,
+          "mean_bps": 2.539724577772467,
+          "total_bps": 614.613347820937,
+          "win_rate": 0.6859504132231405
+        }
+      }
+    ]
+  },
+  "holdout_protocol": "holdout simulated once, only for the single chosen policy",
+  "promotion": "blocked; research study only, frozen forward protocol unchanged",
+  "chosen_policy": {
+    "policy": {
+      "width_bps": 0.0,
+      "wing_bps": 100.0,
+      "name": "w0_wing100"
+    },
+    "train": {
+      "trades": 195,
+      "mean_bps": 7.410622410889979,
+      "total_bps": 1445.0713701235459,
+      "win_rate": 0.6410256410256411
+    },
+    "validation": {
+      "trades": 242,
+      "mean_bps": 9.931230177435955,
+      "total_bps": 2403.357702939501,
+      "win_rate": 0.6363636363636364
+    },
+    "holdout": {
+      "trades": 48,
+      "mean_bps": 23.278330956886354,
+      "total_bps": 1117.359885930545,
+      "win_rate": 0.7916666666666666
+    },
+    "holdout_sensitivity": {
+      "spread0.005_iv0.8": {
+        "trades": 48,
+        "mean_bps": 11.98320320114694,
+        "total_bps": 575.1937536550531,
+        "win_rate": 0.7291666666666666
+      },
+      "spread0.005_iv1": {
+        "trades": 48,
+        "mean_bps": 23.975951746095063,
+        "total_bps": 1150.845683812563,
+        "win_rate": 0.8333333333333334
+      },
+      "spread0.01_iv0.8": {
+        "trades": 48,
+        "mean_bps": 11.389297822537538,
+        "total_bps": 546.6862954818018,
+        "win_rate": 0.6875
+      },
+      "spread0.01_iv1": {
+        "trades": 48,
+        "mean_bps": 23.278330956886354,
+        "total_bps": 1117.359885930545,
+        "win_rate": 0.7916666666666666
+      },
+      "spread0.02_iv0.8": {
+        "trades": 48,
+        "mean_bps": 10.201487065318725,
+        "total_bps": 489.6713791352988,
+        "win_rate": 0.6875
+      },
+      "spread0.02_iv1": {
+        "trades": 48,
+        "mean_bps": 21.883089378468927,
+        "total_bps": 1050.3882901665086,
+        "win_rate": 0.7708333333333334
+      }
+    }
+  }
+}
