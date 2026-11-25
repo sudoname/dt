@@ -1,7 +1,7 @@
 {
-  "schema": "dt-gap-study-v2",
-  "generated_at_utc": "2026-11-25T15:54:49.235182+00:00",
-  "evidence": "SPY close-to-open gap proxy and optional pre-market bars; no futures feed, options or fills",
+  "schema": "dt-gap-study-v3",
+  "generated_at_utc": "2026-11-25T17:49:55.898421+00:00",
+  "evidence": "SPY close-to-open gap proxy, daily SMA regime distances and optional pre-market bars; no futures feed, options or fills",
   "gap_definition": "10000*ln(09:30 open / prior session 16:00 close)",
   "source_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
   "cost_bps": 10.0,
@@ -1206,6 +1206,700 @@
           "direction_accuracy_selected": -0.15555555555555556,
           "direction_accuracy_all": -0.08333333333333331,
           "net_proxy_total_bps": -102.18665363540822
+        }
+      }
+    }
+  },
+  "sma_regime": {
+    "definition": "prior daily close vs SMA of prior 20/50 daily closes, bps; known at the prior 16:00 ET close",
+    "rows": 439,
+    "rows_dropped_without_history": 45,
+    "cohorts": {
+      "train": {
+        "sessions": 149,
+        "first": "2024-05-21",
+        "last": "2024-12-31"
+      },
+      "validation": {
+        "sessions": 242,
+        "first": "2025-01-02",
+        "last": "2025-12-31"
+      },
+      "holdout": {
+        "sessions": 48,
+        "first": "2026-01-02",
+        "last": "2026-03-13"
+      }
+    },
+    "diagnostics": {
+      "dist_sma20_bps": {
+        "signal": "dist_sma20_bps",
+        "gap_quartile_edges_bps_train": [
+          26.75178929882944,
+          122.83009517475196,
+          200.9706308409619
+        ],
+        "cohorts": {
+          "train": {
+            "sessions": 149,
+            "nonzero_gap_sessions": 149,
+            "gap_sign_agrees_with_breakout": 0.5167785234899329,
+            "resolved_nonzero_sessions": 108,
+            "gap_sign_agrees_with_outcome": 0.49074074074074076,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 38,
+                "mean_return_bps": -2.685824933365019
+              },
+              "q2": {
+                "sessions": 37,
+                "mean_return_bps": 5.600771986618786
+              },
+              "q3": {
+                "sessions": 37,
+                "mean_return_bps": 3.2360261929506895
+              },
+              "q4": {
+                "sessions": 37,
+                "mean_return_bps": -8.141949491265647
+              }
+            }
+          },
+          "validation": {
+            "sessions": 242,
+            "nonzero_gap_sessions": 242,
+            "gap_sign_agrees_with_breakout": 0.45454545454545453,
+            "resolved_nonzero_sessions": 176,
+            "gap_sign_agrees_with_outcome": 0.5170454545454546,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 74,
+                "mean_return_bps": 4.825581515655682
+              },
+              "q2": {
+                "sessions": 65,
+                "mean_return_bps": -2.339750669225946
+              },
+              "q3": {
+                "sessions": 58,
+                "mean_return_bps": -0.5329291861098248
+              },
+              "q4": {
+                "sessions": 45,
+                "mean_return_bps": 6.716723301868446
+              }
+            }
+          },
+          "holdout": {
+            "sessions": 48,
+            "nonzero_gap_sessions": 48,
+            "gap_sign_agrees_with_breakout": 0.4166666666666667,
+            "resolved_nonzero_sessions": 34,
+            "gap_sign_agrees_with_outcome": 0.4411764705882353,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 31,
+                "mean_return_bps": 6.986410553022307
+              },
+              "q2": {
+                "sessions": 15,
+                "mean_return_bps": -6.80830710857185
+              },
+              "q3": {
+                "sessions": 2,
+                "mean_return_bps": -12.756035752046724
+              },
+              "q4": {
+                "sessions": 0,
+                "mean_return_bps": null
+              }
+            }
+          }
+        }
+      },
+      "dist_sma50_bps": {
+        "signal": "dist_sma50_bps",
+        "gap_quartile_edges_bps_train": [
+          174.38345704621742,
+          264.6077782596598,
+          362.27420669009337
+        ],
+        "cohorts": {
+          "train": {
+            "sessions": 149,
+            "nonzero_gap_sessions": 149,
+            "gap_sign_agrees_with_breakout": 0.4899328859060403,
+            "resolved_nonzero_sessions": 108,
+            "gap_sign_agrees_with_outcome": 0.5,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 38,
+                "mean_return_bps": 1.8466002097423764
+              },
+              "q2": {
+                "sessions": 37,
+                "mean_return_bps": 2.4790230321237754
+              },
+              "q3": {
+                "sessions": 37,
+                "mean_return_bps": -3.6190766574428355
+              },
+              "q4": {
+                "sessions": 37,
+                "mean_return_bps": -2.8200208063252497
+              }
+            }
+          },
+          "validation": {
+            "sessions": 242,
+            "nonzero_gap_sessions": 242,
+            "gap_sign_agrees_with_breakout": 0.5041322314049587,
+            "resolved_nonzero_sessions": 176,
+            "gap_sign_agrees_with_outcome": 0.5113636363636364,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 107,
+                "mean_return_bps": 5.115752037571864
+              },
+              "q2": {
+                "sessions": 37,
+                "mean_return_bps": -0.1535726422740759
+              },
+              "q3": {
+                "sessions": 38,
+                "mean_return_bps": -7.5176647069671985
+              },
+              "q4": {
+                "sessions": 60,
+                "mean_return_bps": 3.671997884287483
+              }
+            }
+          },
+          "holdout": {
+            "sessions": 48,
+            "nonzero_gap_sessions": 48,
+            "gap_sign_agrees_with_breakout": 0.4166666666666667,
+            "resolved_nonzero_sessions": 34,
+            "gap_sign_agrees_with_outcome": 0.38235294117647056,
+            "mean_return_bps_by_train_gap_quartile": {
+              "q1": {
+                "sessions": 42,
+                "mean_return_bps": 5.729601315481143
+              },
+              "q2": {
+                "sessions": 6,
+                "mean_return_bps": -25.28353437319795
+              },
+              "q3": {
+                "sessions": 0,
+                "mean_return_bps": null
+              },
+              "q4": {
+                "sessions": 0,
+                "mean_return_bps": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "orb_filters": {
+      "dist_sma20_bps": {
+        "train": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma20_bps",
+          "unfiltered": {
+            "sessions": 149,
+            "trades": 149,
+            "wins": 59,
+            "win_rate": 0.3959731543624161,
+            "net_proxy_total_bps": -963.0221965214234,
+            "net_proxy_mean_per_trade_bps": -6.463236218264587
+          },
+          "skip_opposing_gap": {
+            "sessions": 149,
+            "trades": 77,
+            "wins": 31,
+            "win_rate": 0.4025974025974026,
+            "net_proxy_total_bps": -596.8060329561667,
+            "net_proxy_mean_per_trade_bps": -7.750727700729438,
+            "delta_vs_unfiltered_bps": 366.2161635652567
+          },
+          "aligned_only": {
+            "sessions": 149,
+            "trades": 77,
+            "wins": 31,
+            "win_rate": 0.4025974025974026,
+            "net_proxy_total_bps": -596.8060329561667,
+            "net_proxy_mean_per_trade_bps": -7.750727700729438,
+            "delta_vs_unfiltered_bps": 366.2161635652567
+          }
+        },
+        "validation": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma20_bps",
+          "unfiltered": {
+            "sessions": 242,
+            "trades": 242,
+            "wins": 93,
+            "win_rate": 0.384297520661157,
+            "net_proxy_total_bps": -1738.5373199651729,
+            "net_proxy_mean_per_trade_bps": -7.184038512252781
+          },
+          "skip_opposing_gap": {
+            "sessions": 242,
+            "trades": 110,
+            "wins": 42,
+            "win_rate": 0.38181818181818183,
+            "net_proxy_total_bps": -844.5342874993454,
+            "net_proxy_mean_per_trade_bps": -7.677584431812231,
+            "delta_vs_unfiltered_bps": 894.0030324658275
+          },
+          "aligned_only": {
+            "sessions": 242,
+            "trades": 110,
+            "wins": 42,
+            "win_rate": 0.38181818181818183,
+            "net_proxy_total_bps": -844.5342874993454,
+            "net_proxy_mean_per_trade_bps": -7.677584431812231,
+            "delta_vs_unfiltered_bps": 894.0030324658275
+          }
+        },
+        "holdout": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma20_bps",
+          "unfiltered": {
+            "sessions": 48,
+            "trades": 48,
+            "wins": 23,
+            "win_rate": 0.4791666666666667,
+            "net_proxy_total_bps": -174.81532983497368,
+            "net_proxy_mean_per_trade_bps": -3.641986038228618
+          },
+          "skip_opposing_gap": {
+            "sessions": 48,
+            "trades": 20,
+            "wins": 8,
+            "win_rate": 0.4,
+            "net_proxy_total_bps": -208.59250126253357,
+            "net_proxy_mean_per_trade_bps": -10.429625063126679,
+            "delta_vs_unfiltered_bps": -33.77717142755989
+          },
+          "aligned_only": {
+            "sessions": 48,
+            "trades": 20,
+            "wins": 8,
+            "win_rate": 0.4,
+            "net_proxy_total_bps": -208.59250126253357,
+            "net_proxy_mean_per_trade_bps": -10.429625063126679,
+            "delta_vs_unfiltered_bps": -33.77717142755989
+          }
+        }
+      },
+      "dist_sma50_bps": {
+        "train": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma50_bps",
+          "unfiltered": {
+            "sessions": 149,
+            "trades": 149,
+            "wins": 59,
+            "win_rate": 0.3959731543624161,
+            "net_proxy_total_bps": -963.0221965214234,
+            "net_proxy_mean_per_trade_bps": -6.463236218264587
+          },
+          "skip_opposing_gap": {
+            "sessions": 149,
+            "trades": 73,
+            "wins": 29,
+            "win_rate": 0.3972602739726027,
+            "net_proxy_total_bps": -734.1250850681279,
+            "net_proxy_mean_per_trade_bps": -10.05650801463189,
+            "delta_vs_unfiltered_bps": 228.89711145329557
+          },
+          "aligned_only": {
+            "sessions": 149,
+            "trades": 73,
+            "wins": 29,
+            "win_rate": 0.3972602739726027,
+            "net_proxy_total_bps": -734.1250850681279,
+            "net_proxy_mean_per_trade_bps": -10.05650801463189,
+            "delta_vs_unfiltered_bps": 228.89711145329557
+          }
+        },
+        "validation": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma50_bps",
+          "unfiltered": {
+            "sessions": 242,
+            "trades": 242,
+            "wins": 93,
+            "win_rate": 0.384297520661157,
+            "net_proxy_total_bps": -1738.5373199651729,
+            "net_proxy_mean_per_trade_bps": -7.184038512252781
+          },
+          "skip_opposing_gap": {
+            "sessions": 242,
+            "trades": 122,
+            "wins": 47,
+            "win_rate": 0.38524590163934425,
+            "net_proxy_total_bps": -993.8452217176322,
+            "net_proxy_mean_per_trade_bps": -8.146272309160919,
+            "delta_vs_unfiltered_bps": 744.6920982475407
+          },
+          "aligned_only": {
+            "sessions": 242,
+            "trades": 122,
+            "wins": 47,
+            "win_rate": 0.38524590163934425,
+            "net_proxy_total_bps": -993.8452217176322,
+            "net_proxy_mean_per_trade_bps": -8.146272309160919,
+            "delta_vs_unfiltered_bps": 744.6920982475407
+          }
+        },
+        "holdout": {
+          "cost_bps": 10.0,
+          "signal": "dist_sma50_bps",
+          "unfiltered": {
+            "sessions": 48,
+            "trades": 48,
+            "wins": 23,
+            "win_rate": 0.4791666666666667,
+            "net_proxy_total_bps": -174.81532983497368,
+            "net_proxy_mean_per_trade_bps": -3.641986038228618
+          },
+          "skip_opposing_gap": {
+            "sessions": 48,
+            "trades": 20,
+            "wins": 7,
+            "win_rate": 0.35,
+            "net_proxy_total_bps": -254.22284795473448,
+            "net_proxy_mean_per_trade_bps": -12.711142397736724,
+            "delta_vs_unfiltered_bps": -79.4075181197608
+          },
+          "aligned_only": {
+            "sessions": 48,
+            "trades": 20,
+            "wins": 7,
+            "win_rate": 0.35,
+            "net_proxy_total_bps": -254.22284795473448,
+            "net_proxy_mean_per_trade_bps": -12.711142397736724,
+            "delta_vs_unfiltered_bps": -79.4075181197608
+          }
+        }
+      }
+    },
+    "model_variants": {
+      "logistic_ridge": {
+        "base": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 23,
+            "abstained": 219,
+            "coverage": 0.09504132231404959,
+            "correct_selected": 13,
+            "direction_accuracy_selected": 0.5652173913043478,
+            "underlying_net_proxy_total_bps": 363.40022198071546,
+            "underlying_net_proxy_mean_per_session_bps": 1.5016538098376673,
+            "underlying_net_proxy_win_rate_selected": 0.5652173913043478,
+            "underlying_net_proxy_max_drawdown_bps": 101.48406630342075,
+            "underlying_net_proxy_mean_95pct_lower_bps": -0.981269281653163,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3760330578512397,
+            "log_loss": 1.0956748547470823
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 6,
+            "abstained": 42,
+            "coverage": 0.125,
+            "correct_selected": 3,
+            "direction_accuracy_selected": 0.5,
+            "underlying_net_proxy_total_bps": -115.28124904412073,
+            "underlying_net_proxy_mean_per_session_bps": -2.401692688419182,
+            "underlying_net_proxy_win_rate_selected": 0.5,
+            "underlying_net_proxy_max_drawdown_bps": 155.07105104202503,
+            "underlying_net_proxy_mean_95pct_lower_bps": -8.504860500762993,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3958333333333333,
+            "log_loss": 1.0631076150111194
+          }
+        },
+        "with_gap": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window",
+            "dist_sma20_bps",
+            "dist_sma50_bps"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 62,
+            "abstained": 180,
+            "coverage": 0.256198347107438,
+            "correct_selected": 23,
+            "direction_accuracy_selected": 0.3709677419354839,
+            "underlying_net_proxy_total_bps": -630.1207506276153,
+            "underlying_net_proxy_mean_per_session_bps": -2.603804754659567,
+            "underlying_net_proxy_win_rate_selected": 0.3709677419354839,
+            "underlying_net_proxy_max_drawdown_bps": 810.0058549249269,
+            "underlying_net_proxy_mean_95pct_lower_bps": -6.153556050289384,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3677685950413223,
+            "log_loss": 1.1081232622240667
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 10,
+            "abstained": 38,
+            "coverage": 0.20833333333333334,
+            "correct_selected": 5,
+            "direction_accuracy_selected": 0.5,
+            "underlying_net_proxy_total_bps": 29.791638119024622,
+            "underlying_net_proxy_mean_per_session_bps": 0.6206591274796797,
+            "underlying_net_proxy_win_rate_selected": 0.5,
+            "underlying_net_proxy_max_drawdown_bps": 38.983293516657646,
+            "underlying_net_proxy_mean_95pct_lower_bps": -2.25756551819458,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.375,
+            "log_loss": 1.0582032630671143
+          }
+        },
+        "holdout_delta": {
+          "selected": 4,
+          "direction_accuracy_selected": 0.0,
+          "direction_accuracy_all": -0.020833333333333315,
+          "net_proxy_total_bps": 145.07288716314534
+        }
+      },
+      "breakout_mlp": {
+        "base": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 0,
+            "abstained": 242,
+            "coverage": 0.0,
+            "correct_selected": 0,
+            "direction_accuracy_selected": null,
+            "underlying_net_proxy_total_bps": 0.0,
+            "underlying_net_proxy_mean_per_session_bps": 0.0,
+            "underlying_net_proxy_win_rate_selected": null,
+            "underlying_net_proxy_max_drawdown_bps": 0.0,
+            "underlying_net_proxy_mean_95pct_lower_bps": 0.0,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.30991735537190085,
+            "log_loss": 1.15656454874693
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 0,
+            "abstained": 48,
+            "coverage": 0.0,
+            "correct_selected": 0,
+            "direction_accuracy_selected": null,
+            "underlying_net_proxy_total_bps": 0.0,
+            "underlying_net_proxy_mean_per_session_bps": 0.0,
+            "underlying_net_proxy_win_rate_selected": null,
+            "underlying_net_proxy_max_drawdown_bps": 0.0,
+            "underlying_net_proxy_mean_95pct_lower_bps": 0.0,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.25,
+            "log_loss": 1.1968063739466326
+          }
+        },
+        "with_gap": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window",
+            "dist_sma20_bps",
+            "dist_sma50_bps"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 0,
+            "abstained": 242,
+            "coverage": 0.0,
+            "correct_selected": 0,
+            "direction_accuracy_selected": null,
+            "underlying_net_proxy_total_bps": 0.0,
+            "underlying_net_proxy_mean_per_session_bps": 0.0,
+            "underlying_net_proxy_win_rate_selected": null,
+            "underlying_net_proxy_max_drawdown_bps": 0.0,
+            "underlying_net_proxy_mean_95pct_lower_bps": 0.0,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3347107438016529,
+            "log_loss": 1.1931347863392021
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 0,
+            "abstained": 48,
+            "coverage": 0.0,
+            "correct_selected": 0,
+            "direction_accuracy_selected": null,
+            "underlying_net_proxy_total_bps": 0.0,
+            "underlying_net_proxy_mean_per_session_bps": 0.0,
+            "underlying_net_proxy_win_rate_selected": null,
+            "underlying_net_proxy_max_drawdown_bps": 0.0,
+            "underlying_net_proxy_mean_95pct_lower_bps": 0.0,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.2916666666666667,
+            "log_loss": 1.301032015194816
+          }
+        },
+        "holdout_delta": {
+          "selected": 0,
+          "direction_accuracy_selected": null,
+          "direction_accuracy_all": 0.041666666666666685,
+          "net_proxy_total_bps": 0.0
+        }
+      },
+      "lightgbm": {
+        "base": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 28,
+            "abstained": 214,
+            "coverage": 0.11570247933884298,
+            "correct_selected": 10,
+            "direction_accuracy_selected": 0.35714285714285715,
+            "underlying_net_proxy_total_bps": -411.0463847795579,
+            "underlying_net_proxy_mean_per_session_bps": -1.6985387800808178,
+            "underlying_net_proxy_win_rate_selected": 0.35714285714285715,
+            "underlying_net_proxy_max_drawdown_bps": 411.8651132727738,
+            "underlying_net_proxy_mean_95pct_lower_bps": -3.3825157627317184,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.359504132231405,
+            "log_loss": 1.0980746685147664
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 6,
+            "abstained": 42,
+            "coverage": 0.125,
+            "correct_selected": 2,
+            "direction_accuracy_selected": 0.3333333333333333,
+            "underlying_net_proxy_total_bps": -139.0478822892182,
+            "underlying_net_proxy_mean_per_session_bps": -2.896830881025379,
+            "underlying_net_proxy_win_rate_selected": 0.3333333333333333,
+            "underlying_net_proxy_max_drawdown_bps": 139.0478822892182,
+            "underlying_net_proxy_mean_95pct_lower_bps": -7.018478737957082,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.4166666666666667,
+            "log_loss": 1.0837782552308628
+          }
+        },
+        "with_gap": {
+          "feature_names": [
+            "r1_bps",
+            "r5_bps",
+            "r15_bps",
+            "r20_bps",
+            "range_bps",
+            "close_vs_open_bps",
+            "close_vs_high_bps",
+            "close_vs_low_bps",
+            "volume_ratio_5_15",
+            "minute_of_window",
+            "dist_sma20_bps",
+            "dist_sma50_bps"
+          ],
+          "temperature": 3.0,
+          "validation": {
+            "sessions": 242,
+            "selected": 42,
+            "abstained": 200,
+            "coverage": 0.17355371900826447,
+            "correct_selected": 17,
+            "direction_accuracy_selected": 0.40476190476190477,
+            "underlying_net_proxy_total_bps": -522.9221497691259,
+            "underlying_net_proxy_mean_per_session_bps": -2.1608353296244873,
+            "underlying_net_proxy_win_rate_selected": 0.40476190476190477,
+            "underlying_net_proxy_max_drawdown_bps": 550.5711755273016,
+            "underlying_net_proxy_mean_95pct_lower_bps": -4.143371871185365,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3884297520661157,
+            "log_loss": 1.0914591635868465
+          },
+          "holdout": {
+            "sessions": 48,
+            "selected": 7,
+            "abstained": 41,
+            "coverage": 0.14583333333333334,
+            "correct_selected": 4,
+            "direction_accuracy_selected": 0.5714285714285714,
+            "underlying_net_proxy_total_bps": -11.29487997758804,
+            "underlying_net_proxy_mean_per_session_bps": -0.23530999953308418,
+            "underlying_net_proxy_win_rate_selected": 0.5714285714285714,
+            "underlying_net_proxy_max_drawdown_bps": 40.269857060972925,
+            "underlying_net_proxy_mean_95pct_lower_bps": -2.2960604382530803,
+            "evidence_boundary": "SPY directional proxy after assumed bps; not option P&L or fills",
+            "direction_accuracy_all": 0.3958333333333333,
+            "log_loss": 1.0812898483612188
+          }
+        },
+        "holdout_delta": {
+          "selected": 1,
+          "direction_accuracy_selected": 0.23809523809523808,
+          "direction_accuracy_all": -0.02083333333333337,
+          "net_proxy_total_bps": 127.75300231163015
         }
       }
     }

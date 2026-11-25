@@ -5,9 +5,10 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from gap_study import (_quantiles, attach_gaps, attach_premarket, build_report,
-                       gap_diagnostics, orb_gap_rule, premarket_features,
-                       read_premarket, session_gaps, split_cohorts)
+from gap_study import (_quantiles, attach_features, attach_gaps,
+                       attach_premarket, build_report, gap_diagnostics,
+                       orb_gap_rule, premarket_features, read_premarket,
+                       session_gaps, sma_features, split_cohorts)
 from nn_forecast import FEATURES, NeuralForecast
 
 
@@ -176,6 +177,41 @@ class PremarketFeatureTests(unittest.TestCase):
         self.assertNotIn("pm_gap_bps", rows[0])
 
 
+class SmaFeatureTests(unittest.TestCase):
+    def test_exact_values_use_prior_closes_only(self):
+        # Closes 1..4 on consecutive days; windows (1, 2) keep history short.
+        sessions = {f"2026-01-0{i}": [bar(float(i), float(i))]
+                    for i in range(1, 5)}
+        features = sma_features(sessions, windows=(1, 2))
+        # Days 1 and 2 lack max(windows)=2 prior sessions.
+        self.assertEqual(sorted(features), ["2026-01-03", "2026-01-04"])
+        day3 = features["2026-01-03"]
+        # prior close 2 vs sma1=2 and sma2=(1+2)/2=1.5; today's close 3 unused.
+        self.assertAlmostEqual(day3["dist_sma1_bps"], 0.0)
+        self.assertAlmostEqual(day3["dist_sma2_bps"],
+                               10000 * math.log(2.0 / 1.5))
+        day4 = features["2026-01-04"]
+        self.assertAlmostEqual(day4["dist_sma2_bps"],
+                               10000 * math.log(3.0 / 2.5))
+
+    def test_default_windows_drop_first_fifty_sessions(self):
+        sessions = {f"2026-{m:02d}-{d:02d}": [bar(100.0, 100.0)]
+                    for m in range(1, 4) for d in range(1, 21)}
+        features = sma_features(sessions)
+        self.assertEqual(len(features), len(sessions) - 50)
+        first = sorted(features)[0]
+        self.assertEqual(sorted(sessions).index(first), 50)
+        self.assertEqual(set(features[first]),
+                         {"dist_sma20_bps", "dist_sma50_bps"})
+
+    def test_attach_features_merges_and_drops(self):
+        rows = [row("2026-01-05"), row("2026-01-06")]
+        merged = attach_features(rows, {"2026-01-05": {"dist_sma20_bps": 7.0}})
+        self.assertEqual([r["day"] for r in merged], ["2026-01-05"])
+        self.assertEqual(merged[0]["dist_sma20_bps"], 7.0)
+        self.assertNotIn("dist_sma20_bps", rows[0])
+
+
 class OrbRuleKeyTests(unittest.TestCase):
     def test_rule_filters_on_the_requested_key(self):
         rows = [pm_row("2026-01-05", trend=5.0, gap=-5.0, baseline="call",
@@ -232,7 +268,7 @@ class BuildReportTests(unittest.TestCase):
         report = build_report(self._rows(row), cost_bps=10.0,
                               include_models=False,
                               now=datetime(2026, 11, 25, tzinfo=timezone.utc))
-        self.assertEqual(report["schema"], "dt-gap-study-v2")
+        self.assertEqual(report["schema"], "dt-gap-study-v3")
         for key in ("generated_at_utc", "cohorts", "diagnostics",
                     "orb_gap_filter", "model_variants", "promotion"):
             self.assertIn(key, report)
@@ -263,6 +299,27 @@ class BuildReportTests(unittest.TestCase):
         self.assertEqual(section["model_variants"], {"skipped": "disabled"})
         self.assertNotIn("decisions", json.dumps(report))
 
+    def test_sma_section_present_when_rows_supplied(self):
+        def sma_row(day):
+            merged = row(day)
+            merged.update({"dist_sma20_bps": 4.0, "dist_sma50_bps": -2.0})
+            return merged
+
+        rows = self._rows(row) + [row("2026-04-01")]
+        report = build_report(rows, cost_bps=10.0, include_models=False,
+                              sma_rows=self._rows(sma_row),
+                              now=datetime(2026, 11, 25, tzinfo=timezone.utc))
+        section = report["sma_regime"]
+        self.assertEqual(section["rows"], 90)
+        self.assertEqual(section["rows_dropped_without_history"], 1)
+        self.assertEqual(set(section["diagnostics"]),
+                         {"dist_sma20_bps", "dist_sma50_bps"})
+        self.assertEqual(section["diagnostics"]["dist_sma50_bps"]["signal"],
+                         "dist_sma50_bps")
+        self.assertIn("holdout", section["orb_filters"]["dist_sma20_bps"])
+        self.assertEqual(section["model_variants"], {"skipped": "disabled"})
+        self.assertNotIn("decisions", json.dumps(report))
+
 
 class FrozenArmIntegrationTests(unittest.TestCase):
     def test_full_study_on_real_data_leaves_frozen_arm_unchanged(self):
@@ -274,7 +331,7 @@ class FrozenArmIntegrationTests(unittest.TestCase):
         from gap_study import gap_samples
         frozen = NeuralForecast().sha256
         report = build_report(gap_samples("data/spy_1min.csv"), cost_bps=10.0)
-        self.assertEqual(report["schema"], "dt-gap-study-v2")
+        self.assertEqual(report["schema"], "dt-gap-study-v3")
         self.assertTrue(report["promotion"].startswith("blocked"))
         scored = 0
         for family, values in report["model_variants"].items():

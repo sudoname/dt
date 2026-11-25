@@ -20,9 +20,11 @@ from breakout_benchmark import samples
 from nn_forecast import ET, FEATURES, _read_sessions
 from profitability_tournament import TournamentConfig, _direction, profitability_metrics
 
-SCHEMA = "dt-gap-study-v2"
+SCHEMA = "dt-gap-study-v3"
 FAMILIES = ("logistic_ridge", "breakout_mlp", "lightgbm")
 PREMARKET_KEYS = ("pm_gap_bps", "pm_trend_bps", "pm_range_bps")
+SMA_WINDOWS = (20, 50)
+SMA_KEYS = tuple(f"dist_sma{window}_bps" for window in SMA_WINDOWS)
 
 
 def session_gaps(sessions):
@@ -127,6 +129,46 @@ def attach_premarket(rows, premarket):
     for row in rows:
         values = premarket.get(row["day"])
         if not values or values["pm_trend_bps"] is None:
+            continue
+        merged = dict(row)
+        merged.update(values)
+        out.append(merged)
+    return out
+
+
+def sma_features(sessions, windows=SMA_WINDOWS):
+    """Map day -> distance of the prior close from daily SMAs, in bps.
+
+    Uses only closes of sessions strictly before the day, so every value is
+    known at the prior 16:00 ET close; days without enough history are omitted.
+    """
+    days = sorted(sessions)
+    closes = [float(sessions[day][-1]["c"]) for day in days]
+    out = {}
+    for index, day in enumerate(days):
+        if index < max(windows):
+            continue
+        prior = closes[:index]
+        if prior[-1] <= 0:
+            continue
+        values = {}
+        for window in windows:
+            sma = sum(prior[-window:]) / window
+            if sma <= 0:
+                values = None
+                break
+            values[f"dist_sma{window}_bps"] = 10000 * math.log(prior[-1] / sma)
+        if values:
+            out[day] = values
+    return out
+
+
+def attach_features(rows, mapping):
+    """Keep rows whose day appears in mapping; merge its feature dict in."""
+    out = []
+    for row in rows:
+        values = mapping.get(row["day"])
+        if not values:
             continue
         merged = dict(row)
         merged.update(values)
@@ -360,14 +402,14 @@ def _models_or_skip(cohorts, config, extra_keys, include_models):
 
 def build_report(rows, *, cost_bps=10.0, now=None, source_sha256=None,
                  include_models=True, premarket_rows=None,
-                 premarket_sha256=None):
+                 premarket_sha256=None, sma_rows=None):
     cohorts = split_cohorts(rows)
     config = TournamentConfig(underlying_round_trip_cost_bps=cost_bps)
     now = now or datetime.now(timezone.utc)
     report = {
         "schema": SCHEMA,
         "generated_at_utc": now.isoformat(),
-        "evidence": "SPY close-to-open gap proxy and optional pre-market bars; no futures feed, options or fills",
+        "evidence": "SPY close-to-open gap proxy, daily SMA regime distances and optional pre-market bars; no futures feed, options or fills",
         "gap_definition": "10000*ln(09:30 open / prior session 16:00 close)",
         "source_sha256": source_sha256,
         "cost_bps": cost_bps,
@@ -401,6 +443,23 @@ def build_report(rows, *, cost_bps=10.0, now=None, source_sha256=None,
             "model_variants": _models_or_skip(pm_cohorts, config,
                                               PREMARKET_KEYS, include_models),
         }
+    if sma_rows is not None:
+        sma_cohorts = split_cohorts(sma_rows)
+        report["sma_regime"] = {
+            "definition": "prior daily close vs SMA of prior 20/50 daily closes, bps; known at the prior 16:00 ET close",
+            "rows": len(sma_rows),
+            "rows_dropped_without_history": len(rows) - len(sma_rows),
+            "cohorts": {key: {"sessions": len(values), "first": values[0]["day"],
+                              "last": values[-1]["day"]}
+                        for key, values in sma_cohorts.items()},
+            "diagnostics": {key: gap_diagnostics(sma_cohorts, key=key)
+                            for key in SMA_KEYS},
+            "orb_filters": {key: {name: orb_gap_rule(values, cost_bps, key=key)
+                                  for name, values in sma_cohorts.items()}
+                            for key in SMA_KEYS},
+            "model_variants": _models_or_skip(sma_cohorts, config, SMA_KEYS,
+                                              include_models),
+        }
     return report
 
 
@@ -414,19 +473,22 @@ def main(argv=None):
     parser.add_argument("--premarket-csv", type=Path, default=None,
                         help="Optional frozen pre-market CSV from fetch_premarket.py")
     args = parser.parse_args(argv)
+    sessions = _read_sessions(args.csv)
     rows = gap_samples(args.csv)
+    sma_rows = attach_features(rows, sma_features(sessions))
     premarket_rows = None
     premarket_sha256 = None
     if args.premarket_csv:
         premarket = premarket_features(read_premarket(args.premarket_csv),
-                                       _read_sessions(args.csv))
+                                       sessions)
         premarket_rows = attach_premarket(rows, premarket)
         premarket_sha256 = hashlib.sha256(
             args.premarket_csv.read_bytes()).hexdigest()
     report = build_report(
         rows, cost_bps=args.cost_bps,
         source_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest(),
-        premarket_rows=premarket_rows, premarket_sha256=premarket_sha256)
+        premarket_rows=premarket_rows, premarket_sha256=premarket_sha256,
+        sma_rows=sma_rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8",
@@ -465,6 +527,28 @@ def main(argv=None):
             "holdout_model_deltas": (pm_variants if "skipped" in pm_variants else
                                      {family: values.get("holdout_delta", values)
                                       for family, values in pm_variants.items()}),
+        }
+    if "sma_regime" in report:
+        regime = report["sma_regime"]
+        sma_variants = regime["model_variants"]
+        summary["sma_regime"] = {
+            "rows": regime["rows"],
+            "rows_dropped_without_history":
+                regime["rows_dropped_without_history"],
+            "holdout_orb": {
+                key: {name: {"trades": stats[name]["trades"],
+                             "win_rate": stats[name]["win_rate"],
+                             "net_proxy_total_bps":
+                                 stats[name]["net_proxy_total_bps"]}
+                      for name in ("unfiltered", "skip_opposing_gap",
+                                   "aligned_only")}
+                for key, stats in ((key, regime["orb_filters"][key]["holdout"])
+                                   for key in SMA_KEYS)},
+            "holdout_model_deltas": (sma_variants if "skipped" in sma_variants
+                                     else {family: values.get("holdout_delta",
+                                                              values)
+                                           for family, values
+                                           in sma_variants.items()}),
         }
     print(json.dumps(summary, indent=2))
 
