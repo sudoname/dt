@@ -28,8 +28,86 @@ def _phase(phase):
             "zero_return_mae_bps": round(float(phase["zero_return_mae_bps"]), 2)}
 
 
+def _rounded(value, digits=2):
+    return None if value is None else round(float(value), digits)
+
+
+def _profit_phase(name, phase, model_sha256=None):
+    return {
+        "name": name,
+        "model_sha256_prefix": model_sha256[:12] if model_sha256 else None,
+        "sessions": int(phase["sessions"]),
+        "selected": int(phase["selected"]),
+        "abstained": int(phase["abstained"]),
+        "coverage": _rounded(phase["coverage"], 4),
+        "direction_accuracy_selected": _rounded(
+            phase["direction_accuracy_selected"], 4),
+        "underlying_net_proxy_total_bps": _rounded(
+            phase["underlying_net_proxy_total_bps"]),
+        "underlying_net_proxy_mean_per_session_bps": _rounded(
+            phase["underlying_net_proxy_mean_per_session_bps"]),
+        "underlying_net_proxy_win_rate_selected": _rounded(
+            phase["underlying_net_proxy_win_rate_selected"], 4),
+        "underlying_net_proxy_max_drawdown_bps": _rounded(
+            phase["underlying_net_proxy_max_drawdown_bps"]),
+        "underlying_net_proxy_mean_95pct_lower_bps": _rounded(
+            phase["underlying_net_proxy_mean_95pct_lower_bps"]),
+    }
+
+
+def _profitability_tournament(report):
+    if not report or report.get("schema") != "dt-profitability-tournament-v1":
+        return None
+    source_models = report.get("models") or {}
+    if not source_models:
+        return None
+    first = next(iter(source_models.values()))
+    rows = [_profit_phase("ORB reference",
+                          first["holdout"]["orb_same_sessions"])]
+    titles = {
+        "logistic_ridge": "Logistic + Ridge",
+        "lightgbm": "LightGBM",
+        "breakout_mlp": "Breakout MLP",
+    }
+    for key in ("logistic_ridge", "lightgbm", "breakout_mlp"):
+        model = source_models.get(key)
+        if model:
+            rows.append(_profit_phase(titles[key], model["holdout"],
+                                      model.get("model_sha256")))
+    return {
+        "evidence": "SPY directional proxy after assumed costs; not option P&L",
+        "round_trip_cost_bps": _rounded(
+            (report.get("config") or {}).get("underlying_round_trip_cost_bps")),
+        "promotion": "blocked",
+        "models": rows,
+    }
+
+
+def _strategy_comparison(report):
+    if not report or report.get("schema") != "dt-paper-strategy-report-v1":
+        return []
+    rows = []
+    for name, values in sorted((report.get("strategies") or {}).items()):
+        unresolved = int(values.get("unresolved", 0))
+        rows.append({
+            "name": str(name)[:64],
+            "decisions": int(values.get("decisions", 0)),
+            "trades": int(values.get("trades", 0)),
+            "abstentions": int(values.get("abstentions", 0)),
+            "missed_fills": int(values.get("missed_fills", 0)),
+            "exact_after_fee_outcomes": int(
+                values.get("exact_after_fee_outcomes", 0)),
+            "unresolved": unresolved,
+            "pnl_state": "complete" if (
+                values.get("complete_after_fee_pnl") is not None and
+                unresolved == 0) else "blocked",
+        })
+    return rows
+
+
 def build(benchmark, validation, protocol, *, paired=None, shadow=None,
-          execution=None, readiness=None, generated_at=None):
+          execution=None, readiness=None, tournament=None, strategies=None,
+          generated_at=None):
     protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True,
         separators=(",", ":")).encode()).hexdigest()
     # A stale or differently frozen private report must not appear current.
@@ -69,7 +147,8 @@ def build(benchmark, validation, protocol, *, paired=None, shadow=None,
                  "share_holdout_5bps_pnl_dollars": float(
                      validation["spy_summaries"]["holdout"]["by_cost_bps_per_side"]["5"]["net_pnl"]),
                  "note": "Historical SPY price-only direction/target diagnostics; the share "
-                         "replay is a separate strategy. No option profit is inferred."},
+                         "replay is a separate strategy. No option profit is inferred.",
+                 "profitability_tournament": _profitability_tournament(tournament)},
               "forward": {"protocol_start_date": protocol["start_date"],
                  "review_date": protocol["review_date"],
                  "minimum_complete_sessions": int(protocol["minimum_complete_sessions"]),
@@ -95,6 +174,12 @@ def build(benchmark, validation, protocol, *, paired=None, shadow=None,
                      "fill_quote_unresolved", 0)) if execution else None,
                  "collector_ready_at_export": bool(readiness["ready"]) if readiness else None,
                  "feed_labels": sorted(str(k) for k in execution.get("by_feed", {})) if execution else [],
+                 "strategy_comparison": _strategy_comparison(strategies),
+                 "strategy_decisions": sum(row["decisions"] for row in
+                                           _strategy_comparison(strategies)),
+                 "strategy_unresolved": sum(row["unresolved"] for row in
+                                            _strategy_comparison(strategies)),
+                 "decision_tracking": "separate strategy, candidate, model, order, fee and outcome ledgers",
                  "evidence": "aggregate counts only; private broker P&L and quote paths are not published",
                  "note": "No live refresh. Missing values mean no verified public export. Paper fills "
                          "and indicative quote marks do not establish live profitability."}}
@@ -110,11 +195,16 @@ def main(argv=None):
     ap.add_argument("--shadow", type=Path, default=ROOT / "results/option_shadow_report.json")
     ap.add_argument("--execution", type=Path, default=ROOT / "results/execution_quality.json")
     ap.add_argument("--readiness", type=Path, default=ROOT / "results/capture_readiness.json")
+    ap.add_argument("--tournament", type=Path,
+                    default=ROOT / "results/profitability_tournament.json")
+    ap.add_argument("--strategies", type=Path,
+                    default=ROOT / "results/strategy_paper_report.json")
     ap.add_argument("--out", type=Path, default=ROOT / "results/dashboard_data.json")
     args = ap.parse_args(argv)
     result = build(_read(args.benchmark), _read(args.validation), _read(args.protocol),
                    paired=_read(args.paired), shadow=_read(args.shadow),
-                   execution=_read(args.execution), readiness=_read(args.readiness))
+                   execution=_read(args.execution), readiness=_read(args.readiness),
+                   tournament=_read(args.tournament), strategies=_read(args.strategies))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"public_snapshot": str(args.out), "promotion": result["forward"]["promotion"]}))
