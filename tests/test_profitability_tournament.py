@@ -1,8 +1,11 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
-from profitability_tournament import TournamentConfig, profitability_metrics
+from nn_forecast import NeuralForecast
+from profitability_tournament import TournamentConfig, profitability_metrics, tournament
+from research_forecast import ResearchForecast
 
 
 class ProfitabilityTournamentTests(unittest.TestCase):
@@ -28,6 +31,20 @@ class ProfitabilityTournamentTests(unittest.TestCase):
             underlying_round_trip_cost_bps=10, bootstrap_draws=50))
         self.assertEqual(score["underlying_net_proxy_total_bps"], -25)
         self.assertEqual(score["underlying_net_proxy_win_rate_selected"], 0)
+
+    def test_full_tournament_builds_all_models_without_changing_frozen_arm(self):
+        frozen = NeuralForecast().sha256
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = tournament("data/spy_1min.csv", root / "report.json",
+                                root / "models", TournamentConfig(bootstrap_draws=100))
+            self.assertEqual(set(report["models"]),
+                             {"logistic_ridge", "lightgbm", "breakout_mlp"})
+            self.assertTrue(report["promotion"].startswith("blocked"))
+            for model in report["models"].values():
+                provider = ResearchForecast(model["artifact"])
+                self.assertEqual(provider.sha256, model["model_sha256"])
+            self.assertEqual(NeuralForecast().sha256, frozen)
 
     def test_protocol_cannot_modify_current_forward_cohort(self):
         protocol = json.loads(Path("profitability_protocol.json").read_text())
