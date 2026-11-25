@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 from forward_capture import Ledger, collect_paper_activities, load_paper_env, stamp, utc_now
 from nn_forecast import DEFAULT_MODEL, ForecastUnavailable, NeuralForecast, neural_direction
+from research_forecast import ResearchForecast
 
 PAPER = "https://paper-api.alpaca.markets"
 DATA = "https://data.alpaca.markets"
@@ -167,6 +168,11 @@ class State:
                         "candidate_id TEXT PRIMARY KEY, contract TEXT NOT NULL, "
                         "entry_price REAL NOT NULL, peak_bid REAL NOT NULL, "
                         "stop_bid REAL NOT NULL, updated_at TEXT NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS paper_decisions ("
+                        "candidate_id TEXT PRIMARY KEY, strategy TEXT NOT NULL, "
+                        "decision_at TEXT NOT NULL, action TEXT NOT NULL, "
+                        "direction TEXT NOT NULL, model_sha256 TEXT, "
+                        "payload_json TEXT NOT NULL)")
         self.db.commit()
 
     def intents(self, day=None, since=None):
@@ -183,6 +189,30 @@ class State:
                           "plan", "order"), (r[0], r[1], r[2], r[3], r[4], r[5],
                                             json.loads(r[6]), json.loads(r[7]) if r[7] else None)))
                 for r in rows]
+
+    def decision(self, candidate):
+        row = self.db.execute("SELECT strategy,action,direction,model_sha256,payload_json "
+                              "FROM paper_decisions WHERE candidate_id=?", (candidate,)).fetchone()
+        if not row:
+            return None
+        return {"strategy": row[0], "action": row[1], "direction": row[2],
+                "model_sha256": row[3], "payload": json.loads(row[4])}
+
+    def record_decision(self, candidate, strategy, signal, now):
+        action = "abstain" if signal.get("direction") == "abstain" else "trade"
+        model_sha = (signal.get("forecast") or {}).get("model_sha256")
+        payload = json.dumps(signal, sort_keys=True)
+        prior = self.decision(candidate)
+        if prior:
+            if (prior["strategy"], prior["action"], prior["direction"],
+                    prior["model_sha256"]) != (strategy, action, signal.get("direction"), model_sha):
+                raise SafetyHalt("strategy decision changed after it was frozen: " + candidate)
+            return False
+        self.db.execute("INSERT INTO paper_decisions VALUES (?,?,?,?,?,?,?)",
+                        (candidate, strategy, stamp(now.isoformat()), action,
+                         signal.get("direction"), model_sha, payload))
+        self.db.commit()
+        return True
 
     def reserve(self, candidate, phase, contract, qty, plan, now):
         # Persist before HTTP POST. A crash/timeout may have created an order.
@@ -314,9 +344,15 @@ def neural_exit_reason(plan, now, spot_mid):
 
 
 class PaperService:
-    def __init__(self, api, ledger, config, *, clock=utc_now, neural=None):
+    def __init__(self, api, ledger, config, *, clock=utc_now, neural=None,
+                 research_arms=None):
         self.api, self.ledger, self.config, self.clock = api, ledger, config, clock
         self.neural = neural
+        self.research_arms = dict(research_arms or {})
+        reserved = {"baseline", "neural"}
+        if any(name in reserved or provider.name != name
+               for name, provider in self.research_arms.items()):
+            raise SafetyHalt("invalid or reserved research strategy name")
         self.state = State(ledger)
 
     def event(self, component, kind, payload, candidate=None, event_id=None, source_at=None):
@@ -478,7 +514,6 @@ class PaperService:
         now = self.clock()
         day = now.astimezone(ET).date()
         baseline = f"SPY:{day}:orb"
-        challenger = baseline + ":neural"
         account = self.api.broker("/v2/account")
         expected = os.getenv("PAPER_EXPECTED_ACCOUNT_ID")
         if expected and account.get("id") != expected:
@@ -603,7 +638,7 @@ class PaperService:
                 elif option_bid >= trail["profit_target_bid"]:
                     close_reason = "take_profit"
             spot_mid_at_exit = None
-            if close_reason is None and entry["plan"].get("strategy") == "neural":
+            if close_reason is None and entry["plan"].get("target_spy_price") is not None:
                 # A time expiry does not need a fresh stock quote. Option stops
                 # and protective exits above retain precedence.
                 close_reason = neural_exit_reason(entry["plan"], now, None)
@@ -636,25 +671,37 @@ class PaperService:
         if not signal:
             return "waiting_for_signal"
         arm_signals = []
-        for candidate, strategy in ((baseline, "baseline"), (challenger, "neural")):
-            if strategy == "neural" and self.neural is None:
-                continue
-            if any(i["candidate"] == candidate and i["phase"] == "entry" for i in intents):
+        arms = [(baseline, "baseline", None)]
+        if self.neural is not None:
+            arms.append((baseline + ":neural", "neural", self.neural))
+        arms.extend((baseline + ":" + name, name, provider)
+                    for name, provider in sorted(self.research_arms.items()))
+        for candidate, strategy, provider in arms:
+            if (any(i["candidate"] == candidate and i["phase"] == "entry" for i in intents)
+                    or self.state.decision(candidate)):
                 continue
             arm_signal = {**signal, "strategy": strategy}
-            if strategy == "neural":
+            if provider is not None:
                 try:
-                    forecast = self.neural.predict(bars, now, signal["signal_at"])
+                    forecast = provider.predict(bars, now, signal["signal_at"])
                     arm_signal.update({**neural_target_plan(forecast, signal["signal_at"]),
                                        "forecast": forecast})
                 except Exception as exc:
                     arm_signal.update({"direction": "abstain", "forecast_error": str(exc)})
+            self.state.record_decision(candidate, strategy, arm_signal, now)
+            self.event("entry", "strategy_decision", {
+                "strategy": strategy,
+                "action": "abstain" if arm_signal["direction"] == "abstain" else "trade",
+                "direction": arm_signal["direction"],
+                "model_sha256": (arm_signal.get("forecast") or {}).get("model_sha256"),
+                "signal": arm_signal,
+            }, candidate, event_id="paper_strategy_decision:" + candidate)
             self.event("entry", "candidate", arm_signal, candidate,
                        event_id="paper_candidate:" + candidate)
             arm_signals.append((candidate, arm_signal))
         for candidate, arm_signal in arm_signals:
             if arm_signal["direction"] == "abstain":
-                self.event("risk", "abstain", {"reason": "neural forecast abstained",
+                self.event("risk", "abstain", {"reason": "strategy forecast abstained",
                            "forecast": arm_signal.get("forecast"),
                            "forecast_error": arm_signal.get("forecast_error")}, candidate,
                            event_id="paper_abstain:" + candidate)
@@ -670,7 +717,7 @@ class PaperService:
             self.event("risk", "abstain", {"reason": "signal arrived late"}, candidate)
             return "late_signal"
         price = self.stock_mid(now)
-        if signal["strategy"] == "neural":
+        if signal.get("target_spy_price") is not None:
             target = signal["target_spy_price"]
             remaining_bps = 10000 * math.log(target / price)
             if (signal["direction"] == "call" and remaining_bps < 10 or
@@ -762,9 +809,24 @@ def main(argv=None):
             except (OSError, ValueError) as exc:
                 neural_error = f"neural artifact unavailable: {type(exc).__name__}: {exc}"
                 neural = UnavailableNeural(neural_error)
-        service = PaperService(api, ledger, cfg, neural=neural)
+        research_arms = {}
+        research_errors = []
+        for raw_path in filter(None, (value.strip() for value in
+                                     os.getenv("PAPER_RESEARCH_MODELS", "").split(","))):
+            try:
+                provider = ResearchForecast(Path(raw_path))
+                if provider.name in research_arms:
+                    raise ValueError("duplicate research strategy name")
+                research_arms[provider.name] = provider
+            except (OSError, ValueError, ForecastUnavailable) as exc:
+                research_errors.append(
+                    f"research artifact unavailable ({raw_path}): {type(exc).__name__}: {exc}")
+        service = PaperService(api, ledger, cfg, neural=neural,
+                               research_arms=research_arms)
         if neural_error:
             service.alert(neural_error)
+        for research_error in research_errors:
+            service.alert(research_error)
         try:
             while True:
                 result = "error"

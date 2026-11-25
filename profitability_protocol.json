@@ -1,0 +1,56 @@
+{
+  "schema": "dt-profitability-research-protocol-v1",
+  "status": "paper_eligible_unfrozen",
+  "paper_order_authorized": true,
+  "live_order_authorized": false,
+  "current_forward_protocol_unchanged": true,
+  "opportunity": "first completed SPY 15/5-minute opening-range breakout",
+  "research_arms": [
+    "frozen ORB direction",
+    "logistic classifier plus ridge return forecast",
+    "LightGBM classifier plus return forecast",
+    "small MLP classifier plus return forecast"
+  ],
+  "historical_split": {
+    "train_end": "2024-12-31",
+    "validation_end": "2025-12-31",
+    "holdout": "2026-01-01 through available historical data",
+    "shuffled_cross_validation": false
+  },
+  "historical_decision_rule": {
+    "horizon_minutes": 60,
+    "neutral_bps": 10,
+    "minimum_up_down_probability_margin": 0.1,
+    "minimum_predicted_move_bps": 10,
+    "underlying_round_trip_cost_proxy_bps": 10
+  },
+  "primary_forward_outcome": "absolute after-fee option P&L and paired improvement versus ORB using exact order-linked fills",
+  "required_forward_treatment": {
+    "abstention_pnl": 0,
+    "missed_fill_pnl": 0,
+    "unresolved_blocks_promotion": true,
+    "mark_derived_results_can_promote": false,
+    "single_frozen_artifact_per_arm": true
+  },
+  "decision_separation": {
+    "unique_candidate_per_day_and_strategy": true,
+    "unique_client_order_id_per_strategy_order": true,
+    "virtual_quantity_reconciled_to_broker_net_position": true,
+    "entry_fill_exit_fill_fees_and_pnl_reported_per_strategy": true
+  },
+  "activation_requirements": [
+    "set a future cohort start and review date",
+    "record every model artifact SHA-256",
+    "freeze features, thresholds, costs, exits and selection rules",
+    "verify continuous call and put quote coverage",
+    "enable models explicitly in the private paper environment",
+    "keep live brokerage hosts and live orders prohibited"
+  ],
+  "promotion_requirements": {
+    "minimum_complete_paired_sessions": 60,
+    "minimum_exact_entry_fills": 100,
+    "absolute_after_fee_pnl_positive": true,
+    "paired_improvement_positive": true,
+    "session_bootstrap_95pct_lower_bounds_positive": true
+  }
+}

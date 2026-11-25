@@ -82,3 +82,39 @@ The 2024-2025 sessions are the development window; 2026-01-01 through 2026-03-13
 | Date holdout | 49 | 28 | +$118.04 | −$72.57 | −$207.18 |
 
 The holdout loses money under the illustrative 5 bps per side plus $2 round-trip fee assumption. A 2,000-draw session bootstrap of mean net P&L per session gives a 95 % interval of **−$4.014 to +$0.968**; that includes zero. The retrospective result does not establish either a positive or a negative edge. The next useful experiment is to collect future candidate snapshots and option quotes, then compare the same frozen entries to Oracle's baseline with actual after-cost fills. Keep this lab paper-only until that evidence exists.
+
+## Profitability-first strategy tournament
+
+`profitability_tournament.py` adds a separate comparison of the frozen ORB
+direction, logistic/ridge, LightGBM and the small MLP on the exact same
+first-breakout sessions. It preserves the chronological 2024 training, 2025
+validation and 2026 holdout split. Every abstention remains a zero, every
+selected historical direction pays the configured round-trip bps assumption,
+and the report includes drawdown plus a deterministic session-bootstrap lower
+bound.
+
+```bash
+python -m pip install -r requirements-train.txt
+python profitability_tournament.py --csv data/spy_1min.csv
+```
+
+The generated `results/research/profitability_tournament.json` is an
+**underlying directional proxy**, not option P&L. It cannot promote a model.
+`profitability_protocol.json` explicitly leaves the November 24, 2026
+forward cohort unchanged.
+
+Frozen research artifacts may also paper trade from the existing service by
+setting `PAPER_RESEARCH_MODELS` to a comma-separated list of their JSON paths
+and enabling `PAPER_ORDERS_ENABLED=1`. Install
+`requirements-research-paper.txt` when a LightGBM arm is enabled.
+Each strategy receives a unique candidate, immutable decision row, broker
+client order IDs, virtual quantity, entry/exit fills and fee-linked outcome.
+The service still serializes submissions and reconciles the sum of strategy
+quantities to the broker's net contract position.
+
+`python strategy_report.py` produces the private per-strategy audit.
+Abstentions and confirmed missed fills are zero; unresolved or fee-unknown
+outcomes block complete P&L. New arms remain paper-only and require frozen
+artifact hashes and a future protocol before their evidence can support
+promotion.
+

@@ -99,6 +99,14 @@ class UpForecast:
                 "horizon_minutes": 60, "neutral_bps": 10}
 
 
+class ResearchUpForecast(UpForecast):
+    name = "lightgbm"
+
+    def predict(self, bars, now, signal_at):
+        return {**super().predict(bars, now, signal_at),
+                "strategy": self.name, "model_sha256": "frozen-lightgbm-sha"}
+
+
 class ServiceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -150,6 +158,22 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(links), 1)
         self.assertEqual(links[0]["payload"]["entry_order_ids"], [entry["id"]])
         self.assertEqual(links[0]["payload"]["exit_order_ids"], [exit_order["id"]])
+
+    def test_research_arm_decision_is_separate_and_immutable(self):
+        service = PaperService(Alpaca("test", "test", self.broker), self.ledger,
+                               Config(enabled=False), clock=lambda: self.broker.now,
+                               research_arms={"lightgbm": ResearchUpForecast()})
+        self.assertEqual(service.step(), "observation_only")
+        baseline = service.state.decision("SPY:2026-11-23:orb")
+        research = service.state.decision("SPY:2026-11-23:orb:lightgbm")
+        self.assertEqual(baseline["strategy"], "baseline")
+        self.assertEqual(research["strategy"], "lightgbm")
+        self.assertEqual(research["model_sha256"], "frozen-lightgbm-sha")
+        self.assertEqual(research["action"], "trade")
+        events = [row for row in self.ledger.rows(component="entry")
+                  if row["kind"] == "strategy_decision"]
+        self.assertEqual({row["candidate_id"] for row in events},
+                         {"SPY:2026-11-23:orb", "SPY:2026-11-23:orb:lightgbm"})
 
     def test_early_close_flattens_before_actual_bell(self):
         self.assertEqual(self.service.step(), "entry_submitted")

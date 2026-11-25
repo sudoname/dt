@@ -158,6 +158,28 @@ and `python capture_readiness.py` plus the collector watchdog. These are install
 process is established by committing them. Keep the two SQLite databases,
 private environment, and report with trade details off the public site.
 
+## Additional profitability paper arms
+
+The optional `PAPER_RESEARCH_MODELS` setting loads comma-separated frozen
+logistic/ridge, LightGBM or MLP research artifacts. These arms can place Alpaca
+paper orders when the global `PAPER_ORDERS_ENABLED=1` switch is enabled.
+They do not modify the existing baseline/neural decision or the November 24,
+2026 cohort.
+
+Every arm is isolated by a unique candidate ID. Before any order submission,
+the service freezes one row in `paper_decisions` with strategy, direction,
+action, timestamp, model SHA-256 and the complete decision payload. Every entry
+and exit keeps separate client order IDs and virtual quantity. Multiple arms
+may buy the same contract, but the broker's net quantity must equal the sum of
+the strategy-owned quantities or the cycle halts.
+
+Run `python strategy_report.py` for the private per-arm report. It uses exact
+order links and broker FILL/FEE activities. Abstentions and confirmed missed
+fills are zero. Open, fee-unknown, mark-derived or otherwise unresolved results
+never become profit and block a complete strategy P&L. LightGBM paper inference
+requires `requirements-research-paper.txt`; logistic/ridge and MLP inference
+remain pure Python.
+
 ## Strategy and data
 
 - Poll completed Alpaca SPY one-minute bars (IEX by default) and latest SPY bid/ask every 15 seconds. A missing opening minute prevents a signal. The **first** completed five-minute close above the first 15-minute high selects a **call** for the baseline; the first close below its low selects a **put**. The signal window is 09:50–11:00 ET. If discovered more than 65 seconds late, abstain.
