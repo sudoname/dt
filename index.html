@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPY ORB Strategy Analysis</title>
+    <title>SPY Strategy Profitability Lab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -366,6 +366,9 @@
         .flow-arrow { color: var(--accent); font-size: 12px; margin-bottom: 8px; }
         .badge { display: inline-block; padding: 4px 8px; color: var(--neutral); border: 1px solid var(--neutral); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
         .evidence-caption { color: var(--text-tertiary); font-size: 12px; margin-top: 16px; }
+        .profit-positive { color: var(--positive) !important; }
+        .profit-negative { color: var(--negative) !important; }
+        .profit-status { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
 
         /* Responsive */
         @media (max-width: 768px) {
@@ -422,8 +425,8 @@
     <div class="container">
         <header>
             <div class="header-top">
-                <h1>SPY Opening Range Breakout</h1>
-                <span class="strategy-type">Quantitative Analysis</span>
+                <h1>SPY Strategy Profitability Lab</h1>
+                <span class="strategy-type">Separated Paper Tournament</span>
             </div>
             <div class="header-meta">
                 <div class="meta-item">
@@ -619,6 +622,15 @@
                     </table>
                 </div>
                 <p class="evidence-caption">*An OHLC target touch does not mean the option filled or sold at that price. Price error is mean absolute 60-minute return error in bps. Selected-session direction counts use the same opportunities for both models.</p>
+                <h3 class="period-title" style="margin-top:36px;">Profitability-first holdout tournament</h3>
+                <p class="research-note" id="profitability-note">Loading after-cost proxy comparison…</p>
+                <div style="overflow-x:auto;">
+                    <table class="performance-table" aria-label="Profitability-first holdout model comparison">
+                        <thead><tr><th>Model</th><th>Selected / sessions</th><th>Direction accuracy</th><th>Net proxy</th><th>Mean / session</th><th>Win rate</th><th>Max drawdown</th><th>95% mean lower bound</th></tr></thead>
+                        <tbody id="profitability-model-rows"><tr><td colspan="8">Loading profitability snapshot…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="evidence-caption">All models use the same chronological holdout and assumed SPY round-trip cost. Abstentions count as zero. Proxy bps are not option fills or option P&amp;L; promotion remains blocked until exact fee-linked paper outcomes pass the frozen gate.</p>
             </section>
 
             <div class="divider"></div>
@@ -636,8 +648,18 @@
                 <div class="stats-grid">
                     <div class="stat-cell"><div class="stat-label">Paired complete sessions</div><div class="stat-value" id="forward-sessions">—</div><div class="stat-subtext" id="forward-sessions-floor">Floor: 60</div></div>
                     <div class="stat-cell"><div class="stat-label">Exact entry fills</div><div class="stat-value" id="forward-fills">—</div><div class="stat-subtext" id="forward-fills-floor">Floor: 100</div></div>
+                    <div class="stat-cell"><div class="stat-label">Strategy decisions</div><div class="stat-value" id="strategy-decisions">—</div><div class="stat-subtext">Persisted before order submission</div></div>
+                    <div class="stat-cell"><div class="stat-label">Unresolved outcomes</div><div class="stat-value" id="strategy-unresolved">—</div><div class="stat-subtext">Any unresolved item blocks profit claims</div></div>
                     <div class="stat-cell"><div class="stat-label">Capture plans</div><div class="stat-value" id="forward-plans">—</div><div class="stat-subtext" id="forward-coverage">No verified export</div></div>
                     <div class="stat-cell"><div class="stat-label">Paper fill / quote comparisons</div><div class="stat-value" id="forward-execution">—</div><div class="stat-subtext" id="forward-feed">Feed unverified</div></div>
+                </div>
+                <h3 class="period-title" style="margin:36px 0 18px;">Separated paper strategy scoreboard</h3>
+                <p class="research-note">Each row has an independent decision record, candidate ID, model artifact, order chain, fee reconciliation, and virtual position. Dollar outcomes remain private; this public table shows whether the evidence is complete enough to make a profitability claim.</p>
+                <div style="overflow-x:auto;">
+                    <table class="performance-table" aria-label="Separated paper strategy decision scoreboard">
+                        <thead><tr><th>Strategy</th><th>Decisions</th><th>Trades</th><th>Abstentions</th><th>Missed fills</th><th>Exact after-fee outcomes</th><th>Unresolved</th><th>P&amp;L evidence</th></tr></thead>
+                        <tbody id="paper-strategy-rows"><tr><td colspan="8">No verified paper strategy export.</td></tr></tbody>
+                    </table>
                 </div>
                 <div class="period-grid" style="margin-top:24px;">
                     <div class="period-card">
@@ -677,13 +699,30 @@
         </div>
 
         <footer>
-            Historical SPY shares and research comparisons are separate from paper option trading · Data is a published snapshot, not a live feed
+Historical proxy results and fee-linked paper evidence remain separate · Strategy decisions are independently tracked · Data is a published snapshot, not a live feed
         </footer>
     </div>
 
     <script>
         const setText = (id, value) => { document.getElementById(id).textContent = value; };
         const countOrDash = value => value == null ? '—' : Number(value).toLocaleString();
+        const percentOrDash = value => value == null ? '—' : `${(Number(value) * 100).toFixed(1)}%`;
+        const signedBps = value => value == null ? '—' : `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(2)} bps`;
+        const appendCells = (row, values) => {
+            for (const value of values) {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.append(cell);
+            }
+        };
+        const unavailableRow = (body, columns, message) => {
+            body.replaceChildren();
+            const row = document.createElement('tr'), cell = document.createElement('td');
+            cell.colSpan = columns;
+            cell.textContent = message;
+            row.append(cell);
+            body.append(row);
+        };
 
         async function loadEvidence() {
             try {
@@ -706,17 +745,56 @@
                             `${p.orb_correct_same_selected} / ${p.selected}`,
                             `${p.targets_touched_by_ohlc} / ${p.selected}`,
                             `${p.return_mae_bps.toFixed(2)} / ${p.zero_return_mae_bps.toFixed(2)} bps`];
-                        for (const value of values) {
-                            const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
-                        }
+                        appendCells(row, values);
                         body.append(row);
                     }
+                }
+                const tournament = h.profitability_tournament;
+                const profitBody = document.getElementById('profitability-model-rows');
+                if (tournament?.models?.length) {
+                    profitBody.replaceChildren();
+                    setText('profitability-note', `Holdout proxy after ${Number(tournament.round_trip_cost_bps).toFixed(0)} bps round-trip cost · Promotion: ${tournament.promotion}`);
+                    for (const model of tournament.models) {
+                        const row = document.createElement('tr');
+                        appendCells(row, [model.name, `${model.selected} / ${model.sessions}`,
+                            percentOrDash(model.direction_accuracy_selected),
+                            signedBps(model.underlying_net_proxy_total_bps),
+                            signedBps(model.underlying_net_proxy_mean_per_session_bps),
+                            percentOrDash(model.underlying_net_proxy_win_rate_selected),
+                            signedBps(-Number(model.underlying_net_proxy_max_drawdown_bps)),
+                            signedBps(model.underlying_net_proxy_mean_95pct_lower_bps)]);
+                        const netCell = row.children[3];
+                        netCell.classList.add(Number(model.underlying_net_proxy_total_bps) > 0 ?
+                            'profit-positive' : 'profit-negative');
+                        profitBody.append(row);
+                    }
+                } else {
+                    setText('profitability-note', 'No verified profitability tournament export.');
+                    unavailableRow(profitBody, 8, 'Profitability snapshot unavailable.');
                 }
                 setText('promotion-badge', f.promotion === 'eligible_on_paper' ? 'Paper eligible for review' : 'Blocked');
                 setText('forward-sessions', countOrDash(f.paired_complete_sessions));
                 setText('forward-sessions-floor', `Floor: ${f.minimum_complete_sessions} complete matched sessions`);
                 setText('forward-fills', countOrDash(f.exact_entry_fills));
                 setText('forward-fills-floor', `Floor: ${f.minimum_exact_entry_fills} exact entries`);
+                setText('strategy-decisions', countOrDash(f.strategy_decisions));
+                setText('strategy-unresolved', countOrDash(f.strategy_unresolved));
+                const strategyBody = document.getElementById('paper-strategy-rows');
+                if (f.strategy_comparison?.length) {
+                    strategyBody.replaceChildren();
+                    for (const strategy of f.strategy_comparison) {
+                        const row = document.createElement('tr');
+                        appendCells(row, [strategy.name, strategy.decisions, strategy.trades,
+                            strategy.abstentions, strategy.missed_fills,
+                            strategy.exact_after_fee_outcomes, strategy.unresolved,
+                            strategy.pnl_state === 'complete' ? 'Complete' : 'Blocked']);
+                        row.lastElementChild.classList.add('profit-status',
+                            strategy.pnl_state === 'complete' ? 'profit-positive' : 'profit-negative');
+                        strategyBody.append(row);
+                    }
+                } else {
+                    unavailableRow(strategyBody, 8, 'No verified paper strategy export.');
+                }
                 setText('forward-plans', countOrDash(f.capture_plans));
                 setText('forward-coverage', `Candidate sessions: ${countOrDash(f.candidate_sessions)}`);
                 setText('forward-execution', countOrDash(f.paper_fill_quote_comparable_orders));
@@ -734,7 +812,12 @@
                 setText('forward-generated', data.generated_at_utc.slice(0, 16).replace('T', ' ') + ' UTC');
                 setText('forward-caveat', f.note);
             } catch (error) {
-                setText('research-model-rows', 'Research snapshot unavailable. Historical SPY share results remain above.');
+                unavailableRow(document.getElementById('research-model-rows'), 7,
+                    'Research snapshot unavailable. Historical SPY share results remain above.');
+                unavailableRow(document.getElementById('profitability-model-rows'), 8,
+                    'Profitability snapshot unavailable.');
+                unavailableRow(document.getElementById('paper-strategy-rows'), 8,
+                    'Paper strategy snapshot unavailable.');
                 setText('forward-caveat', `Forward evidence unavailable: ${error.message}. No promotion claim is shown.`);
             }
         }
