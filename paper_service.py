@@ -677,8 +677,14 @@ class PaperService:
         arms.extend((baseline + ":" + name, name, provider)
                     for name, provider in sorted(self.research_arms.items()))
         for candidate, strategy, provider in arms:
-            if (any(i["candidate"] == candidate and i["phase"] == "entry" for i in intents)
-                    or self.state.decision(candidate)):
+            if any(i["candidate"] == candidate and i["phase"] == "entry" for i in intents):
+                continue
+            prior = self.state.decision(candidate)
+            if prior:
+                # A decision is immutable, but its serialized signal remains
+                # eligible for a later cycle after another arm's order settles.
+                if prior["action"] == "trade":
+                    arm_signals.append((candidate, prior["payload"]))
                 continue
             arm_signal = {**signal, "strategy": strategy}
             if provider is not None:
@@ -698,14 +704,14 @@ class PaperService:
             }, candidate, event_id="paper_strategy_decision:" + candidate)
             self.event("entry", "candidate", arm_signal, candidate,
                        event_id="paper_candidate:" + candidate)
-            arm_signals.append((candidate, arm_signal))
-        for candidate, arm_signal in arm_signals:
             if arm_signal["direction"] == "abstain":
                 self.event("risk", "abstain", {"reason": "strategy forecast abstained",
                            "forecast": arm_signal.get("forecast"),
                            "forecast_error": arm_signal.get("forecast_error")}, candidate,
                            event_id="paper_abstain:" + candidate)
-                continue
+            else:
+                arm_signals.append((candidate, arm_signal))
+        for candidate, arm_signal in arm_signals:
             result = self.enter(candidate, arm_signal, day, now, account, risk_hit)
             if result in {"entry_submitted", "observation_only"}:
                 return result
