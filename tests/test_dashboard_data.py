@@ -19,8 +19,10 @@ class DashboardDataTests(unittest.TestCase):
         parser = IDs()
         parser.feed((ROOT / "index.html").read_text())
         self.assertEqual(len(parser.ids), len(set(parser.ids)))
-        self.assertTrue({"research-model-rows", "forward-evidence", "promotion-badge",
-                         "forward-ready", "forward-missed"}.issubset(parser.ids))
+        self.assertTrue({"research-model-rows", "profitability-model-rows",
+                         "paper-strategy-rows", "strategy-decisions",
+                         "forward-evidence", "promotion-badge", "forward-ready",
+                         "forward-missed"}.issubset(parser.ids))
 
     def test_public_summary_distinguishes_history_and_omits_private_rows(self):
         benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
@@ -44,6 +46,57 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(result["historical"]["models"][0]["holdout"]["selected"], 7)
         self.assertEqual(result["forward"]["quote_path_states"]["missed_limit"], 1)
         self.assertEqual(result["forward"]["promotion"], "blocked")
+
+    def test_profitability_and_paper_strategy_exports_are_aggregate_only(self):
+        benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
+        validation = json.loads((ROOT / "results/validation.json").read_text())
+        protocol = json.loads((ROOT / "forward_protocol.json").read_text())
+        phase = {
+            "sessions": 40, "selected": 10, "abstained": 30, "coverage": .25,
+            "correct_selected": 6, "direction_accuracy_selected": .6,
+            "underlying_net_proxy_total_bps": 12.34,
+            "underlying_net_proxy_mean_per_session_bps": .3085,
+            "underlying_net_proxy_win_rate_selected": .6,
+            "underlying_net_proxy_max_drawdown_bps": 7.5,
+            "underlying_net_proxy_mean_95pct_lower_bps": -.2,
+        }
+        tournament = {
+            "schema": "dt-profitability-tournament-v1",
+            "config": {"underlying_round_trip_cost_bps": 10},
+            "models": {
+                "lightgbm": {
+                    "model_sha256": "abcdef1234567890",
+                    "holdout": {**phase, "orb_same_sessions": phase},
+                }
+            },
+        }
+        strategies = {
+            "schema": "dt-paper-strategy-report-v1",
+            "strategies": {
+                "lightgbm": {
+                    "decisions": 3, "trades": 2, "abstentions": 1,
+                    "missed_fills": 0, "exact_after_fee_outcomes": 1,
+                    "unresolved": 1, "resolved_after_fee_pnl": 999.25,
+                    "complete_after_fee_pnl": None,
+                }
+            },
+            "decisions": [{"candidate_id": "PRIVATE_CANDIDATE",
+                           "model_sha256": "PRIVATE_FULL_SHA"}],
+        }
+        result = build(benchmark, validation, protocol, tournament=tournament,
+                       strategies=strategies)
+        serialized = json.dumps(result)
+        self.assertNotIn("PRIVATE_CANDIDATE", serialized)
+        self.assertNotIn("PRIVATE_FULL_SHA", serialized)
+        self.assertNotIn("resolved_after_fee_pnl", serialized)
+        self.assertNotIn("999.25", serialized)
+        rows = result["historical"]["profitability_tournament"]["models"]
+        self.assertEqual([row["name"] for row in rows],
+                         ["ORB reference", "LightGBM"])
+        paper = result["forward"]["strategy_comparison"][0]
+        self.assertEqual(paper["decisions"], 3)
+        self.assertEqual(paper["pnl_state"], "blocked")
+        self.assertEqual(result["forward"]["strategy_unresolved"], 1)
 
     def test_stale_paired_report_cannot_change_public_promotion(self):
         benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
