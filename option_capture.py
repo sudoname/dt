@@ -2,6 +2,8 @@
 
 Archives both directions and nearby strikes at the first ORB, then follows
 the frozen contract set through the 15:45 ET paper exit boundary. No order API.
+Also records the same-day-expiry (0-DTE) ATM straddle pair at the break so the
+short-premium study's modeled premium can be compared with real quotes.
 """
 from __future__ import annotations
 
@@ -123,6 +125,34 @@ def select_universe(items, spot, day, config):
     return chosen
 
 
+def select_straddle(items, spot, day):
+    """Same-day-expiry (0-DTE) ATM call and put nearest the capture spot.
+
+    Research-only evidence for the short-premium study: real premium versus
+    the Bachelier model. Empty when no tradable 0-DTE pair is listed.
+    """
+    best = {}
+    for c in items:
+        symbol = c.get("symbol", "")
+        strike = finite(c.get("strike_price"))
+        right = c.get("type")
+        if (not OCC.fullmatch(symbol) or c.get("underlying_symbol") != "SPY" or
+                right not in {"call", "put"} or
+                symbol[9] != ("C" if right == "call" else "P") or
+                c.get("status") != "active" or c.get("tradable") is not True or
+                finite(c.get("multiplier")) != 100 or strike is None or
+                c.get("expiration_date") != day.isoformat()):
+            continue
+        key = (abs(strike - spot), symbol)
+        if right not in best or key < best[right][0]:
+            best[right] = (key, {"symbol": symbol, "type": right,
+                                 "expiration_date": day.isoformat(),
+                                 "strike_price": strike, "multiplier": 100})
+    if set(best) != {"call", "put"}:
+        return []
+    return [best["call"][1], best["put"][1]]
+
+
 class Capture:
     def __init__(self, api, ledger, config, *, clock=utc_now, neural=None):
         self.api, self.ledger, self.config, self.clock = api, ledger, config, clock
@@ -184,8 +214,9 @@ class Capture:
         return (float(quote["bp"]) + float(quote["ap"])) / 2
 
     def contracts(self, day, spot):
+        """Raw listed contracts from today (0-DTE straddle) out to day+7."""
         params = {"underlying_symbols": "SPY", "status": "active",
-                  "expiration_date_gte": (day + timedelta(days=1)).isoformat(),
+                  "expiration_date_gte": day.isoformat(),
                   "expiration_date_lte": (day + timedelta(days=7)).isoformat(),
                   "strike_price_gte": f"{spot-5:.2f}",
                   "strike_price_lte": f"{spot+5:.2f}", "limit": 1000}
@@ -195,7 +226,7 @@ class Capture:
             items.extend(response.get("option_contracts", []))
             token = response.get("next_page_token")
             if not token:
-                return select_universe(items, spot, day, self.config)
+                return items
             params["page_token"] = token
         raise ValueError("option contract pagination incomplete")
 
@@ -249,11 +280,17 @@ class Capture:
                 return "missed_window"
             try:
                 spot = self.stock_quote(now, candidate, slot)
-                universe = self.contracts(day, spot)
+                items = self.contracts(day, spot)
+                universe = select_universe(items, spot, day, self.config)
             except Exception as exc:
                 self.event("capture_gap", {"stage": "universe", "reason": str(exc)},
                            candidate, now)
                 return "universe_unavailable"
+            straddle = select_straddle(items, spot, day)
+            if not straddle:
+                self.event("capture_gap", {"stage": "straddle_universe",
+                           "reason": "no tradable 0-DTE ATM call/put pair listed"},
+                           candidate, now)
             forecast = None
             forecast_error = None
             if self.neural:
@@ -264,7 +301,8 @@ class Capture:
             plan = {"signal_at": signal["signal_at"], "deadline": deadline.isoformat(),
                     "exit_capture_until": exit_until.isoformat(),
                     "signal": signal, "spot_at_selection": spot,
-                    "contracts": universe, "stock_feed": self.config.stock_feed,
+                    "contracts": universe, "straddle_contracts": straddle,
+                    "stock_feed": self.config.stock_feed,
                     "option_feed": self.config.option_feed, "forecast": forecast,
                     "forecast_error": forecast_error,
                     "neural_target_plan": (neural_target_plan(forecast, signal["signal_at"])
@@ -296,7 +334,8 @@ class Capture:
         except Exception as exc:
             self.event("capture_gap", {"stage": "stock_quote", "reason": str(exc)},
                        candidate, now)
-        symbols = [c["symbol"] for c in plan["contracts"]]
+        straddle = plan.get("straddle_contracts") or []
+        symbols = [c["symbol"] for c in plan["contracts"] + straddle]
         try:
             snapshots = self.snapshots(symbols)
         except Exception as exc:
@@ -312,6 +351,17 @@ class Capture:
                 "quality": state, "lag_seconds": lag, "feed": self.config.option_feed,
                 "signal_at": plan["signal_at"], "deadline": plan["deadline"]},
                 candidate, now, event_id=f"capture_option:{candidate}:{slot}:{symbol}:{self.config.option_feed}",
+                source_at=source)
+        for contract in straddle:
+            symbol = contract["symbol"]
+            snapshot = snapshots.get(symbol)
+            quote = snapshot.get("latestQuote") if isinstance(snapshot, dict) else None
+            state, source, lag = quality(quote, now, self.config.max_quote_age)
+            self.event("straddle_quote", {"contract": contract, "snapshot": snapshot,
+                "quality": state, "lag_seconds": lag, "feed": self.config.option_feed,
+                "signal_at": plan["signal_at"],
+                "spot_at_selection": plan.get("spot_at_selection")},
+                candidate, now, event_id=f"capture_straddle:{candidate}:{slot}:{symbol}:{self.config.option_feed}",
                 source_at=source)
         if now >= exit_until:
             self.event("capture_complete", {"deadline": plan["deadline"],

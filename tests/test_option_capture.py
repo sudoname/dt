@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -24,7 +25,7 @@ class Feed:
         self.calls = []
         self.omit = None
         self.contracts = [contract(expiry, strike, right)
-            for expiry in ("2026-11-25", "2026-11-27")
+            for expiry in ("2026-11-23", "2026-11-25", "2026-11-27")
             for strike in (100, 101, 102, 103)
             for right in ("call", "put")]
 
@@ -78,6 +79,51 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(self.capture.step(), "snapshot_recorded")
         self.assertEqual(sum("/v2/options/contracts" in url for _, url in self.feed.calls), 1)
         self.assertTrue(all(method == "GET" for method, _ in self.feed.calls))
+
+    def test_zero_dte_straddle_frozen_at_atm_and_quoted(self):
+        self.assertEqual(self.capture.step(), "snapshot_recorded")
+        plan, _ = self.capture.get_plan("SPY:2026-11-23:orb")
+        straddle = plan["straddle_contracts"]
+        self.assertEqual(len(straddle), 2)
+        self.assertEqual({c["type"] for c in straddle}, {"call", "put"})
+        self.assertEqual({c["expiration_date"] for c in straddle},
+                         {"2026-11-23"})
+        self.assertEqual({c["strike_price"] for c in straddle}, {101})
+        quotes = [r for r in self.ledger.rows(component="scanner")
+                  if r["kind"] == "straddle_quote"]
+        self.assertEqual(len(quotes), 2)
+        for row in quotes:
+            self.assertEqual(row["payload"]["quality"], "fresh")
+            self.assertEqual(row["payload"]["spot_at_selection"], 101.0)
+            self.assertEqual(row["payload"]["signal_at"], plan["signal_at"])
+
+    def test_missing_zero_dte_is_a_gap_and_capture_continues(self):
+        self.feed.contracts = [c for c in self.feed.contracts
+                               if c["expiration_date"] != "2026-11-23"]
+        self.assertEqual(self.capture.step(), "snapshot_recorded")
+        plan, _ = self.capture.get_plan("SPY:2026-11-23:orb")
+        self.assertEqual(plan["straddle_contracts"], [])
+        self.assertEqual(len(plan["contracts"]), 12)
+        rows = self.ledger.rows(component="scanner")
+        gaps = [r for r in rows if r["kind"] == "capture_gap" and
+                r["payload"]["stage"] == "straddle_universe"]
+        self.assertEqual(len(gaps), 1)
+        self.assertFalse([r for r in rows if r["kind"] == "straddle_quote"])
+
+    def test_plan_without_straddle_key_still_polls(self):
+        self.capture.step()
+        plan, _ = self.capture.get_plan("SPY:2026-11-23:orb")
+        del plan["straddle_contracts"]
+        self.capture.db.execute(
+            "UPDATE option_capture_plans SET plan_json=? WHERE candidate_id=?",
+            (json.dumps(plan, sort_keys=True), "SPY:2026-11-23:orb"))
+        self.capture.db.commit()
+        self.feed.now += timedelta(seconds=15)
+        self.capture = Capture(self.api, self.ledger, CaptureConfig(),
+                               clock=lambda: self.feed.now)
+        self.assertEqual(self.capture.step(), "snapshot_recorded")
+        self.assertEqual(len([r for r in self.ledger.rows(component="scanner")
+                              if r["kind"] == "straddle_quote"]), 2)
 
     def test_missing_contract_is_recorded_and_restarts_use_frozen_universe(self):
         self.capture.step()
