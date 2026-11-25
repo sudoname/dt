@@ -1,0 +1,372 @@
+{
+  "schema": "dt-exit-vol-study-v1",
+  "generated_at_utc": "2026-11-25T18:10:48.436863+00:00",
+  "evidence": "SPY minute bars only; underlying return proxy net of an assumed cost, never option P&L",
+  "source_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "cost_bps": 10.0,
+  "cohorts": {
+    "train": {
+      "sessions": 195,
+      "first": "2024-03-11",
+      "last": "2024-12-31"
+    },
+    "validation": {
+      "sessions": 242,
+      "first": "2025-01-02",
+      "last": "2025-12-31"
+    },
+    "holdout": {
+      "sessions": 48,
+      "first": "2026-01-02",
+      "last": "2026-03-13"
+    }
+  },
+  "baseline_policy": {
+    "policy": {
+      "target_bps": null,
+      "stop_bps": null,
+      "horizon": 60,
+      "name": "tnone_snone_h60"
+    },
+    "scores": {
+      "train": {
+        "trades": 195,
+        "gross_mean_bps": 3.090544851400732,
+        "net_mean_bps": -6.90945514859927,
+        "net_total_bps": -1347.3437539768577,
+        "win_rate": 0.37948717948717947
+      },
+      "validation": {
+        "trades": 242,
+        "gross_mean_bps": 2.8159614877472183,
+        "net_mean_bps": -7.184038512252781,
+        "net_total_bps": -1738.5373199651729,
+        "win_rate": 0.384297520661157
+      },
+      "holdout": {
+        "trades": 48,
+        "gross_mean_bps": 6.35801396177138,
+        "net_mean_bps": -3.641986038228618,
+        "net_total_bps": -174.81532983497368,
+        "win_rate": 0.4791666666666667
+      }
+    }
+  },
+  "excursions": {
+    "train": {
+      "sessions": 195,
+      "horizons": {
+        "15": {
+          "mfe_bps_quartiles": [
+            2.8878928560199277,
+            8.168674496905732,
+            14.182478893258207
+          ],
+          "mae_bps_quartiles": [
+            -17.637336866536202,
+            -8.776836600077127,
+            -3.479535060075654
+          ]
+        },
+        "30": {
+          "mfe_bps_quartiles": [
+            4.924258224771281,
+            11.082450737811657,
+            22.136296934740894
+          ],
+          "mae_bps_quartiles": [
+            -22.78274633204324,
+            -10.856290929200595,
+            -5.37059778473243
+          ]
+        },
+        "60": {
+          "mfe_bps_quartiles": [
+            6.881424291614782,
+            16.24419532903185,
+            32.227937416348624
+          ],
+          "mae_bps_quartiles": [
+            -26.2647857631206,
+            -14.302411173006842,
+            -6.053133403122148
+          ]
+        },
+        "120": {
+          "mfe_bps_quartiles": [
+            8.512191160531964,
+            21.51413259210333,
+            38.622197016903996
+          ],
+          "mae_bps_quartiles": [
+            -33.11147299188105,
+            -18.25202331902945,
+            -7.840495177116158
+          ]
+        },
+        "close": {
+          "mfe_bps_quartiles": [
+            14.316657733958195,
+            34.409506676511356,
+            57.66382647658607
+          ],
+          "mae_bps_quartiles": [
+            -58.60154893011901,
+            -29.232924715676578,
+            -12.18149064320648
+          ]
+        }
+      }
+    },
+    "validation": {
+      "sessions": 242,
+      "horizons": {
+        "15": {
+          "mfe_bps_quartiles": [
+            4.712430771672112,
+            10.121817998626268,
+            20.634248162562596
+          ],
+          "mae_bps_quartiles": [
+            -17.605524945157256,
+            -8.140745040940633,
+            -3.6146111751555936
+          ]
+        },
+        "30": {
+          "mfe_bps_quartiles": [
+            6.397123270978213,
+            13.302959706247965,
+            27.39390997662919
+          ],
+          "mae_bps_quartiles": [
+            -22.416883266851727,
+            -11.090572985677994,
+            -4.512115062182061
+          ]
+        },
+        "60": {
+          "mfe_bps_quartiles": [
+            7.901690582213101,
+            18.343749489609657,
+            34.23036187954271
+          ],
+          "mae_bps_quartiles": [
+            -30.75298998617964,
+            -15.51777114805394,
+            -5.792831895944651
+          ]
+        },
+        "120": {
+          "mfe_bps_quartiles": [
+            10.706793301197184,
+            24.538441902890085,
+            45.88795981234646
+          ],
+          "mae_bps_quartiles": [
+            -41.21693118374662,
+            -19.819518590109368,
+            -7.777322281535725
+          ]
+        },
+        "close": {
+          "mfe_bps_quartiles": [
+            19.69506592177537,
+            37.928265982215365,
+            70.0586082253622
+          ],
+          "mae_bps_quartiles": [
+            -67.27631282204757,
+            -32.17946981420217,
+            -14.641521963952984
+          ]
+        }
+      }
+    }
+  },
+  "realized_vol": {
+    "train": {
+      "sessions": 195,
+      "pre_rv_per_min_quartiles": [
+        6.5867698485409205,
+        10.783324607947716,
+        20.124987414579884
+      ],
+      "post30_rv_per_min_quartiles": [
+        5.327092071095885,
+        9.197393448469724,
+        19.695100021241576
+      ],
+      "post60_rv_per_min_quartiles": [
+        5.07745869839205,
+        9.241876810697853,
+        16.89906341069772
+      ],
+      "drift_share_60_quartiles": [
+        0.05808384116893983,
+        0.1243745549812988,
+        0.2115369232679691
+      ],
+      "post60_over_pre_ratio_quartiles": [
+        0.5427035177101376,
+        0.7249855238832865,
+        1.1488589057752088
+      ],
+      "post60_over_pre_ratio_gt1_share": 0.3384615384615385
+    },
+    "validation": {
+      "sessions": 242,
+      "pre_rv_per_min_quartiles": [
+        8.055807580236152,
+        14.706214903656226,
+        34.692407904300865
+      ],
+      "post30_rv_per_min_quartiles": [
+        5.6365763494545424,
+        12.450182549129234,
+        28.074095242665422
+      ],
+      "post60_rv_per_min_quartiles": [
+        5.7328612713885665,
+        11.450802994796375,
+        23.92830760834028
+      ],
+      "drift_share_60_quartiles": [
+        0.061092131981196056,
+        0.11102997587066138,
+        0.19192039751751166
+      ],
+      "post60_over_pre_ratio_quartiles": [
+        0.5094117462188753,
+        0.6929489651668236,
+        1.0021005022181777
+      ],
+      "post60_over_pre_ratio_gt1_share": 0.25206611570247933
+    }
+  },
+  "grid": {
+    "policies": 150,
+    "selection": "positive mean net on train AND validation; maximin of the two means",
+    "top_candidates": [
+      {
+        "policy": {
+          "target_bps": null,
+          "stop_bps": null,
+          "horizon": 120,
+          "name": "tnone_snone_h120"
+        },
+        "maximin_net_mean_bps": -7.011548165865943,
+        "train": {
+          "trades": 195,
+          "gross_mean_bps": 2.988451834134057,
+          "net_mean_bps": -7.011548165865943,
+          "net_total_bps": -1367.2518923438588,
+          "win_rate": 0.4153846153846154
+        },
+        "validation": {
+          "trades": 242,
+          "gross_mean_bps": 2.997359255951473,
+          "net_mean_bps": -7.0026407440485325,
+          "net_total_bps": -1694.639060059745,
+          "win_rate": 0.4297520661157025
+        }
+      },
+      {
+        "policy": {
+          "target_bps": 80.0,
+          "stop_bps": 20.0,
+          "horizon": 60,
+          "name": "t80_s20_h60"
+        },
+        "maximin_net_mean_bps": -7.152716899978672,
+        "train": {
+          "trades": 195,
+          "gross_mean_bps": 2.9708841435285427,
+          "net_mean_bps": -7.029115856471457,
+          "net_total_bps": -1370.6775920119342,
+          "win_rate": 0.3487179487179487
+        },
+        "validation": {
+          "trades": 242,
+          "gross_mean_bps": 2.8472831000213246,
+          "net_mean_bps": -7.152716899978672,
+          "net_total_bps": -1730.9574897948387,
+          "win_rate": 0.34297520661157027
+        }
+      },
+      {
+        "policy": {
+          "target_bps": null,
+          "stop_bps": null,
+          "horizon": 60,
+          "name": "tnone_snone_h60"
+        },
+        "maximin_net_mean_bps": -7.184038512252781,
+        "train": {
+          "trades": 195,
+          "gross_mean_bps": 3.090544851400732,
+          "net_mean_bps": -6.90945514859927,
+          "net_total_bps": -1347.3437539768577,
+          "win_rate": 0.37948717948717947
+        },
+        "validation": {
+          "trades": 242,
+          "gross_mean_bps": 2.8159614877472183,
+          "net_mean_bps": -7.184038512252781,
+          "net_total_bps": -1738.5373199651729,
+          "win_rate": 0.384297520661157
+        }
+      },
+      {
+        "policy": {
+          "target_bps": 30.0,
+          "stop_bps": 50.0,
+          "horizon": 120,
+          "name": "t30_s50_h120"
+        },
+        "maximin_net_mean_bps": -7.250828714457293,
+        "train": {
+          "trades": 195,
+          "gross_mean_bps": 3.706700166321394,
+          "net_mean_bps": -6.2932998336786055,
+          "net_total_bps": -1227.193467567328,
+          "win_rate": 0.517948717948718
+        },
+        "validation": {
+          "trades": 242,
+          "gross_mean_bps": 2.7491712855427055,
+          "net_mean_bps": -7.250828714457293,
+          "net_total_bps": -1754.700548898665,
+          "win_rate": 0.49586776859504134
+        }
+      },
+      {
+        "policy": {
+          "target_bps": 30.0,
+          "stop_bps": 50.0,
+          "horizon": null,
+          "name": "t30_s50_hclose"
+        },
+        "maximin_net_mean_bps": -7.331475938386584,
+        "train": {
+          "trades": 195,
+          "gross_mean_bps": 3.7250730543587696,
+          "net_mean_bps": -6.274926945641232,
+          "net_total_bps": -1223.6107544000402,
+          "win_rate": 0.6051282051282051
+        },
+        "validation": {
+          "trades": 242,
+          "gross_mean_bps": 2.668524061613417,
+          "net_mean_bps": -7.331475938386584,
+          "net_total_bps": -1774.2171770895532,
+          "win_rate": 0.5909090909090909
+        }
+      }
+    ]
+  },
+  "holdout_protocol": "holdout simulated once, only for the single chosen policy",
+  "promotion": "blocked; research study only, frozen forward protocol unchanged",
+  "chosen_policy": null,
+  "conclusion": "no stop/target/horizon policy clears the cost on both in-sample cohorts; holdout untouched"
+}

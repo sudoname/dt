@@ -1,0 +1,108 @@
+{
+  "schema": "dt-execution-autopsy-v1",
+  "generated_at_utc": "2026-11-25T18:11:58.102848+00:00",
+  "evidence": "captured indicative NBBO snapshots and simulated paper fills; not live execution proof",
+  "structural": {
+    "usable_quotes": 9785,
+    "days": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25"
+    ],
+    "median_mid_dollars": 6.125,
+    "spread_pct_of_mid_quartiles": [
+      0.006054490413723383,
+      0.00921658986175116,
+      0.019553072625698404
+    ],
+    "by_right": {
+      "call": {
+        "quotes": 4898,
+        "spread_pct_quartiles": [
+          0.0057803468208092535,
+          0.008510638297872412,
+          0.018901530971117016
+        ]
+      },
+      "put": {
+        "quotes": 4887,
+        "spread_pct_quartiles": [
+          0.006389776357827505,
+          0.010084033613445462,
+          0.019993337774816745
+        ]
+      }
+    },
+    "by_day": {
+      "2026-11-23": {
+        "quotes": 3612,
+        "median_spread_pct": 0.010638297872340318
+      },
+      "2026-11-24": {
+        "quotes": 4006,
+        "median_spread_pct": 0.008126779074452015
+      },
+      "2026-11-25": {
+        "quotes": 2167,
+        "median_spread_pct": 0.009271523178807984
+      }
+    },
+    "theta": {
+      "quotes_with_greeks": 9785,
+      "median_theta_dollars": -1.6205,
+      "median_daily_decay_pct_of_mid": 0.28378238341968914,
+      "per_hour_decay_pct_of_mid_estimate": 0.043658828218413714,
+      "note": "per-hour figure assumes decay spread over the 6.5h session; estimate only"
+    },
+    "median_implied_vol": 0.2984
+  },
+  "fills": {
+    "equity_fills_excluded": 5,
+    "open_option_qty": 0,
+    "orphan_sell_qty": 0.0,
+    "round_trips": 2,
+    "trips": [
+      {
+        "symbol": "SPY261127C00703000",
+        "qty": 1.0,
+        "entry_at": "2026-11-25T15:01:04.227643+00:00",
+        "exit_at": "2026-11-25T15:15:04.532665+00:00",
+        "entry_price": 6.34,
+        "exit_price": 6.06,
+        "pnl_dollars": -28.0,
+        "entry_mid": 6.4399999999999995,
+        "entry_quote_age_s": 23.104957,
+        "exit_mid": 6.095,
+        "exit_quote_age_s": 2.729498,
+        "mid_move_dollars": -34.5,
+        "entry_slippage_dollars": -10.0,
+        "exit_slippage_dollars": 3.5,
+        "exit_reason": "option_quote_stale",
+        "decision_bid": null
+      },
+      {
+        "symbol": "SPY261127C00703000",
+        "qty": 1.0,
+        "entry_at": "2026-11-25T15:02:07.899745+00:00",
+        "exit_at": "2026-11-25T15:17:04.072499+00:00",
+        "entry_price": 6.58,
+        "exit_price": 5.22,
+        "pnl_dollars": -136.0,
+        "entry_mid": 6.595,
+        "entry_quote_age_s": 6.367158,
+        "exit_mid": 5.255,
+        "exit_quote_age_s": 57.545684,
+        "mid_move_dollars": -134.0,
+        "entry_slippage_dollars": -1.5,
+        "exit_slippage_dollars": 3.5,
+        "exit_reason": "option_quote_stale",
+        "decision_bid": null
+      }
+    ],
+    "total_pnl_dollars": -164.0,
+    "total_mid_move_dollars": -168.5,
+    "total_entry_slippage_dollars": -11.5,
+    "total_exit_slippage_dollars": 7.0
+  },
+  "promotion": "blocked; research study only, frozen forward protocol unchanged"
+}
