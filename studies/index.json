@@ -196,9 +196,9 @@
       "hypothesis": "Does above-normal cumulative volume improve net dollars per tradable symbol-day for the frozen basket?",
       "window": "2024-03-11 to 2026-03-13, same chronological splits as the published basket",
       "cost": "SIP quote marks with assumed $1/side and separate frozen cost scenarios",
-      "headline": "One relative-volume threshold registered before scoring.",
-      "verdict": "Pending retrospective comparison. The baseline holdout was already inspected.",
-      "source": "studies/orb_relative_volume_protocol.json"
+      "headline": "Holdout kept 64/122 trades. Under assumed 5 bps and $1 per side, net was −$271.32 versus −$411.13 baseline. Paired difference +$0.57 per symbol-day, 95% interval [−$1.063, +$2.516].",
+      "verdict": "No demonstrated improvement in holdout trade quality. SIP equity quote evidence pending.",
+      "source": "results/research/orb_relative_volume.json"
     }
   ]
 }
