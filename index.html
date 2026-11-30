@@ -635,6 +635,14 @@
 
             <div class="divider"></div>
 
+            <section class="section" id="basket-research">
+                <h2 class="section-title">Multi-symbol ORB holdout</h2>
+                <p id="basket-holdout">Historical basket results unavailable.</p>
+                <p class="evidence-caption"><a href="https://github.com/sudoname/dt/blob/main/studies/REGISTRY.md">Study registry</a><span id="registered-studies"></span></p>
+            </section>
+
+            <div class="divider"></div>
+
             <section class="section" id="forward-evidence">
                 <h2 class="section-title">Paper option evidence and promotion</h2>
                 <p class="research-note">Public aggregate snapshot only. Private orders, contracts, fills, broker fees, quote paths and monetary paper outcomes stay off this page. <span class="badge" id="promotion-badge">Blocked</span></p>
@@ -755,6 +763,14 @@ Historical proxy results and fee-linked paper evidence remain separate · Strate
                 const data = await response.json();
                 if (data.schema !== 'dt11-public-dashboard-v1') throw new Error('Unsupported snapshot schema');
                 const h = data.historical, f = data.forward;
+                const basket = h.multi_symbol_orb;
+                if (basket) {
+                    const usd = value => value.toLocaleString('en-US', {style: 'currency', currency: 'USD'});
+                    const interval = basket.date_clustered_95ci_usd_per_symbol_day;
+                    const uncertainty = interval ? ` The date-clustered 95% interval was ${usd(interval[0])} to ${usd(interval[1])} per eligible symbol-day.` : '';
+                    setText('basket-holdout', `${basket.eligible_symbols} of ${basket.basket_symbols} symbols qualified. Across ${basket.symbol_days} eligible symbol-days, ${basket.trades} share trades returned ${usd(basket.net_usd_5bps)} at assumed costs of 5 bps and ${usd(basket.assumed_fee_per_side_usd)} per side.${uncertainty}`);
+                }
+                if (h.study_registry) setText('registered-studies', ` · ${h.study_registry.count} studies and diagnostics`);
                 setText('research-train', countOrDash(h.first_breakout_train_sessions));
                 setText('research-validation', countOrDash(h.first_breakout_validation_sessions));
                 setText('research-holdout', countOrDash(h.first_breakout_holdout_sessions));
