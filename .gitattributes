@@ -1,2 +1,5 @@
 data/*.csv text eol=lf
 data/universe/*.csv text eol=lf
+# The registered quote study verifies the byte hashes of these inputs.
+results/research/multi_symbol_orb.json text eol=lf
+studies/orb_relative_volume_protocol.json text eol=lf

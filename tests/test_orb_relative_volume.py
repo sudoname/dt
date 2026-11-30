@@ -108,7 +108,7 @@ class RelativeVolumeTests(unittest.TestCase):
     def test_report_reconciles_with_registered_protocol_and_decisions(self):
         path = Path("results/research/orb_relative_volume.json")
         report = json.loads(path.read_text())
-        self.assertEqual(markdown(report), path.with_suffix(".md").read_text())
+        self.assertEqual(markdown(report), path.with_suffix(".md").read_text(encoding="utf-8"))
         for key, digest in fingerprints().items():
             self.assertEqual(report[key], digest)
         self.assertEqual(sum(r["trades"] for r in report["cohorts"].values()),
