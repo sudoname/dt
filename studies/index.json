@@ -116,9 +116,9 @@
       "hypothesis": "How much of option paper P&L comes from spreads and fill slippage?",
       "window": "2026-11-23 to 2026-11-25",
       "cost": "Indicative spreads and simulated paper fills",
-      "headline": "9,785 quotes, median full spread 0.922% of mid. Two round trips totaled −$164.",
+      "headline": "9,785 quotes, median full spread 0.922% of mid. Two paper round trips observed.",
       "verdict": "Descriptive evidence only.",
-      "source": "results/research/execution_autopsy.json"
+      "source": "results/research/empirical_costs.json"
     },
     {
       "id": "short-premium",
