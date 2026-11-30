@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from multi_symbol_orb import LEVELS, effective_trades, pooled, spy_gate
+from multi_symbol_orb import LEVELS, effective_trades, pooled, requested_symbol_results, spy_gate
 from universe_data import PROTOCOL, build_manifest, daily_metrics, inventory, membership
 
 RULE = json.loads(PROTOCOL.read_text())
@@ -18,6 +18,18 @@ def sample_csv(day, minutes):
 
 
 class UniverseTests(unittest.TestCase):
+    def test_basket_distinguishes_missing_ineligible_and_zero_trades(self):
+        def sleeve(sessions):
+            return {"chronological": {"holdout": {"sessions": sessions, "trades": 0,
+                    "assumed_costs": {"5": {"net_usd": 0.0}}}}}
+
+        rows = requested_symbol_results(["AAPL", "QQQ", "BP"],
+                                        {"SPY": sleeve(3), "AAPL": sleeve(0), "QQQ": sleeve(2)})
+        self.assertEqual(list(rows), ["AAPL", "QQQ", "BP"])
+        self.assertIsNone(rows["BP"]["holdout"])
+        self.assertIsNone(rows["AAPL"]["holdout"]["net_usd_5bps"])
+        self.assertEqual(rows["QQQ"]["holdout"]["net_usd_5bps"], 0.0)
+
     def test_entire_published_spy_report_is_reproduced(self):
         gate = spy_gate()
         self.assertEqual((gate["sessions"], gate["holdout_trades"]), (498, 28))

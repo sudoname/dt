@@ -2,6 +2,14 @@
   "protocol": {
     "version": 1,
     "full_market_data_source": "Alpaca SIP",
+    "requested_symbols": [
+      "AAPL",
+      "NVDA",
+      "AMD",
+      "QQQ",
+      "SNAP",
+      "BP"
+    ],
     "calendar": "Complete 390-minute SPY regular sessions",
     "lookback": 60,
     "minimum_complete": 55,
@@ -8011,6 +8019,32 @@
         -4.014,
         0.968
       ]
+    }
+  },
+  "requested_basket": {
+    "AAPL": {
+      "status": "missing minute data",
+      "holdout": null
+    },
+    "NVDA": {
+      "status": "missing minute data",
+      "holdout": null
+    },
+    "AMD": {
+      "status": "missing minute data",
+      "holdout": null
+    },
+    "QQQ": {
+      "status": "missing minute data",
+      "holdout": null
+    },
+    "SNAP": {
+      "status": "missing minute data",
+      "holdout": null
+    },
+    "BP": {
+      "status": "missing minute data",
+      "holdout": null
     }
   }
 }

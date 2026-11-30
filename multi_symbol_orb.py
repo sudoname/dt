@@ -121,6 +121,23 @@ def pooled(dates_by_symbol, trades_by_symbol, protocol):
     return out
 
 
+def requested_symbol_results(symbols, sleeves):
+    """Report the named basket using the same eligible sessions and frozen sleeve results."""
+    rows = {}
+    for symbol in symbols:
+        if symbol not in sleeves:
+            rows[symbol] = {"status": "missing minute data", "holdout": None}
+            continue
+        holdout = sleeves[symbol]["chronological"]["holdout"]
+        rows[symbol] = {
+            "status": "evaluated" if holdout["sessions"] else "no eligible holdout sessions",
+            "holdout": {"sessions": holdout["sessions"], "trades": holdout["trades"],
+                        "net_usd_5bps": holdout["assumed_costs"]["5"]["net_usd"]
+                        if holdout["sessions"] else None},
+        }
+    return rows
+
+
 def run(directory=DIRECTORY):
     protocol = json.loads(PROTOCOL.read_text())
     gate = spy_gate()
@@ -147,7 +164,8 @@ def run(directory=DIRECTORY):
     return {"protocol": protocol, "manifest_sha256_canonical_json": hashlib.sha256(canonical).hexdigest(),
             "adjustment": manifest["adjustment"], "spy_regression_gate": gate, "per_symbol": sleeves,
             "membership": {d: {"count": len(s), "symbols": s} for d,s in members.items()},
-            "pooled": pooled_scores}
+            "pooled": pooled_scores,
+            "requested_basket": requested_symbol_results(protocol["requested_symbols"], sleeves)}
 
 
 def markdown(result):
@@ -181,6 +199,19 @@ def markdown(result):
               "The frozen universe has no top-100 cap, so every qualifying name enters the study.", "",
               "Run `python multi_symbol_orb.py`. To inventory additional existing CSVs, run "
               "`python universe_data.py --provenance PATH` with symbol-keyed source and adjustment metadata."]
+    if "requested_basket" in result:
+        lines += ["", "## Requested basket", "",
+                  "SPY is the benchmark. Each requested symbol uses the study’s point-in-time eligibility rules and assumed 5 bps plus $1 per side.",
+                  "", "| Symbol | Coverage | Holdout sessions | Trades | Net USD |",
+                  "| --- | --- | ---: | ---: | ---: |"]
+        for symbol, row in result["requested_basket"].items():
+            holdout = row["holdout"]
+            values = ["—", "—", "—"]
+            if holdout is not None:
+                net = holdout["net_usd_5bps"]
+                values = [str(holdout["sessions"]), str(holdout["trades"]),
+                          f"{net:.2f}" if net is not None else "—"]
+            lines.append("| " + " | ".join([symbol, row["status"], *values]) + " |")
     return "\n".join(lines) + "\n"
 
 

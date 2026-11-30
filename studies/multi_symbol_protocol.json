@@ -1,6 +1,7 @@
 {
   "version": 1,
   "full_market_data_source": "Alpaca SIP",
+  "requested_symbols": ["AAPL", "NVDA", "AMD", "QQQ", "SNAP", "BP"],
   "calendar": "Complete 390-minute SPY regular sessions",
   "lookback": 60,
   "minimum_complete": 55,

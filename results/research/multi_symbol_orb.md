@@ -17,3 +17,16 @@ The 5-bps scenario assumes 5 bps and $1 per side. No-trade symbol-days contribut
 The selected source for full-market minute history is Alpaca SIP. The input manifest for this replay covers SPY only. Its recorded adjustment policy is unverified. A multi-name run requires a common documented adjustment policy and a manifest covering every input. The frozen universe has no top-100 cap, so every qualifying name enters the study.
 
 Run `python multi_symbol_orb.py`. To inventory additional existing CSVs, run `python universe_data.py --provenance PATH` with symbol-keyed source and adjustment metadata.
+
+## Requested basket
+
+SPY is the benchmark. Each requested symbol uses the study’s point-in-time eligibility rules and assumed 5 bps plus $1 per side.
+
+| Symbol | Coverage | Holdout sessions | Trades | Net USD |
+| --- | --- | ---: | ---: | ---: |
+| AAPL | missing minute data | — | — | — |
+| NVDA | missing minute data | — | — | — |
+| AMD | missing minute data | — | — | — |
+| QQQ | missing minute data | — | — | — |
+| SNAP | missing minute data | — | — | — |
+| BP | missing minute data | — | — | — |
