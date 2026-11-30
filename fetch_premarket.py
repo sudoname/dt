@@ -38,7 +38,8 @@ def _get(url, headers, transport):
         return json.load(response)
 
 
-def fetch_bars(key, secret, *, start, end, feed, transport=None, pause=0.25):
+def fetch_bars(key, secret, *, start, end, feed, symbol="SPY", asof=None,
+               transport=None, pause=0.25):
     if not key or not secret:
         raise ValueError("Alpaca key and secret required for market data")
     headers = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret,
@@ -46,9 +47,11 @@ def fetch_bars(key, secret, *, start, end, feed, transport=None, pause=0.25):
     bars = []
     page_token = None
     for _ in range(MAX_PAGES):
-        params = {"symbols": "SPY", "timeframe": "1Min", "start": start,
+        params = {"symbols": symbol, "timeframe": "1Min", "start": start,
                   "end": end, "adjustment": "raw", "sort": "asc",
                   "feed": feed, "limit": 10000}
+        if asof is not None:
+            params["asof"] = asof
         if page_token:
             params["page_token"] = page_token
         url = DATA + "/v2/stocks/bars?" + urllib.parse.urlencode(params)
@@ -58,7 +61,10 @@ def fetch_bars(key, secret, *, start, end, feed, transport=None, pause=0.25):
             if error.code == 403:
                 raise FeedUnavailable(f"feed {feed} rejected (HTTP 403)")
             raise
-        bars.extend(payload.get("bars", {}).get("SPY", []))
+        page = payload["bars"] or {}
+        if set(page) - {symbol}:
+            raise ValueError(f"unexpected symbol in {symbol} bars response")
+        bars.extend(page.get(symbol, []))
         page_token = payload.get("next_page_token")
         if not page_token:
             return bars

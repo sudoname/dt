@@ -68,6 +68,17 @@ The vendor suite tests behavior against fixtures; its 10,000 paths resample hist
 
 The [study registry](studies/REGISTRY.md) records the hypotheses, evidence and multiple-testing rule. The [execution cost comparison](results/research/empirical_costs.md), [short-premium quote comparison](results/research/short_premium_quotes.md) and [multi-symbol ORB report](results/research/multi_symbol_orb.md) include reproduction commands and evidence coverage.
 
+### Fetch the requested Alpaca SIP basket
+
+From this research checkout on the server, run the command below with the path to the existing private environment file. The downloader also reads the standard Alpaca process-environment variables. It requests raw, as-traded one-minute bars for SPY and the six requested tickers using the historical market-data endpoint. It keeps the timestamps in the frozen benchmark’s regular-session calendar, including early closes. Individual missing bars remain absent and appear in the monthly coverage report.
+
+```bash
+python fetch_sip_basket.py --env-file /etc/dt11-paper.env
+python multi_symbol_orb.py --directory archives/sip_basket --out archives/sip_basket/replay.json
+```
+
+`archives/sip_basket/` is private and ignored by Git. A successful fetch produces seven CSVs, a source and content-hash manifest, and monthly coverage. Use `--out` for a new acquisition directory on subsequent fetches.
+
 ## Frozen SPY experiment
 
 Input: `data/spy_1min.csv`, 195,480 one-minute OHLCV rows dated 2024-03-11 through 2026-03-13. The file's original label is preserved by its SHA-256 in the report. Timestamps are interpreted as UTC bar starts, converted to New York time. We use only 390-minute regular sessions, excluding six incomplete sessions. A second-source check compared the opening and closing 30 minutes on 24 complete sessions, eight per year. Of 192 OHLC values, 178 matched exactly and 187 were within $0.01. The largest difference was the March 4, 2026 opening-window close, $0.057 higher in the frozen CSV. These prices corroborate the sampled bars. The adjustment policy and original upstream feed remain unverified because neither dataset documents enough lineage to distinguish adjustment from trade-filter differences. The report gives every signed difference. [Verification results](results/research/spy_source_check.json) · [Pinned comparison source](https://huggingface.co/datasets/syncster-data/historical-market-data/tree/eff0dac55d843b3b83caec819efa213021a3e3e5)
