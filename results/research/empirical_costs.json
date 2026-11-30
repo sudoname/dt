@@ -1,0 +1,184 @@
+{
+  "evidence": {
+    "options": {
+      "spread_source": "execution_autopsy.json",
+      "observations": 9785,
+      "days": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25"
+      ],
+      "full_spread_fraction_of_option_mid_quartiles": [
+        0.006054490413723383,
+        0.00921658986175116,
+        0.019553072625698404
+      ],
+      "paper_fill_vs_nearest_mid_bps": {
+        "entry": {
+          "n": 2,
+          "quartiles_bps": [
+            -122.14575318211102,
+            -89.01200325863223,
+            -55.878253335153445
+          ],
+          "mean_bps": -89.01200325863223
+        },
+        "exit": {
+          "n": 2,
+          "quartiles_bps": [
+            59.718897350778676,
+            62.01367657194312,
+            64.30845579310757
+          ],
+          "mean_bps": 62.01367657194312
+        }
+      },
+      "round_trips": 2,
+      "slippage_note": "Autopsy uses nearest quotes in either direction. Descriptive only."
+    },
+    "shares": {
+      "feed": "sip",
+      "observed_full_spread": {
+        "n": 0,
+        "quartiles_bps": null,
+        "mean_bps": null
+      },
+      "paper_fill_vs_prior_mid": {
+        "buy": {
+          "n": 0,
+          "quartiles_bps": null,
+          "mean_bps": null
+        },
+        "sell": {
+          "n": 0,
+          "quartiles_bps": null,
+          "mean_bps": null
+        }
+      }
+    },
+    "calibration": "Use only prior dates with >= 20 matched share fills per side on >= 5 dates per side. Signed fill-to-mid costs include spread. No option-premium bps applied to shares.",
+    "method": "Expected cost uses the mean of each eligible side's empirical observations. Assumes execution on the historical simulated trades. Zero on no-trade sessions."
+  },
+  "source_sha256": "1e279248bf80fbd78df0893b54906f0f218ef863aa01b094cc7b16f4d0668249",
+  "spy_orb_usd": {
+    "train": {
+      "sessions": 202,
+      "trades": 115,
+      "assumed_net_total_by_bps_per_side": {
+        "0": 102.25,
+        "5": -668.64,
+        "10": -1209.54,
+        "20": -2291.32
+      },
+      "empirical_plus_assumed_1_usd_per_side": {
+        "status": "insufficient data",
+        "eligible_trades": 0,
+        "required_trades": 115,
+        "expected_net_total": null,
+        "expected_mean_per_trade": null
+      }
+    },
+    "validation": {
+      "sessions": 247,
+      "trades": 148,
+      "assumed_net_total_by_bps_per_side": {
+        "0": 78.78,
+        "5": -908.71,
+        "10": -1600.2,
+        "20": -2983.19
+      },
+      "empirical_plus_assumed_1_usd_per_side": {
+        "status": "insufficient data",
+        "eligible_trades": 0,
+        "required_trades": 148,
+        "expected_net_total": null,
+        "expected_mean_per_trade": null
+      }
+    },
+    "holdout": {
+      "sessions": 49,
+      "trades": 28,
+      "assumed_net_total_by_bps_per_side": {
+        "0": 118.04,
+        "5": -72.57,
+        "10": -207.18,
+        "20": -476.4
+      },
+      "empirical_plus_assumed_1_usd_per_side": {
+        "status": "insufficient data",
+        "eligible_trades": 0,
+        "required_trades": 28,
+        "expected_net_total": null,
+        "expected_mean_per_trade": null
+      }
+    }
+  },
+  "exit_vol_underlying_bps": {
+    "train": {
+      "baseline": {
+        "trades": 195,
+        "sessions": 202,
+        "assumed_mean_per_trade_by_round_trip_bps": {
+          "0": 3.0905448514007308,
+          "5": -1.9094551485992692,
+          "10": -6.909455148599269,
+          "20": -16.90945514859927,
+          "50": -46.90945514859927
+        },
+        "empirical_round_trip": {
+          "status": "insufficient data",
+          "eligible_trades": 0,
+          "required_trades": 195,
+          "expected_net_total": null,
+          "expected_mean_per_trade": null
+        }
+      }
+    },
+    "validation": {
+      "baseline": {
+        "trades": 242,
+        "sessions": 247,
+        "assumed_mean_per_trade_by_round_trip_bps": {
+          "0": 2.8159614877472197,
+          "5": -2.1840385122527803,
+          "10": -7.18403851225278,
+          "20": -17.18403851225278,
+          "50": -47.18403851225278
+        },
+        "empirical_round_trip": {
+          "status": "insufficient data",
+          "eligible_trades": 0,
+          "required_trades": 242,
+          "expected_net_total": null,
+          "expected_mean_per_trade": null
+        }
+      }
+    },
+    "holdout": {
+      "baseline": {
+        "trades": 48,
+        "sessions": 49,
+        "assumed_mean_per_trade_by_round_trip_bps": {
+          "0": 6.358013961771381,
+          "5": 1.3580139617713813,
+          "10": -3.6419860382286187,
+          "20": -13.64198603822862,
+          "50": -43.641986038228616
+        },
+        "empirical_round_trip": {
+          "status": "insufficient data",
+          "eligible_trades": 0,
+          "required_trades": 48,
+          "expected_net_total": null,
+          "expected_mean_per_trade": null
+        }
+      }
+    }
+  },
+  "exit_vol_grid_at_assumed_10bps": {
+    "policies": 150,
+    "selected": null,
+    "conclusion": "no stop/target/horizon policy clears the cost on both in-sample cohorts; holdout untouched"
+  },
+  "promotion": "historical research only"
+}
