@@ -150,10 +150,10 @@ part of the frozen criteria, not a post-hoc selection.
 
 ## Risks and open decisions
 
-- Data cost and quality: full-market 1-minute history with a uniform
-  adjustment policy is the main procurement decision (for example
-  Alpaca SIP or Polygon). The study is only as good as this choice;
-  the SPY CSV's unverified adjustment is the cautionary example.
+- Data source decision: Alpaca SIP for full-market one-minute history.
+  Each input's source and corporate-action adjustment policy belong in the
+  manifest. The existing SPY fixture retains its original provenance and
+  unverified adjustment.
 - Correlation: even 5,000 trades may be worth far fewer independent
   bets. The clustered bootstrap decides; if the clustered interval
   still spans zero, the honest conclusion is that this rule family

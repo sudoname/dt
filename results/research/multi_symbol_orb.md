@@ -14,6 +14,6 @@ The 5-bps scenario assumes 5 bps and $1 per side. No-trade symbol-days contribut
 
 ## DATA_SOURCE
 
-Owner decision pending: Alpaca SIP or Polygon for full-market minute history. The checked-in manifest contains the existing SPY file only. Its adjustment is unverified. A multi-name run requires a common documented adjustment policy and a manifest covering every input. The frozen universe has no top-100 cap, so every qualifying name enters the study.
+The selected source for full-market minute history is Alpaca SIP. The input manifest for this replay covers SPY only. Its recorded adjustment policy is unverified. A multi-name run requires a common documented adjustment policy and a manifest covering every input. The frozen universe has no top-100 cap, so every qualifying name enters the study.
 
 Run `python multi_symbol_orb.py`. To inventory additional existing CSVs, run `python universe_data.py --provenance PATH` with symbol-keyed source and adjustment metadata.

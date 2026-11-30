@@ -1,6 +1,7 @@
 {
   "protocol": {
     "version": 1,
+    "full_market_data_source": "Alpaca SIP",
     "calendar": "Complete 390-minute SPY regular sessions",
     "lookback": 60,
     "minimum_complete": 55,

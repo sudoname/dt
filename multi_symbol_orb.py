@@ -151,6 +151,8 @@ def run(directory=DIRECTORY):
 
 
 def markdown(result):
+    symbols = sorted(result["per_symbol"])
+    coverage = f"{symbols[0]} only" if len(symbols) == 1 else f"{len(symbols)} symbols"
     lines = ["# Multi-symbol ORB replay", "",
              "The SPY parity gate matched the entire published JSON. The universe run applies seasoning and liquidity criteria before each session.",
              "", "| Cohort | Tradable symbol-days | Trades | Effective trades | Net USD at 5 bps | Date-clustered 95% CI, USD/symbol-day | Positive symbols |",
@@ -172,8 +174,9 @@ def markdown(result):
                if len(result["per_symbol"]) == 1 else
                "The positive-symbol count includes each symbol with tradable sessions in the cohort."),
               "", "## DATA_SOURCE", "",
-              "Owner decision pending: Alpaca SIP or Polygon for full-market minute history. "
-              "The checked-in manifest contains the existing SPY file only. Its adjustment is unverified. "
+              f"The selected source for full-market minute history is {result['protocol']['full_market_data_source']}. "
+              f"The input manifest for this replay covers {coverage}. "
+              f"Its recorded adjustment policy is {result['adjustment']}. "
               "A multi-name run requires a common documented adjustment policy and a manifest covering every input. "
               "The frozen universe has no top-100 cap, so every qualifying name enters the study.", "",
               "Run `python multi_symbol_orb.py`. To inventory additional existing CSVs, run "
