@@ -1,0 +1,204 @@
+{
+  "studies": [
+    {
+      "id": "spy-orb",
+      "date": "2026-11-22",
+      "hypothesis": "Does the frozen long share breakout cover costs?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
+      "headline": "498 sessions. Holdout 28 trades, +$118.04 gross, −$72.57 at 5 bps.",
+      "verdict": "No demonstrated after-cost edge.",
+      "source": "results/spy_orb.json"
+    },
+    {
+      "id": "nn-direction",
+      "date": "2026-11-22",
+      "hypothesis": "Can a 60-minute MLP improve direction on selected breakouts?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Selected 16/48, model and ORB each correct on 7.",
+      "verdict": "No directional improvement.",
+      "source": "results/nn_spy_validation.json"
+    },
+    {
+      "id": "nn-sweep",
+      "date": "2026-11-22",
+      "hypothesis": "Does a 30/60-minute horizon or 5/10-bps band improve direction?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Across four settings, no model beat ORB on its own selections.",
+      "verdict": "Exploratory, inspected holdout.",
+      "source": "results/nn_horizon_threshold_sweep.md"
+    },
+    {
+      "id": "nn-target",
+      "date": "2026-11-22",
+      "hypothesis": "Does a price target filter improve the frozen neural decisions?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "6/48 selected, both directions correct on 4, 5 targets touched.",
+      "verdict": "OHLC touches establish no fills.",
+      "source": "results/nn_target_eval.json"
+    },
+    {
+      "id": "breakout-benchmark",
+      "date": "2026-11-22",
+      "hypothesis": "Can first-breakout logistic/ridge or MLP beat ORB direction?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Logistic correct on 4/7 versus ORB 5/7. MLP selected zero.",
+      "verdict": "No promotable challenger.",
+      "source": "results/breakout_benchmark.json"
+    },
+    {
+      "id": "orb-variants",
+      "date": "2026-11-23",
+      "hypothesis": "Do re-entry or additional windows improve the share replay?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
+      "headline": "Holdout at 5 bps: frozen −$72.57, four alternatives −$58.45 to −$292.91.",
+      "verdict": "All five lost money under that assumption.",
+      "source": "results/spy_orb_variants.json"
+    },
+    {
+      "id": "profitability-tournament",
+      "date": "2026-11-25",
+      "hypothesis": "Can directional models beat the ORB after costs on identical opportunities?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "Protocol and implementation committed. No numeric tournament report in the base revision.",
+      "verdict": "After-cost option edge unestablished.",
+      "source": "profitability_protocol.json"
+    },
+    {
+      "id": "gap-v1",
+      "date": "2026-11-25",
+      "hypothesis": "Does aligning ORB with the overnight gap improve results?",
+      "window": "2024-03-12 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "Holdout unfiltered −174.82 bps total, aligned-only −195.98.",
+      "verdict": "Filter did not improve holdout.",
+      "source": "72d6b3e:results/research/gap_study.json"
+    },
+    {
+      "id": "gap-v2",
+      "date": "2026-11-25",
+      "hypothesis": "Do observed premarket features improve the breakout forecast?",
+      "window": "2024-03-12 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "484 matched sessions. Holdout logistic total −79.38 to −71.80 bps, LightGBM −3.11 to −105.29.",
+      "verdict": "No consistent after-cost benefit.",
+      "source": "8d10216:results/research/gap_study.json"
+    },
+    {
+      "id": "gap-v3",
+      "date": "2026-11-25",
+      "hypothesis": "Do prior-close SMA20/50 regime features improve selection?",
+      "window": "2024-05-21 to 2026-03-13 (439 SMA-ready breakouts)",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "SMA logistic +29.79 bps total on 10/48 selections, lower bound −2.26 bps/session.",
+      "verdict": "No established edge.",
+      "source": "30fbbd8:results/research/gap_study.json"
+    },
+    {
+      "id": "exit-vol",
+      "date": "2026-11-25",
+      "hypothesis": "Can a stop, target or holding horizon overcome costs?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "None of 150 policies cleared cost in both train and validation.",
+      "verdict": "No selected policy to score on holdout.",
+      "source": "results/research/exit_vol_study.json"
+    },
+    {
+      "id": "execution-autopsy",
+      "date": "2026-11-25",
+      "hypothesis": "How much of option paper P&L comes from spreads and fill slippage?",
+      "window": "2026-11-23 to 2026-11-25",
+      "cost": "Indicative spreads and simulated paper fills",
+      "headline": "9,785 quotes, median full spread 0.922% of mid. Two paper round trips observed.",
+      "verdict": "Descriptive evidence only.",
+      "source": "results/research/empirical_costs.json"
+    },
+    {
+      "id": "short-premium",
+      "date": "2026-11-25",
+      "hypothesis": "Does a defined-risk short straddle at the break earn a premium?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Bachelier with zero VRP, assumed 1% spread charge",
+      "headline": "100-bps wings, mean +7.41/+9.93/+23.28 underlying bps on train/validation/holdout.",
+      "verdict": "Conditional on modeled premium.",
+      "source": "results/research/short_premium_study.json"
+    },
+    {
+      "id": "empirical-costs",
+      "date": "2026-11-29",
+      "hypothesis": "Can observed execution costs support an after-cost share replay?",
+      "window": "2024-03-11 to 2026-03-13 replay; 2026-11-23 to 2026-11-25 option evidence",
+      "cost": "Prior share fills required, original assumptions retained",
+      "headline": "No qualifying historical share observations. Two option paper round trips have a different cost basis.",
+      "verdict": "Insufficient empirical share costs.",
+      "source": "results/research/empirical_costs.json"
+    },
+    {
+      "id": "short-premium-quotes",
+      "date": "2026-11-29",
+      "hypothesis": "Does the ATM short straddle retain premium after observed bid/ask closeout?",
+      "window": "2024-03-11 to 2026-03-13 historical breakouts",
+      "cost": "Sell bids and buy closing asks, before commissions",
+      "headline": "Zero complete captured pairs on 485 historical breakout dates.",
+      "verdict": "Measured edge unresolved.",
+      "source": "results/research/short_premium_study.json"
+    },
+    {
+      "id": "spy-source-check",
+      "date": "2026-11-29",
+      "hypothesis": "Do opening and closing half-hour bars agree with a second published source?",
+      "window": "24 sampled sessions across 2024-03-11 to 2026-03-13",
+      "cost": "Data quality check, no execution costs",
+      "headline": "178/192 exact OHLC matches, 187/192 within one cent, maximum difference $0.057.",
+      "verdict": "Sample corroborated; adjustment provenance unresolved.",
+      "source": "results/research/spy_source_check.json"
+    },
+    {
+      "id": "multi-symbol-orb",
+      "date": "2026-11-29",
+      "hypothesis": "Does the frozen ORB show positive date-clustered after-cost returns across eligible names?",
+      "window": "2024-03-11 to 2026-03-13, trailing 60-session lookback",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
+      "headline": "SPY-only holdout: 28 trades, −$72.57 at 5 bps, 95% clustered interval [−$4.014, +$0.968] per eligible symbol-session.",
+      "verdict": "No demonstrated positive edge. Cross-symbol breadth untested.",
+      "source": "53399ce:results/research/multi_symbol_orb.json"
+    },
+    {
+      "id": "spy-source-check-sip",
+      "date": "2026-11-29",
+      "hypothesis": "Do the previously sampled opening and closing half-hours match raw Alpaca SIP?",
+      "window": "Same 24 sessions, eight per year, 2024-03-11 to 2026-03-13",
+      "cost": "Data quality check, no execution costs",
+      "headline": "188/192 OHLC values matched exactly and 191/192 were within one cent. The largest difference was +$0.057 in the frozen CSV.",
+      "verdict": "Second reference for the original diagnostic. Frozen CSV adjustment lineage remains unverified.",
+      "source": "results/research/spy_sip_source_check.json"
+    },
+    {
+      "id": "multi-symbol-orb-sip-basket",
+      "date": "2026-11-29",
+      "hypothesis": "Does the same frozen ORB cover assumed costs across the six requested names plus SPY?",
+      "window": "2024-03-11 to 2026-03-13. Holdout from 2026-01-01, with 49 complete sessions.",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
+      "headline": "Holdout 122 trades across 245 tradable symbol-days. +$369.67 before costs, −$411.13 at 5 bps. Date-clustered 95% interval [−$4.533, +$1.218] per symbol-day. Zero of five eligible symbols profitable at 5 bps.",
+      "verdict": "Seven-name rerun of the registered ORB. No demonstrated after-cost edge in the basket.",
+      "source": "results/research/multi_symbol_orb.json"
+    },
+    {
+      "id": "orb-relative-volume-sip",
+      "date": "2026-11-29",
+      "hypothesis": "Does above-normal cumulative volume improve net dollars per tradable symbol-day for the frozen basket?",
+      "window": "2024-03-11 to 2026-03-13, same chronological splits as the published basket",
+      "cost": "SIP quote marks with assumed $1/side and separate frozen cost scenarios",
+      "headline": "Holdout kept 64/122 trades. Under assumed 5 bps and $1 per side, net was −$271.32 versus −$411.13 baseline. Paired difference +$0.57 per symbol-day, 95% interval [−$1.063, +$2.516].",
+      "verdict": "No demonstrated improvement in holdout trade quality. SIP equity quote evidence pending.",
+      "source": "results/research/orb_relative_volume.json"
+    }
+  ]
+}

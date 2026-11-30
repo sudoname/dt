@@ -135,9 +135,22 @@ def _daily_section(latest, index):
     }
 
 
+def _basket_holdout(report):
+    if report is None:
+        return None
+    holdout = report["pooled"]["holdout"]
+    scenario = holdout["by_assumed_bps"]["5"]
+    return {"basket_symbols": len(report["input_manifest"]["symbols"]),
+            "eligible_symbols": holdout["symbols_represented"],
+            "trades": holdout["trades"], "symbol_days": holdout["symbol_sessions"],
+            "net_usd_5bps": scenario["net_usd"],
+            "date_clustered_95ci_usd_per_symbol_day": scenario["date_clustered_95ci"],
+            "assumed_fee_per_side_usd": report["protocol"]["assumed_fee_usd_per_side_at_nonzero_bps"]}
+
+
 def build(benchmark, validation, protocol, *, paired=None, shadow=None,
           execution=None, readiness=None, tournament=None, strategies=None,
-          daily=None, daily_index=None, generated_at=None):
+          daily=None, daily_index=None, generated_at=None, basket=None, registry=None):
     protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True,
         separators=(",", ":")).encode()).hexdigest()
     # A stale or differently frozen private report must not appear current.
@@ -170,6 +183,8 @@ def build(benchmark, validation, protocol, *, paired=None, shadow=None,
     report = {"schema": "dt11-public-dashboard-v1",
               "generated_at_utc": (generated_at or datetime.now(timezone.utc)).isoformat(),
               "historical": {"source_end": c["holdout"]["last"],
+                 "multi_symbol_orb": _basket_holdout(basket),
+                 "study_registry": {"count": len(registry["studies"])} if registry is not None else None,
                  "first_breakout_train_sessions": int(c["train"]["sessions"]),
                  "first_breakout_validation_sessions": int(c["validation"]["sessions"]),
                  "first_breakout_holdout_sessions": int(c["holdout"]["sessions"]),
@@ -240,7 +255,9 @@ def main(argv=None):
                    paired=_read(args.paired), shadow=_read(args.shadow),
                    execution=_read(args.execution), readiness=_read(args.readiness),
                    tournament=_read(args.tournament), strategies=_read(args.strategies),
-                   daily=daily, daily_index=daily_index)
+                   daily=daily, daily_index=daily_index,
+                   basket=_read(ROOT / "results/research/multi_symbol_orb.json"),
+                   registry=_read(ROOT / "studies/index.json"))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"public_snapshot": str(args.out), "promotion": result["forward"]["promotion"]}))

@@ -64,9 +64,47 @@ separate from collecting server data.
 
 The vendor suite tests behavior against fixtures; its 10,000 paths resample historical bars and are **not 10,000 independent trades**. This lab does not claim that all eleven parts improve returns. The decision map distinguishes historical models, observed forward events and absent evidence; its three trade cards are retrospective examples, not broker fills.
 
+## Research studies
+
+The [study registry](studies/REGISTRY.md) records the hypotheses, evidence and multiple-testing rule. The [execution cost comparison](results/research/empirical_costs.md), [short-premium quote comparison](results/research/short_premium_quotes.md) and [multi-symbol ORB report](results/research/multi_symbol_orb.md) include reproduction commands and evidence coverage.
+
+### Fetch the requested Alpaca SIP basket
+
+From this research checkout on the server, run the command below with the path to the existing private environment file. The downloader also reads the standard Alpaca process-environment variables. It requests raw, as-traded one-minute bars for SPY and the six requested tickers using the historical market-data endpoint. It keeps the timestamps in the frozen benchmark’s regular-session calendar, including early closes. Individual missing bars remain absent and appear in the monthly coverage report.
+
+```bash
+python fetch_sip_basket.py --env-file /etc/dt11-paper.env
+python multi_symbol_orb.py --directory archives/sip_basket --out archives/sip_basket/replay.json
+```
+
+`archives/sip_basket/` is private and ignored by Git. A successful fetch produces seven CSVs, a source and content-hash manifest, and monthly coverage. Use `--out` for a new acquisition directory on subsequent fetches.
+
+### Seven-symbol SIP replay
+
+The uploaded Alpaca SIP archive covers March 11, 2024 through March 13, 2026. Its seven parsed CSV hashes and monthly coverage counts matched the manifest and coverage report. SPY, AAPL, NVDA, AMD and QQQ each contain all 195,480 reference minutes. SNAP is missing 14 and BP is missing 81. Each sleeve uses $5,000 and the frozen share rule.
+
+The holdout generated 122 trades across 245 tradable symbol-days. Pooled P&L was +$369.67 before costs and −$411.13 at the assumed 5 bps plus $1 per side. The date-clustered 95% interval for mean net P&L was −$4.533 to +$1.218 per tradable symbol-day. All five eligible symbols lost money under that assumption. Across the holdout, SNAP’s trailing median close ranged from $7.235 to $7.875 against the $10 minimum. BP had 43–53 complete sessions in its trailing 60 against the required 55. The basket shows no demonstrated after-cost edge. [Cohort and symbol results](results/research/multi_symbol_orb.md)
+
+### Relative volume and historical quote comparison
+
+The registered filter keeps a frozen breakout when cumulative volume through the signal exceeds its same-time median over the preceding 20 complete sessions. The holdout kept 64 of 122 trades. At the assumed 5 bps plus $1 per side it lost $271.32, compared with a $411.13 baseline loss. Retained trades averaged 7.10 bps of gross continuation to the frozen exit and skipped trades averaged 8.50 bps. The uploaded SIP bars provide no equity bid/ask observations. [Paired study](results/research/orb_relative_volume.md) · [Registered protocol](studies/orb_relative_volume_protocol.json)
+
+Run from the research checkout. The first command runs on the server with historical SIP access. It reads the committed baseline trades, fetches the entry and exit windows for both arms, and saves a private JSON bundle. Completed trades are cached under the output filename plus `.parts/` for retries. The second command runs wherever the verified seven-symbol basket and quote bundle are available.
+
+```bash
+python3 orb_sip_quotes.py --env-file /var/www/dt.lasgidi.ng/.env --out "$HOME/orb_rvol_sip_quotes.json"
+python3 orb_relative_volume.py --directory archives/sip_basket --quotes "$HOME/orb_rvol_sip_quotes.json" --out archives/rvol_quote_replay.json
+```
+
+Omit `--quotes` to reproduce the bar-only result. Stock quote sizes from Alpaca are in shares beginning November 3, 2025. Before that date the seven names used 100-share round lots. Reported quote P&L models the displayed ask and bid at the frozen size, with $1 per side assumed. [Historical quote schema](https://docs.alpaca.markets/us/reference/stockquotesingle-1)
+
 ## Frozen SPY experiment
 
-Input: `data/spy_1min.csv`, 195,480 one-minute OHLCV rows dated 2024-03-11 through 2026-03-13. The file's original label is preserved by its SHA-256 in the report. Timestamps are interpreted as UTC bar starts, converted to New York time. We use only 390-minute regular sessions, excluding six incomplete sessions. The source's corporate-action adjustment and quote provenance have not been independently verified.
+Input: `data/spy_1min.csv`, 195,480 one-minute OHLCV rows dated 2024-03-11 through 2026-03-13. The file's original label is preserved by its SHA-256 in the report. Timestamps are interpreted as UTC bar starts, converted to New York time. We use only 390-minute regular sessions, excluding six incomplete sessions. A second-source check compared the opening and closing 30 minutes on 24 complete sessions, eight per year. Of 192 OHLC values, 178 matched exactly and 187 were within $0.01. The largest difference was the March 4, 2026 opening-window close, $0.057 higher in the frozen CSV. These prices corroborate the sampled bars. The adjustment policy and original upstream feed remain unverified because neither dataset documents enough lineage to distinguish adjustment from trade-filter differences. The report gives every signed difference. [Verification results](results/research/spy_source_check.json) · [Pinned comparison source](https://huggingface.co/datasets/syncster-data/historical-market-data/tree/eff0dac55d843b3b83caec819efa213021a3e3e5)
+
+Using raw Alpaca SIP for the same 24 sessions, 188 of 192 half-hour OHLC values matched exactly and 191 were within one cent. The remaining difference was the March 4, 2026 opening-window close, $0.057 higher in the frozen file. The original CSV’s adjustment history and feed lineage remain unverified. Reproduce with `python verify_spy_bars.py --reference-sip-csv archives/sip_basket/SPY_1min.csv`. [Alpaca SIP differences by session](results/research/spy_sip_source_check.json)
+
+Reproduce with `python -m pip install duckdb==2.0.0` and `python verify_spy_bars.py`. The check queries SPY only and writes the comparison results. It also accepts a local reference Parquet with UTC minute-start timestamps via `--reference-parquet`.
 
 The rule is fixed before evaluating the holdout: first 15-minute range; first completed post-range 5-minute close above the range high between 09:50 and 11:00 ET; enter at the next minute's open; stop at range midpoint; target 1R from the *actual modeled entry*; close at 15:55 ET. Within one minute a touched stop wins a tie with a target, and a gap through the stop fills at the worse open. Only one long SPY share position is considered per day. No overnight positions. The rule resembles the vendor's ORB example but this is an independent minute-resolution research implementation, not a claim of byte-for-byte equivalence.
 

@@ -1,0 +1,19 @@
+{
+  "id": "orb-relative-volume-sip",
+  "version": 1,
+  "registered_local_date": "2026-11-29",
+  "prior_registry_entries": 19,
+  "baseline_commit": "60d7b81421b49867fd1005b0e1528bbc2eb7a8a8",
+  "baseline_file": "results/research/multi_symbol_orb.json",
+  "hypothesis": "Keeping only breakouts with above-normal volume improves paired net dollars per tradable symbol-day over the frozen seven-symbol share ORB.",
+  "history_sessions": 20,
+  "threshold_exclusive": 1.0,
+  "signal": "Cumulative raw share volume from the open through the completed signal bar divided by the median at the same minute over the symbol's preceding 20 complete regular sessions. Exclude entry-minute volume. A missing or zero denominator abstains. No threshold sweep. Raw share volumes can jump at a split.",
+  "opportunities": "Use the frozen basket's tradable symbol-days, trades, quantities, signals, exits, chronological splits and assumed 0/5/10/20 bps scenarios. Each no-trade, abstention and identified missed entry contributes zero to the common denominator.",
+  "continuation": "Gross return from frozen entry to frozen exit in bps per completed baseline trade. Compare retained and skipped groups descriptively.",
+  "primary": "Quote-marked filtered minus baseline net USD per tradable symbol-day, including assumed $1 per side. Also report each arm, gross continuation, observed quoted half-spreads and the original assumed cost scenarios.",
+  "quote_model": "Projection on frozen decisions and exit minutes, with original share size and recorded bar-price stop and target. Use displayed ask at entry and bid at exit. At entry or timed flat, take the latest SIP update at or before the minute boundary, at most one second old. For a stop or target, use the first regular two-sided bid reaching the recorded level in the frozen exit minute, including a fresh prevailing quote at its start. This is a bid-trigger proxy for unknown intraminute trigger time. Accept only positive, uncrossed regular quotes (R), with both displayed sizes positive. Require sufficient displayed ask size at entry or record a zero-P&L missed entry. Insufficient exit depth, unavailable observations or unmatched trigger leave P&L unresolved. Suppress an arm's cohort net if an included entry or exit is unresolved. Quotes are observable prices, fills and fees are modeled.",
+  "max_quote_age_seconds": 1,
+  "fee_per_side_usd_assumed": 1.0,
+  "uncertainty": "Paired 95% date-clustered bootstrap on daily P&L totals and shared tradable symbol-day counts. Use 2000 draws and seed 19 as in the parent. Historical only: the baseline holdout was already inspected. No positive-edge claim or promotion from this rerun. New dates and the registry multiple-testing rule are required for a claim."
+}

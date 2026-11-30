@@ -21,7 +21,7 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(len(parser.ids), len(set(parser.ids)))
         self.assertTrue({"research-model-rows", "profitability-model-rows",
                          "paper-strategy-rows", "strategy-decisions",
-                         "forward-evidence", "promotion-badge", "forward-ready",
+                         "basket-holdout", "registered-studies", "forward-evidence", "promotion-badge", "forward-ready",
                          "forward-missed", "daily-report", "daily-decision-rows",
                          "daily-recommendations",
                          "daily-archive-select"}.issubset(parser.ids))
@@ -36,10 +36,17 @@ class DashboardDataTests(unittest.TestCase):
         execution = {"orders": [{"candidate_id": "SPY:2026-11-24:orb",
                       "order_id": "PRIVATE_ORDER", "quote_feed": "indicative",
                       "state": "paper_fill_quote_comparable", "weighted_paper_fill": 1.21}]}
-        result = build(benchmark, validation, protocol, shadow=shadow,
+        basket = json.loads((ROOT / "results/research/multi_symbol_orb.json").read_text())
+        result = build(benchmark, validation, protocol, shadow=shadow, basket=basket,
+                       registry={"studies": [{"private": "PRIVATE_REGISTRY_ROW"}]},
                        execution=execution, generated_at=datetime(2026, 11, 24,
                                                        tzinfo=timezone.utc))
         serialized = json.dumps(result)
+        self.assertEqual(result["historical"]["study_registry"], {"count": 1})
+        self.assertNotIn("PRIVATE_REGISTRY_ROW", serialized)
+        self.assertNotIn("membership", serialized)
+        self.assertEqual(result["historical"]["multi_symbol_orb"]["net_usd_5bps"],
+                         basket["pooled"]["holdout"]["by_assumed_bps"]["5"]["net_usd"])
         self.assertNotIn("PRIVATE_CONTRACT", serialized)
         self.assertNotIn("PRIVATE_ORDER", serialized)
         self.assertNotIn("candidate_id", serialized)
