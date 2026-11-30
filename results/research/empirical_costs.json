@@ -59,7 +59,7 @@
     "calibration": "Use only prior dates with >= 20 matched share fills per side on >= 5 dates per side. Signed fill-to-mid costs include spread. No option-premium bps applied to shares.",
     "method": "Expected cost uses the mean of each eligible side's empirical observations. Assumes execution on the historical simulated trades. Zero on no-trade sessions."
   },
-  "source_sha256": "1e279248bf80fbd78df0893b54906f0f218ef863aa01b094cc7b16f4d0668249",
+  "source_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
   "spy_orb_usd": {
     "train": {
       "sessions": 202,

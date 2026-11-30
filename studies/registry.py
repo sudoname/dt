@@ -31,6 +31,5 @@ def render(studies):
 
 
 if __name__ == "__main__":
-    studies = json.loads((ROOT / "index.json").read_text())["studies"]
+    studies = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))["studies"]
     (ROOT / "REGISTRY.md").write_text(render(studies), encoding="utf-8")
-

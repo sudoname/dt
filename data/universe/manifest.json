@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "hash_format": "SHA-256 over UTC iminu,open,high,low,close,volume; canonical decimal CSV rows and LF",
+  "adjustment": "unverified",
+  "symbols": {
+    "SPY": {
+      "source": "Existing data/spy_1min.csv, original vendor unspecified",
+      "adjustment": "unverified",
+      "first_bar_utc": "20240311133000",
+      "last_bar_utc": "20260313195900",
+      "row_count": 195480,
+      "parsed_sha256": "3dd5e82542ed9c2018f3b211eaa2d129d61fff2cfcb07f396be81cfc65894044"
+    }
+  }
+}

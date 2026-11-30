@@ -64,6 +64,10 @@ separate from collecting server data.
 
 The vendor suite tests behavior against fixtures; its 10,000 paths resample historical bars and are **not 10,000 independent trades**. This lab does not claim that all eleven parts improve returns. The decision map distinguishes historical models, observed forward events and absent evidence; its three trade cards are retrospective examples, not broker fills.
 
+## Research studies
+
+The [study registry](studies/REGISTRY.md) records the hypotheses, evidence and multiple-testing rule. The [execution cost comparison](results/research/empirical_costs.md), [short-premium quote comparison](results/research/short_premium_quotes.md) and [multi-symbol ORB report](results/research/multi_symbol_orb.md) include reproduction commands and evidence coverage.
+
 ## Frozen SPY experiment
 
 Input: `data/spy_1min.csv`, 195,480 one-minute OHLCV rows dated 2024-03-11 through 2026-03-13. The file's original label is preserved by its SHA-256 in the report. Timestamps are interpreted as UTC bar starts, converted to New York time. We use only 390-minute regular sessions, excluding six incomplete sessions. A second-source check compared the opening and closing 30 minutes on 24 complete sessions, eight per year. Of 192 OHLC values, 178 matched exactly and 187 were within $0.01. The largest difference was the March 4, 2026 opening-window close, $0.057 higher in the frozen CSV. These prices corroborate the sampled bars. The adjustment policy and original upstream feed remain unverified because neither dataset documents enough lineage to distinguish adjustment from trade-filter differences. The report gives every signed difference. [Verification results](results/research/spy_source_check.json) · [Pinned comparison source](https://huggingface.co/datasets/syncster-data/historical-market-data/tree/eff0dac55d843b3b83caec819efa213021a3e3e5)

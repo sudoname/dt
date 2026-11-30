@@ -129,6 +129,46 @@
       "headline": "100-bps wings, mean +7.41/+9.93/+23.28 underlying bps on train/validation/holdout.",
       "verdict": "Conditional on modeled premium.",
       "source": "results/research/short_premium_study.json"
+    },
+    {
+      "id": "empirical-costs",
+      "date": "2026-11-29",
+      "hypothesis": "Can observed execution costs support an after-cost share replay?",
+      "window": "2024-03-11 to 2026-03-13 replay; 2026-11-23 to 2026-11-25 option evidence",
+      "cost": "Prior share fills required, original assumptions retained",
+      "headline": "No qualifying historical share observations. Two option paper round trips have a different cost basis.",
+      "verdict": "Insufficient empirical share costs.",
+      "source": "results/research/empirical_costs.json"
+    },
+    {
+      "id": "short-premium-quotes",
+      "date": "2026-11-29",
+      "hypothesis": "Does the ATM short straddle retain premium after observed bid/ask closeout?",
+      "window": "2024-03-11 to 2026-03-13 historical breakouts",
+      "cost": "Sell bids and buy closing asks, before commissions",
+      "headline": "Zero complete captured pairs on 485 historical breakout dates.",
+      "verdict": "Measured edge unresolved.",
+      "source": "results/research/short_premium_study.json"
+    },
+    {
+      "id": "spy-source-check",
+      "date": "2026-11-29",
+      "hypothesis": "Do opening and closing half-hour bars agree with a second published source?",
+      "window": "24 sampled sessions across 2024-03-11 to 2026-03-13",
+      "cost": "Data quality check, no execution costs",
+      "headline": "178/192 exact OHLC matches, 187/192 within one cent, maximum difference $0.057.",
+      "verdict": "Sample corroborated; adjustment provenance unresolved.",
+      "source": "results/research/spy_source_check.json"
+    },
+    {
+      "id": "multi-symbol-orb",
+      "date": "2026-11-29",
+      "hypothesis": "Does the frozen ORB show positive date-clustered after-cost returns across eligible names?",
+      "window": "2024-03-11 to 2026-03-13, trailing 60-session lookback",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
+      "headline": "SPY-only holdout: 28 trades, −$72.57 at 5 bps, 95% clustered interval [−$4.014, +$0.968] per eligible symbol-session.",
+      "verdict": "No demonstrated positive edge. Cross-symbol breadth untested.",
+      "source": "results/research/multi_symbol_orb.json"
     }
   ]
 }

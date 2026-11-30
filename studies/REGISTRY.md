@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-13 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+17 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -25,3 +25,7 @@ significance cannot promote a strategy.
 | [exit-vol](../results/research/exit_vol_study.json) | 2026-11-25 | Can a stop, target or holding horizon overcome costs? | 2024-03-11 to 2026-03-13 | Assumed 10 bps round trip on underlying | None of 150 policies cleared cost in both train and validation. | No selected policy to score on holdout. |
 | [execution-autopsy](../results/research/execution_autopsy.json) | 2026-11-25 | How much of option paper P&L comes from spreads and fill slippage? | 2026-11-23 to 2026-11-25 | Indicative spreads and simulated paper fills | 9,785 quotes, median full spread 0.922% of mid. Two round trips totaled −$164. | Descriptive evidence only. |
 | [short-premium](../results/research/short_premium_study.json) | 2026-11-25 | Does a defined-risk short straddle at the break earn a premium? | 2024-03-11 to 2026-03-13 | Bachelier with zero VRP, assumed 1% spread charge | 100-bps wings, mean +7.41/+9.93/+23.28 underlying bps on train/validation/holdout. | Conditional on modeled premium. |
+| [empirical-costs](../results/research/empirical_costs.json) | 2026-11-29 | Can observed execution costs support an after-cost share replay? | 2024-03-11 to 2026-03-13 replay; 2026-11-23 to 2026-11-25 option evidence | Prior share fills required, original assumptions retained | No qualifying historical share observations. Two option paper round trips have a different cost basis. | Insufficient empirical share costs. |
+| [short-premium-quotes](../results/research/short_premium_study.json) | 2026-11-29 | Does the ATM short straddle retain premium after observed bid/ask closeout? | 2024-03-11 to 2026-03-13 historical breakouts | Sell bids and buy closing asks, before commissions | Zero complete captured pairs on 485 historical breakout dates. | Measured edge unresolved. |
+| [spy-source-check](../results/research/spy_source_check.json) | 2026-11-29 | Do opening and closing half-hour bars agree with a second published source? | 24 sampled sessions across 2024-03-11 to 2026-03-13 | Data quality check, no execution costs | 178/192 exact OHLC matches, 187/192 within one cent, maximum difference $0.057. | Sample corroborated; adjustment provenance unresolved. |
+| [multi-symbol-orb](../results/research/multi_symbol_orb.json) | 2026-11-29 | Does the frozen ORB show positive date-clustered after-cost returns across eligible names? | 2024-03-11 to 2026-03-13, trailing 60-session lookback | Assumed 0/5/10/20 bps per side, $1/side at positive bps | SPY-only holdout: 28 trades, −$72.57 at 5 bps, 95% clustered interval [−$4.014, +$0.968] per eligible symbol-session. | No demonstrated positive edge. Cross-symbol breadth untested. |
