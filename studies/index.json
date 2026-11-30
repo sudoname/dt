@@ -168,6 +168,26 @@
       "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
       "headline": "SPY-only holdout: 28 trades, −$72.57 at 5 bps, 95% clustered interval [−$4.014, +$0.968] per eligible symbol-session.",
       "verdict": "No demonstrated positive edge. Cross-symbol breadth untested.",
+      "source": "53399ce:results/research/multi_symbol_orb.json"
+    },
+    {
+      "id": "spy-source-check-sip",
+      "date": "2026-11-29",
+      "hypothesis": "Do the previously sampled opening and closing half-hours match raw Alpaca SIP?",
+      "window": "Same 24 sessions, eight per year, 2024-03-11 to 2026-03-13",
+      "cost": "Data quality check, no execution costs",
+      "headline": "188/192 OHLC values matched exactly and 191/192 were within one cent. The largest difference was +$0.057 in the frozen CSV.",
+      "verdict": "Second reference for the original diagnostic. Frozen CSV adjustment lineage remains unverified.",
+      "source": "results/research/spy_sip_source_check.json"
+    },
+    {
+      "id": "multi-symbol-orb-sip-basket",
+      "date": "2026-11-29",
+      "hypothesis": "Does the same frozen ORB cover assumed costs across the six requested names plus SPY?",
+      "window": "2024-03-11 to 2026-03-13. Holdout from 2026-01-01, with 49 complete sessions.",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
+      "headline": "Holdout 122 trades across 245 tradable symbol-days. +$369.67 before costs, −$411.13 at 5 bps. Date-clustered 95% interval [−$4.533, +$1.218] per symbol-day. Zero of five eligible symbols profitable at 5 bps.",
+      "verdict": "Seven-name rerun of the registered ORB. No demonstrated after-cost edge in the basket.",
       "source": "results/research/multi_symbol_orb.json"
     }
   ]

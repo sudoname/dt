@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from multi_symbol_orb import LEVELS, effective_trades, pooled, requested_symbol_results, spy_gate
+from multi_symbol_orb import LEVELS, effective_trades, markdown, pooled, requested_symbol_results, spy_gate
 from universe_data import PROTOCOL, build_manifest, daily_metrics, inventory, membership
 
 RULE = json.loads(PROTOCOL.read_text())
@@ -18,6 +19,22 @@ def sample_csv(day, minutes):
 
 
 class UniverseTests(unittest.TestCase):
+    def test_published_basket_matches_manifest_summary_and_sleeve_trades(self):
+        path = Path("results/research/multi_symbol_orb.json")
+        report = json.loads(path.read_text())
+        manifest = report["input_manifest"]
+        manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(manifest_bytes).hexdigest(), report["manifest_sha256_canonical_json"])
+        self.assertEqual(set(manifest["symbols"]), set(report["per_symbol"]))
+        self.assertEqual(markdown(report), path.with_suffix(".md").read_text(encoding="utf-8"))
+        holdout = report["pooled"]["holdout"]
+        books = list(report["per_symbol"].values())
+        start = report["protocol"]["holdout_start"]
+        trades = [t for book in books for t in book["trades"] if t["date"] >= start]
+        self.assertEqual(len(trades), holdout["trades"])
+        for level, scenario in holdout["by_assumed_bps"].items():
+            self.assertEqual(round(sum(t["pnl"][level] for t in trades), 2), scenario["net_usd"])
+
     def test_basket_distinguishes_missing_ineligible_and_zero_trades(self):
         def sleeve(sessions):
             return {"chronological": {"holdout": {"sessions": sessions, "trades": 0,

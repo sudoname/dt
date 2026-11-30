@@ -24,7 +24,7 @@ def sample_dates(days):
     return sample
 
 
-def reference_windows(sample, parquet):
+def reference_windows(sample, parquet=REFERENCE, *, sip_csv=None):
     # Optional verification-only dependency. A pinned remote parquet or local
     # independent export with the same UTC ts, symbol and OHLC schema works.
     import duckdb
@@ -36,17 +36,26 @@ def reference_windows(sample, parquet):
             for name, local in WINDOWS.items():
                 start = datetime.combine(datetime.fromisoformat(day).date(), local, ET).astimezone(timezone.utc)
                 conn.execute("INSERT INTO windows VALUES (?, ?, ?, ?)", [day, name, start, start + timedelta(minutes=30)])
-        rows = conn.execute("""
+        source = "SELECT ts, open, high, low, close FROM read_parquet(?) WHERE symbol='SPY'"
+        if sip_csv is not None:
+            # The downloader retains UTC minute-start strings and raw as-traded prices.
+            source = """SELECT
+                    strptime(iminu, '%Y%m%d%H%M%S')::TIMESTAMPTZ AS ts,
+                    popn::DOUBLE AS open, phgh::DOUBLE AS high,
+                    plow::DOUBLE AS low, pcls::DOUBLE AS close
+                FROM read_csv(?, all_varchar=true)
+            """
+        rows = conn.execute(f"""
             SELECT day, name, count(b.ts), count(DISTINCT b.ts),
                    count(*) FILTER (WHERE isfinite(b.open) AND isfinite(b.close)
                         AND isfinite(b.low) AND isfinite(b.high) AND b.low > 0
                         AND b.low <= least(b.open,b.close) AND b.high >= greatest(b.open,b.close)
                         AND date_trunc('minute', b.ts) = b.ts),
                    arg_min(b.open,b.ts), max(b.high), min(b.low), arg_max(b.close,b.ts)
-            FROM windows w LEFT JOIN read_parquet(?) b
-              ON b.symbol='SPY' AND b.ts >= w.start_at AND b.ts < w.end_at
+            FROM windows w LEFT JOIN ({source}) b
+              ON b.ts >= w.start_at AND b.ts < w.end_at
             GROUP BY day, name ORDER BY day,name
-        """, [parquet]).fetchall()
+        """, [str(sip_csv) if sip_csv is not None else parquet]).fetchall()
     finally:
         conn.close()
     return {(d, w): {"rows": n, "unique_minutes": unique, "valid_rows": valid,
@@ -79,18 +88,28 @@ def compare(days, selected, reference):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--csv", type=Path, default=Path("data/spy_1min.csv"))
-    ap.add_argument("--reference-parquet", default=REFERENCE)
-    ap.add_argument("--out", type=Path, default=Path("results/research/spy_source_check.json"))
+    refs = ap.add_mutually_exclusive_group()
+    refs.add_argument("--reference-parquet", default=REFERENCE)
+    refs.add_argument("--reference-sip-csv", type=Path, help="SPY_1min.csv from the raw Alpaca SIP basket")
+    ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     days, _ = read_days(args.csv)
     dates = sample_dates(days)
-    result = compare(days, dates, reference_windows(dates, args.reference_parquet))
+    sip = args.reference_sip_csv
+    result = compare(days, dates, reference_windows(dates, args.reference_parquet, sip_csv=sip))
     result.update(primary_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest(),
-                  reference=args.reference_parquet,
+                  reference="Alpaca SIP raw SPY minute bars" if sip else args.reference_parquet,
                   selection="Eight evenly spaced complete primary sessions per year, fixed before comparing.",
                   windows_et="09:30–09:59 and 15:30–15:59 inclusive, UTC bar starts.",
-                  adjustment="Reference adjustment policy and upstream vendor independence are undocumented. Price differences alone cannot identify a corporate action.")
-    args.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+                  adjustment=("SIP reference uses raw as-traded prices. The original CSV's feed and "
+                              "adjustment policy are undocumented. Price differences alone cannot "
+                              "identify a corporate action." if sip else
+                              "Reference adjustment policy and upstream vendor independence are undocumented. Price differences alone cannot identify a corporate action."))
+    if sip:
+        result["reference_sha256"] = hashlib.sha256(sip.read_bytes()).hexdigest()
+    name = "spy_sip_source_check.json" if sip else "spy_source_check.json"
+    out = args.out or Path("results/research") / name
+    out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(json.dumps({k:v for k,v in result.items() if k != "sessions"}, indent=2))
 
 

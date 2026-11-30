@@ -162,6 +162,7 @@ def run(directory=DIRECTORY):
         pooled_scores[phase] = pooled(sub_dates, sub_trades, protocol)
     canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
     return {"protocol": protocol, "manifest_sha256_canonical_json": hashlib.sha256(canonical).hexdigest(),
+            "input_manifest": manifest,
             "adjustment": manifest["adjustment"], "spy_regression_gate": gate, "per_symbol": sleeves,
             "membership": {d: {"count": len(s), "symbols": s} for d,s in members.items()},
             "pooled": pooled_scores,
@@ -186,7 +187,16 @@ def markdown(result):
     else:
         conclusion = "The after-cost clustered lower bound does not clear zero. There is no demonstrated positive edge."
     lines += ["", conclusion, "",
-              "The 5-bps scenario assumes 5 bps and $1 per side. No-trade symbol-days contribute zero. "
+              "| Holdout assumed bps per side | P&L, USD | Mean USD per tradable symbol-day | Date-clustered 95% CI |",
+              "| ---: | ---: | ---: | --- |"]
+    for b, row in hold["by_assumed_bps"].items():
+        mean = row["mean_usd_per_symbol_session"]
+        interval = row["date_clustered_95ci"]
+        mean_text = f"{mean:.3f}" if mean is not None else "—"
+        lines.append(f"| {b} | {row['net_usd']:.2f} | {mean_text} | {interval or '—'} |")
+    lines += ["", "The zero-cost case has no fees. The 5, 10 and 20 bps cases each include an assumed $1 per side.",
+              "",
+              "No-trade symbol-days contribute zero. "
               "The effective trade count estimates the variance discount from same-date clustering at this cost. "
               + ("With one symbol, the two intervals coincide and cross-symbol breadth cannot be tested."
                if len(result["per_symbol"]) == 1 else
@@ -197,14 +207,17 @@ def markdown(result):
               f"Its recorded adjustment policy is {result['adjustment']}. "
               "A multi-name run requires a common documented adjustment policy and a manifest covering every input. "
               "The frozen universe has no top-100 cap, so every qualifying name enters the study.", "",
-              "Run `python multi_symbol_orb.py`. To inventory additional existing CSVs, run "
+              "To reproduce the replay, pass the directory containing the archived manifest and CSVs to "
+              "`python3 multi_symbol_orb.py --directory INPUT_DIRECTORY --out OUTPUT.json`. To inventory additional existing CSVs, run "
               "`python universe_data.py --provenance PATH` with symbol-keyed source and adjustment metadata."]
     if "requested_basket" in result:
         lines += ["", "## Requested basket", "",
                   "SPY is the benchmark. Each requested symbol uses the study’s point-in-time eligibility rules and assumed 5 bps plus $1 per side.",
                   "", "| Symbol | Coverage | Holdout sessions | Trades | Net USD |",
                   "| --- | --- | ---: | ---: | ---: |"]
-        for symbol, row in result["requested_basket"].items():
+        rows = requested_symbol_results(["SPY"], result["per_symbol"])
+        rows.update(result["requested_basket"])
+        for symbol, row in rows.items():
             holdout = row["holdout"]
             values = ["—", "—", "—"]
             if holdout is not None:
