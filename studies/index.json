@@ -1,0 +1,134 @@
+{
+  "studies": [
+    {
+      "id": "spy-orb",
+      "date": "2026-11-22",
+      "hypothesis": "Does the frozen long share breakout cover costs?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
+      "headline": "498 sessions. Holdout 28 trades, +$118.04 gross, −$72.57 at 5 bps.",
+      "verdict": "No demonstrated after-cost edge.",
+      "source": "results/spy_orb.json"
+    },
+    {
+      "id": "nn-direction",
+      "date": "2026-11-22",
+      "hypothesis": "Can a 60-minute MLP improve direction on selected breakouts?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Selected 16/48, model and ORB each correct on 7.",
+      "verdict": "No directional improvement.",
+      "source": "results/nn_spy_validation.json"
+    },
+    {
+      "id": "nn-sweep",
+      "date": "2026-11-22",
+      "hypothesis": "Does a 30/60-minute horizon or 5/10-bps band improve direction?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Across four settings, no model beat ORB on its own selections.",
+      "verdict": "Exploratory, inspected holdout.",
+      "source": "results/nn_horizon_threshold_sweep.md"
+    },
+    {
+      "id": "nn-target",
+      "date": "2026-11-22",
+      "hypothesis": "Does a price target filter improve the frozen neural decisions?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "6/48 selected, both directions correct on 4, 5 targets touched.",
+      "verdict": "OHLC touches establish no fills.",
+      "source": "results/nn_target_eval.json"
+    },
+    {
+      "id": "breakout-benchmark",
+      "date": "2026-11-22",
+      "hypothesis": "Can first-breakout logistic/ridge or MLP beat ORB direction?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Price labels only, no execution costs",
+      "headline": "Logistic correct on 4/7 versus ORB 5/7. MLP selected zero.",
+      "verdict": "No promotable challenger.",
+      "source": "results/breakout_benchmark.json"
+    },
+    {
+      "id": "orb-variants",
+      "date": "2026-11-23",
+      "hypothesis": "Do re-entry or additional windows improve the share replay?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
+      "headline": "Holdout at 5 bps: frozen −$72.57, four alternatives −$58.45 to −$292.91.",
+      "verdict": "All five lost money under that assumption.",
+      "source": "results/spy_orb_variants.json"
+    },
+    {
+      "id": "profitability-tournament",
+      "date": "2026-11-25",
+      "hypothesis": "Can directional models beat the ORB after costs on identical opportunities?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "Protocol and implementation committed. No numeric tournament report in the base revision.",
+      "verdict": "After-cost option edge unestablished.",
+      "source": "profitability_protocol.json"
+    },
+    {
+      "id": "gap-v1",
+      "date": "2026-11-25",
+      "hypothesis": "Does aligning ORB with the overnight gap improve results?",
+      "window": "2024-03-12 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "Holdout unfiltered −174.82 bps total, aligned-only −195.98.",
+      "verdict": "Filter did not improve holdout.",
+      "source": "72d6b3e:results/research/gap_study.json"
+    },
+    {
+      "id": "gap-v2",
+      "date": "2026-11-25",
+      "hypothesis": "Do observed premarket features improve the breakout forecast?",
+      "window": "2024-03-12 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "484 matched sessions. Holdout logistic total −79.38 to −71.80 bps, LightGBM −3.11 to −105.29.",
+      "verdict": "No consistent after-cost benefit.",
+      "source": "8d10216:results/research/gap_study.json"
+    },
+    {
+      "id": "gap-v3",
+      "date": "2026-11-25",
+      "hypothesis": "Do prior-close SMA20/50 regime features improve selection?",
+      "window": "2024-05-21 to 2026-03-13 (439 SMA-ready breakouts)",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "SMA logistic +29.79 bps total on 10/48 selections, lower bound −2.26 bps/session.",
+      "verdict": "No established edge.",
+      "source": "30fbbd8:results/research/gap_study.json"
+    },
+    {
+      "id": "exit-vol",
+      "date": "2026-11-25",
+      "hypothesis": "Can a stop, target or holding horizon overcome costs?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Assumed 10 bps round trip on underlying",
+      "headline": "None of 150 policies cleared cost in both train and validation.",
+      "verdict": "No selected policy to score on holdout.",
+      "source": "results/research/exit_vol_study.json"
+    },
+    {
+      "id": "execution-autopsy",
+      "date": "2026-11-25",
+      "hypothesis": "How much of option paper P&L comes from spreads and fill slippage?",
+      "window": "2026-11-23 to 2026-11-25",
+      "cost": "Indicative spreads and simulated paper fills",
+      "headline": "9,785 quotes, median full spread 0.922% of mid. Two round trips totaled −$164.",
+      "verdict": "Descriptive evidence only.",
+      "source": "results/research/execution_autopsy.json"
+    },
+    {
+      "id": "short-premium",
+      "date": "2026-11-25",
+      "hypothesis": "Does a defined-risk short straddle at the break earn a premium?",
+      "window": "2024-03-11 to 2026-03-13",
+      "cost": "Bachelier with zero VRP, assumed 1% spread charge",
+      "headline": "100-bps wings, mean +7.41/+9.93/+23.28 underlying bps on train/validation/holdout.",
+      "verdict": "Conditional on modeled premium.",
+      "source": "results/research/short_premium_study.json"
+    }
+  ]
+}
