@@ -1,9 +1,11 @@
 {
+  "daily": null,
   "forward": {
     "candidate_sessions": null,
     "capture_max_gap_seconds": 35,
     "capture_plans": null,
     "collector_ready_at_export": null,
+    "decision_tracking": "separate strategy, candidate, model, order, fee and outcome ledgers",
     "evidence": "aggregate counts only; private broker P&L and quote paths are not published",
     "exact_entry_fills": null,
     "feed_labels": [],
@@ -19,9 +21,12 @@
     "protocol_start_date": "2026-11-24",
     "quote_path_states": null,
     "review_date": "2027-04-01",
+    "strategy_comparison": [],
+    "strategy_decisions": 0,
+    "strategy_unresolved": 0,
     "unresolved_contracts": null
   },
-  "generated_at_utc": "2026-11-23T01:48:22.373251+00:00",
+  "generated_at_utc": "2026-11-30T13:39:28.604810+00:00",
   "historical": {
     "first_breakout_holdout_sessions": 48,
     "first_breakout_train_sessions": 195,
@@ -70,9 +75,25 @@
         }
       }
     ],
+    "multi_symbol_orb": {
+      "assumed_fee_per_side_usd": 1,
+      "basket_symbols": 7,
+      "date_clustered_95ci_usd_per_symbol_day": [
+        -4.533,
+        1.218
+      ],
+      "eligible_symbols": 5,
+      "net_usd_5bps": -411.13,
+      "symbol_days": 245,
+      "trades": 122
+    },
     "note": "Historical SPY price-only direction/target diagnostics; the share replay is a separate strategy. No option profit is inferred.",
+    "profitability_tournament": null,
     "share_holdout_5bps_pnl_dollars": -72.57,
-    "source_end": "2026-03-13"
+    "source_end": "2026-03-13",
+    "study_registry": {
+      "count": 20
+    }
   },
   "schema": "dt11-public-dashboard-v1"
 }
