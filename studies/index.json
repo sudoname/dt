@@ -206,9 +206,9 @@
       "hypothesis": "the published Williams %R rules show a positive after-cost edge on SPY, 2024–2026, at the pre-committed 2-day lookback",
       "window": "2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout from 2026-01-01.",
       "cost": "$5,000 fixed sleeve, fractional shares. 0 / 5 / 10 bps per side plus $1 per side at positive levels.",
-      "headline": "Pre-registered N = 2, entry at signal close.",
-      "verdict": "Pending registered run.",
-      "source": "WILLIAMS_R_SPEC.md",
+      "headline": "N = 2 signal-close holdout, 3 closed trades. At 5 bps and $1 per side: 100% wins, infinite profit factor (zero losses), +$115.48, 95% interval [$0.000, $5.412] per session.",
+      "verdict": "not supported in this window",
+      "source": "results/research/williams_r_study.md",
       "registration": {
         "prior_registry_entries": 20,
         "protocol_sha256": "54a322ae748675be721d96e25b45162607947c3b3d80b41f1d5ea5123955a17e",
