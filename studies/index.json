@@ -230,9 +230,9 @@
       "hypothesis": "Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities?",
       "window": "2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts",
       "cost": "$5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side.",
-      "headline": "Registered 2-day signal, next-session execution and fixed contract ranking.",
-      "verdict": "Pending registered run.",
-      "source": "studies/williams_r_capture_protocol.md",
+      "headline": "Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL −$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades.",
+      "verdict": "Option upside capture and all-signal expectancy unresolved.",
+      "source": "results/research/williams_r_capture.md",
       "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
       "prior_registry_entries": 21
     }

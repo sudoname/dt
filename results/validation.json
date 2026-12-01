@@ -2,7 +2,7 @@
   "upstream_repo": "Jakeschincariol/day-trader-skill",
   "upstream_commit": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
   "upstream_offline_tests_passed": 315,
-  "lab_tests_passed": 207,
+  "lab_tests_passed": 215,
   "spy_data_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
   "spy_summaries": {
     "development": {
