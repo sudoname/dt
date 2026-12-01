@@ -223,6 +223,18 @@
           "For registry disclosure use a one-sided, zero-centered session bootstrap test of the headline holdout mean, add-one p-value, and Bonferroni across the 25 distinct Williams %R variants (24 close entries and one next-open entry). The protocol’s two-part verdict remains fixed."
         ]
       }
+    },
+    {
+      "id": "williams-r-option-capture",
+      "date": "2026-11-30",
+      "hypothesis": "Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities?",
+      "window": "2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts",
+      "cost": "$5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side.",
+      "headline": "Registered 2-day signal, next-session execution and fixed contract ranking.",
+      "verdict": "Pending registered run.",
+      "source": "studies/williams_r_capture_protocol.md",
+      "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
+      "prior_registry_entries": 21
     }
   ]
 }
