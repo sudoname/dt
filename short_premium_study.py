@@ -216,10 +216,21 @@ def main(argv=None):
                         default=Path("results/research/short_premium_study.json"))
     parser.add_argument("--spread-pct", type=float, default=0.01,
                         help="Spread cost as a fraction of traded premium")
+    parser.add_argument("--mode", choices=("model", "comparison"), default="model")
+    parser.add_argument("--options-db", type=Path, default=Path("data/option_evidence.sqlite"))
+    parser.add_argument("--option-feed", choices=("indicative", "opra"), default="indicative")
     args = parser.parse_args(argv)
+    sessions = _read_sessions(args.csv)
     report = build_report(
-        _read_sessions(args.csv), spread_pct=args.spread_pct,
+        sessions, spread_pct=args.spread_pct,
         source_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest())
+    if args.mode == "comparison":
+        from execution_autopsy import read_events
+        from straddle_replay import comparison
+
+        events = read_events(args.options_db, ("option_universe", "straddle_quote")) if args.options_db.is_file() else []
+        report["quote_comparison"] = comparison(events, breakout_events(sessions),
+            args.option_feed, args.spread_pct, report["chosen_policy"])
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8",

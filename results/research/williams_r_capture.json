@@ -1,0 +1,2067 @@
+{
+  "schema": "dt-williams-capture-v1",
+  "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
+  "prior_registry_entries": 21,
+  "symbols": {
+    "SPY": {
+      "source": {
+        "adjustment": "unknown",
+        "published_input_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048"
+      },
+      "complete_sessions": 498,
+      "excluded_sessions": 6,
+      "cohorts": {
+        "train": {
+          "first": "2024-03-11",
+          "last": "2024-12-31",
+          "sessions": 202,
+          "next_open_to_signal_close": {
+            "trades": 14,
+            "net_usd": 389.35,
+            "upside_hurdle_usd": 4486.4
+          },
+          "matched_shares": {
+            "trades": 14,
+            "wins": 11,
+            "losses": 3,
+            "win_rate_pct": 78.57142857142857,
+            "profit_factor": 6.206918250943535,
+            "net_usd": 492.3,
+            "mean_net_usd_per_trade": 35.16445082001467,
+            "mean_per_session_95ci": [
+              0.518,
+              4.883
+            ],
+            "buy_hold_pct": 14.638203651856893
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 14
+            },
+            "positive_stock_moves": 11,
+            "upside_100_share_gross": 7187.88,
+            "upside_hurdle_usd": 5750.3,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "validation": {
+          "first": "2025-01-02",
+          "last": "2025-12-31",
+          "sessions": 247,
+          "next_open_to_signal_close": {
+            "trades": 10,
+            "net_usd": 380.74,
+            "upside_hurdle_usd": 5040.0
+          },
+          "matched_shares": {
+            "trades": 10,
+            "wins": 7,
+            "losses": 3,
+            "win_rate_pct": 70.0,
+            "profit_factor": 2.6446551411391965,
+            "net_usd": 234.84,
+            "mean_net_usd_per_trade": 23.48447660697575,
+            "mean_per_session_95ci": [
+              -0.333,
+              2.41
+            ],
+            "buy_hold_pct": 15.52696704210717
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 10
+            },
+            "positive_stock_moves": 7,
+            "upside_100_share_gross": 5208.5,
+            "upside_hurdle_usd": 4166.8,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "holdout": {
+          "first": "2026-01-02",
+          "last": "2026-03-13",
+          "sessions": 49,
+          "next_open_to_signal_close": {
+            "trades": 3,
+            "net_usd": 69.01,
+            "upside_hurdle_usd": 982.4
+          },
+          "matched_shares": {
+            "trades": 3,
+            "wins": 3,
+            "losses": 0,
+            "win_rate_pct": 100.0,
+            "profit_factor": "infinity",
+            "net_usd": 94.45,
+            "mean_net_usd_per_trade": 31.48263010098799,
+            "mean_per_session_95ci": [
+              0.0,
+              5.087
+            ],
+            "buy_hold_pct": -3.5512719121327794
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 3
+            },
+            "positive_stock_moves": 3,
+            "upside_100_share_gross": 1574.41,
+            "upside_hurdle_usd": 1259.53,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        }
+      },
+      "ledger": [
+        {
+          "symbol": "SPY",
+          "signal": "2024-03-22",
+          "entry": "2024-03-25",
+          "selection_spot_raw": 519.97,
+          "stock_entry_raw": 520.1112,
+          "exit_signal": "2024-03-27",
+          "exit": "2024-03-28",
+          "reference_pnl": 25.380935321104516,
+          "reference_100_share_gross": 337.00000000000045,
+          "stock_exit_raw": 522.925,
+          "stock_100_share_gross": 281.3799999999901,
+          "upside_hurdle_usd": 225.10399999999208,
+          "share_pnl": 20.02104189034617,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-04-04",
+          "entry": "2024-04-05",
+          "selection_spot_raw": 514.36,
+          "stock_entry_raw": 514.81,
+          "exit_signal": "2024-04-08",
+          "exit": "2024-04-09",
+          "reference_pnl": 33.87111619519692,
+          "reference_100_share_gross": 420.99999999999227,
+          "stock_exit_raw": 520.44,
+          "stock_100_share_gross": 563.0000000000109,
+          "upside_hurdle_usd": 450.40000000000873,
+          "share_pnl": 47.618287581216464,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-04-15",
+          "entry": "2024-04-16",
+          "selection_spot_raw": 504.84,
+          "stock_entry_raw": 504.66,
+          "exit_signal": "2024-04-23",
+          "exit": "2024-04-24",
+          "reference_pnl": -0.07329810359260591,
+          "reference_100_share_gross": 69.99999999999886,
+          "stock_exit_raw": 506.225,
+          "stock_100_share_gross": 156.49999999999977,
+          "upside_hurdle_usd": 125.19999999999982,
+          "share_pnl": 8.490391356654982,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-04-30",
+          "entry": "2024-05-01",
+          "selection_spot_raw": 501.6118,
+          "stock_entry_raw": 501.31,
+          "exit_signal": "2024-05-03",
+          "exit": "2024-05-06",
+          "reference_pnl": 91.71221153753777,
+          "reference_100_share_gross": 991.0000000000025,
+          "stock_exit_raw": 513.45,
+          "stock_100_share_gross": 1214.0000000000043,
+          "upside_hurdle_usd": 971.2000000000035,
+          "share_pnl": 113.94104681117915,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-06-24",
+          "entry": "2024-06-25",
+          "selection_spot_raw": 543.79,
+          "stock_entry_raw": 543.52,
+          "exit_signal": "2024-06-26",
+          "exit": "2024-06-27",
+          "reference_pnl": 7.049391286268474,
+          "reference_100_share_gross": 152.99999999999727,
+          "stock_exit_raw": 545.46,
+          "stock_100_share_gross": 194.00000000000546,
+          "upside_hurdle_usd": 155.20000000000437,
+          "share_pnl": 10.828724160882302,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-07-11",
+          "entry": "2024-07-12",
+          "selection_spot_raw": 557.63,
+          "stock_entry_raw": 557.81,
+          "exit_signal": "2024-07-16",
+          "exit": "2024-07-17",
+          "reference_pnl": 57.61934610676508,
+          "reference_100_share_gross": 721.5000000000032,
+          "stock_exit_raw": 559.425,
+          "stock_100_share_gross": 161.5000000000009,
+          "upside_hurdle_usd": 129.20000000000073,
+          "share_pnl": 7.462392228529097,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-07-17",
+          "entry": "2024-07-18",
+          "selection_spot_raw": 558.14,
+          "stock_entry_raw": 558.155,
+          "exit_signal": "2024-07-22",
+          "exit": "2024-07-23",
+          "reference_pnl": -41.51128841945865,
+          "reference_100_share_gross": -386.00000000000136,
+          "stock_exit_raw": 554.34,
+          "stock_100_share_gross": -381.4999999999941,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -41.130610277807136,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-07-24",
+          "entry": "2024-07-25",
+          "selection_spot_raw": 541.2,
+          "stock_entry_raw": 541.08,
+          "exit_signal": "2024-07-31",
+          "exit": "2024-08-01",
+          "reference_pnl": 76.85958359141296,
+          "reference_100_share_gross": 909.0000000000032,
+          "stock_exit_raw": 553.115,
+          "stock_100_share_gross": 1203.4999999999968,
+          "upside_hurdle_usd": 962.7999999999975,
+          "share_pnl": 104.08288041515607,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-08-07",
+          "entry": "2024-08-08",
+          "selection_spot_raw": 524.1692,
+          "stock_entry_raw": 523.75,
+          "exit_signal": "2024-08-08",
+          "exit": "2024-08-09",
+          "reference_pnl": 57.1562822616188,
+          "reference_100_share_gross": 673.0000000000018,
+          "stock_exit_raw": 530.2,
+          "stock_100_share_gross": 645.0000000000045,
+          "upside_hurdle_usd": 516.0000000000036,
+          "share_pnl": 54.50483011477809,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-09-06",
+          "entry": "2024-09-09",
+          "selection_spot_raw": 544.47,
+          "stock_entry_raw": 544.83,
+          "exit_signal": "2024-09-10",
+          "exit": "2024-09-11",
+          "reference_pnl": 31.239052437428654,
+          "reference_100_share_gross": 417.0000000000073,
+          "stock_exit_raw": 547.99,
+          "stock_100_share_gross": 315.9999999999968,
+          "upside_hurdle_usd": 252.79999999999745,
+          "share_pnl": 21.968590214372853,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-09-18",
+          "entry": "2024-09-19",
+          "selection_spot_raw": 570.64,
+          "stock_entry_raw": 570.43,
+          "exit_signal": "2024-09-19",
+          "exit": "2024-09-20",
+          "reference_pnl": -7.783633874380939,
+          "reference_100_share_gross": -9.000000000003183,
+          "stock_exit_raw": 567.88,
+          "stock_100_share_gross": -254.99999999999545,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -29.321254866141317,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-10-31",
+          "entry": "2024-11-01",
+          "selection_spot_raw": 571.385,
+          "stock_entry_raw": 571.63,
+          "exit_signal": "2024-11-05",
+          "exit": "2024-11-06",
+          "reference_pnl": 39.85615306888212,
+          "reference_100_share_gross": 535.99999999999,
+          "stock_exit_raw": 588.27,
+          "stock_100_share_gross": 1663.9999999999986,
+          "upside_hurdle_usd": 1331.199999999999,
+          "share_pnl": 138.3776357364768,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-12-12",
+          "entry": "2024-12-13",
+          "selection_spot_raw": 606.3301,
+          "stock_entry_raw": 606.02,
+          "exit_signal": "2024-12-16",
+          "exit": "2024-12-17",
+          "reference_pnl": -3.908191538299434,
+          "reference_100_share_gross": 37.5,
+          "stock_exit_raw": 603.945,
+          "stock_100_share_gross": -207.49999999999318,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -24.09586688372383,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2024-12-18",
+          "entry": "2024-12-19",
+          "selection_spot_raw": 591.53,
+          "stock_entry_raw": 592.07,
+          "exit_signal": "2024-12-23",
+          "exit": "2024-12-26",
+          "reference_pnl": 21.885214910807917,
+          "reference_100_share_gross": 341.9999999999959,
+          "stock_exit_raw": 599.96,
+          "stock_100_share_gross": 788.9999999999986,
+          "upside_hurdle_usd": 631.1999999999989,
+          "share_pnl": 59.554222998285695,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-02-07",
+          "entry": "2025-02-10",
+          "selection_spot_raw": 603.64,
+          "stock_entry_raw": 604.0001,
+          "exit_signal": "2025-02-11",
+          "exit": "2025-02-12",
+          "reference_pnl": 3.09089086973745,
+          "reference_100_share_gross": 122.00000000000273,
+          "stock_exit_raw": 598.68,
+          "stock_100_share_gross": -532.0100000000025,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -50.98423951778568,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-02-21",
+          "entry": "2025-02-24",
+          "selection_spot_raw": 602.14,
+          "stock_entry_raw": 602.42,
+          "exit_signal": "2025-02-28",
+          "exit": "2025-03-03",
+          "reference_pnl": -72.94502141806333,
+          "reference_100_share_gross": -794.9999999999932,
+          "stock_exit_raw": 596.62,
+          "stock_100_share_gross": -579.9999999999955,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -55.07794042953901,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-03-28",
+          "entry": "2025-03-31",
+          "selection_spot_raw": 550.122,
+          "stock_entry_raw": 549.98,
+          "exit_signal": "2025-04-01",
+          "exit": "2025-04-02",
+          "reference_pnl": 94.82369252425906,
+          "reference_100_share_gross": 1120.9999999999923,
+          "stock_exit_raw": 555.765,
+          "stock_100_share_gross": 578.4999999999968,
+          "upside_hurdle_usd": 462.79999999999745,
+          "share_pnl": 45.53324521872946,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-04-03",
+          "entry": "2025-04-04",
+          "selection_spot_raw": 524.76,
+          "stock_entry_raw": 524.61,
+          "exit_signal": "2025-04-09",
+          "exit": "2025-04-10",
+          "reference_pnl": 180.27982136707578,
+          "reference_100_share_gross": 1963.9999999999986,
+          "stock_exit_raw": 531.43,
+          "stock_100_share_gross": 681.9999999999936,
+          "upside_hurdle_usd": 545.5999999999949,
+          "share_pnl": 57.92621009027971,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-05-21",
+          "entry": "2025-05-22",
+          "selection_spot_raw": 582.8,
+          "stock_entry_raw": 583.14,
+          "exit_signal": "2025-05-27",
+          "exit": "2025-05-28",
+          "reference_pnl": 65.00025345168979,
+          "reference_100_share_gross": 839.9999999999977,
+          "stock_exit_raw": 591.54,
+          "stock_100_share_gross": 839.9999999999977,
+          "upside_hurdle_usd": 671.9999999999982,
+          "share_pnl": 64.9409907660638,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-07-15",
+          "entry": "2025-07-16",
+          "selection_spot_raw": 623.66,
+          "stock_entry_raw": 623.48,
+          "exit_signal": "2025-07-17",
+          "exit": "2025-07-18",
+          "reference_pnl": 26.790042374606855,
+          "reference_100_share_gross": 422.00000000000273,
+          "stock_exit_raw": 629.14,
+          "stock_100_share_gross": 565.9999999999968,
+          "upside_hurdle_usd": 452.79999999999745,
+          "share_pnl": 38.33945096804291,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-10-10",
+          "entry": "2025-10-13",
+          "selection_spot_raw": 660.705,
+          "stock_entry_raw": 661.415,
+          "exit_signal": "2025-10-14",
+          "exit": "2025-10-15",
+          "reference_pnl": 4.720300524831146,
+          "reference_100_share_gross": 155.00000000000682,
+          "stock_exit_raw": 666.66,
+          "stock_100_share_gross": 524.5000000000005,
+          "upside_hurdle_usd": 419.60000000000036,
+          "share_pnl": 32.60578780936066,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-10-30",
+          "entry": "2025-10-31",
+          "selection_spot_raw": 684.79,
+          "stock_entry_raw": 684.42,
+          "exit_signal": "2025-11-10",
+          "exit": "2025-11-11",
+          "reference_pnl": -34.042736974090076,
+          "reference_100_share_gross": -370.99999999999227,
+          "stock_exit_raw": 680.345,
+          "stock_100_share_gross": -407.4999999999932,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -36.7305309349631,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-11-20",
+          "entry": "2025-11-21",
+          "selection_spot_raw": 655.74,
+          "stock_entry_raw": 654.69,
+          "exit_signal": "2025-11-24",
+          "exit": "2025-11-25",
+          "reference_pnl": 97.98712979586435,
+          "reference_100_share_gross": 1376.9999999999982,
+          "stock_exit_raw": 668.81,
+          "stock_100_share_gross": 1411.999999999989,
+          "upside_hurdle_usd": 1129.5999999999913,
+          "share_pnl": 100.71146598415635,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-12-17",
+          "entry": "2025-12-18",
+          "selection_spot_raw": 678.04,
+          "stock_entry_raw": 678.35,
+          "exit_signal": "2025-12-19",
+          "exit": "2025-12-22",
+          "reference_pnl": 15.040201999059718,
+          "reference_100_share_gross": 299.0000000000009,
+          "stock_exit_raw": 684.405,
+          "stock_100_share_gross": 605.499999999995,
+          "upside_hurdle_usd": 484.399999999996,
+          "share_pnl": 37.58032611541239,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2025-12-31",
+          "entry": "2026-01-02",
+          "selection_spot_raw": 686.02,
+          "stock_entry_raw": 685.34,
+          "exit_signal": "2026-01-05",
+          "exit": "2026-01-06",
+          "reference_pnl": 7.715092170266871,
+          "reference_100_share_gross": 201.99999999999818,
+          "stock_exit_raw": 688.45,
+          "stock_100_share_gross": 311.00000000000136,
+          "upside_hurdle_usd": 248.8000000000011,
+          "share_pnl": 15.665754765247584,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2026-01-20",
+          "entry": "2026-01-21",
+          "selection_spot_raw": 680.28,
+          "stock_entry_raw": 679.67,
+          "exit_signal": "2026-01-21",
+          "exit": "2026-01-22",
+          "reference_pnl": 34.73959752265455,
+          "reference_100_share_gross": 568.0000000000064,
+          "stock_exit_raw": 690.09,
+          "stock_100_share_gross": 1042.0000000000073,
+          "upside_hurdle_usd": 833.6000000000058,
+          "share_pnl": 69.56641327106809,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2026-02-12",
+          "entry": "2026-02-13",
+          "selection_spot_raw": 681.72,
+          "stock_entry_raw": 682.03,
+          "exit_signal": "2026-02-18",
+          "exit": "2026-02-19",
+          "reference_pnl": 26.556684528878577,
+          "reference_100_share_gross": 458.0000000000041,
+          "stock_exit_raw": 684.2441,
+          "stock_100_share_gross": 221.41000000000304,
+          "upside_hurdle_usd": 177.12800000000243,
+          "share_pnl": 9.2157222666483,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "SPY",
+          "signal": "2026-03-12",
+          "entry": "2026-03-13",
+          "selection_spot_raw": 670.06,
+          "stock_entry_raw": 669.92,
+          "exit_signal": null,
+          "exit": null,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        }
+      ],
+      "pending_entry_at_cutoff": null,
+      "unfinished_stock_opportunities": 1
+    },
+    "AAPL": {
+      "source": {
+        "source": "Alpaca historical stock bars API v2, feed=sip, timeframe=1Min, asof=-",
+        "adjustment": "raw (as-traded price and volume)",
+        "first_bar_utc": "20240311133000",
+        "last_bar_utc": "20260313195900",
+        "row_count": 195480,
+        "parsed_sha256": "3f285674f9beaef7c4055a01f7ab54874279871073f4ffc031fcbf0adccd8942"
+      },
+      "complete_sessions": 498,
+      "excluded_sessions": 6,
+      "cohorts": {
+        "train": {
+          "first": "2024-03-11",
+          "last": "2024-12-31",
+          "sessions": 202,
+          "next_open_to_signal_close": {
+            "trades": 11,
+            "net_usd": 350.13,
+            "upside_hurdle_usd": 1986.4
+          },
+          "matched_shares": {
+            "trades": 11,
+            "wins": 7,
+            "losses": 4,
+            "win_rate_pct": 63.63636363636363,
+            "profit_factor": 4.37621532630369,
+            "net_usd": 648.77,
+            "mean_net_usd_per_trade": 58.97894268068558,
+            "mean_per_session_95ci": [
+              -0.784,
+              8.528
+            ],
+            "buy_hold_pct": 44.55146443427611
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 11
+            },
+            "positive_stock_moves": 8,
+            "upside_100_share_gross": 3471.05,
+            "upside_hurdle_usd": 2776.84,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "validation": {
+          "first": "2025-01-02",
+          "last": "2025-12-31",
+          "sessions": 247,
+          "next_open_to_signal_close": {
+            "trades": 14,
+            "net_usd": 929.5,
+            "upside_hurdle_usd": 4442.8
+          },
+          "matched_shares": {
+            "trades": 14,
+            "wins": 10,
+            "losses": 4,
+            "win_rate_pct": 71.42857142857143,
+            "profit_factor": 2.671509046324713,
+            "net_usd": 692.54,
+            "mean_net_usd_per_trade": 49.467068534643595,
+            "mean_per_session_95ci": [
+              -0.931,
+              6.961
+            ],
+            "buy_hold_pct": 9.052422846946357
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 14
+            },
+            "positive_stock_moves": 10,
+            "upside_100_share_gross": 5358.89,
+            "upside_hurdle_usd": 4287.11,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "holdout": {
+          "first": "2026-01-02",
+          "last": "2026-03-13",
+          "sessions": 49,
+          "next_open_to_signal_close": {
+            "trades": 5,
+            "net_usd": -125.12,
+            "upside_hurdle_usd": 808.8
+          },
+          "matched_shares": {
+            "trades": 5,
+            "wins": 3,
+            "losses": 2,
+            "win_rate_pct": 60.0,
+            "profit_factor": 0.924109430573595,
+            "net_usd": -24.81,
+            "mean_net_usd_per_trade": -4.961595388760543,
+            "mean_per_session_95ci": [
+              -14.54,
+              11.571
+            ],
+            "buy_hold_pct": -8.262259281554597
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 5
+            },
+            "positive_stock_moves": 3,
+            "upside_100_share_gross": 1664.8,
+            "upside_hurdle_usd": 1331.84,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        }
+      },
+      "ledger": [
+        {
+          "symbol": "AAPL",
+          "signal": "2024-03-21",
+          "entry": "2024-03-22",
+          "selection_spot_raw": 172.065,
+          "stock_entry_raw": 171.902,
+          "exit_signal": "2024-03-27",
+          "exit": "2024-03-28",
+          "reference_pnl": 43.03370395296406,
+          "reference_100_share_gross": 171.9999999999999,
+          "stock_exit_raw": 171.61,
+          "stock_100_share_gross": -29.199999999997317,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -15.479527086172311,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-04-04",
+          "entry": "2024-04-05",
+          "selection_spot_raw": 169.54,
+          "stock_entry_raw": 169.5,
+          "exit_signal": "2024-04-09",
+          "exit": "2024-04-10",
+          "reference_pnl": -4.05175058558325,
+          "reference_100_share_gross": 9.999999999999432,
+          "stock_exit_raw": 168.97,
+          "stock_100_share_gross": -53.000000000000114,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -22.611969914746624,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-04-15",
+          "entry": "2024-04-16",
+          "selection_spot_raw": 172.08,
+          "stock_entry_raw": 171.84,
+          "exit_signal": "2024-04-23",
+          "exit": "2024-04-24",
+          "reference_pnl": -147.72999188906215,
+          "reference_100_share_gross": -484.00000000000034,
+          "stock_exit_raw": 166.93,
+          "stock_100_share_gross": -490.99999999999966,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -149.69061939584117,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-04-30",
+          "entry": "2024-05-01",
+          "selection_spot_raw": 170.0,
+          "stock_entry_raw": 169.75,
+          "exit_signal": "2024-05-02",
+          "exit": "2024-05-03",
+          "reference_pnl": 96.07586671341778,
+          "reference_100_share_gross": 350.0,
+          "stock_exit_raw": 185.435,
+          "stock_100_share_gross": 1568.5000000000002,
+          "upside_hurdle_usd": 1254.8000000000002,
+          "share_pnl": 454.4523634648076,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-05-23",
+          "entry": "2024-05-24",
+          "selection_spot_raw": 188.62,
+          "stock_entry_raw": 188.6281,
+          "exit_signal": "2024-05-24",
+          "exit": "2024-05-28",
+          "reference_pnl": 24.21271405394691,
+          "reference_100_share_gross": 118.00000000000068,
+          "stock_exit_raw": 191.2786,
+          "stock_100_share_gross": 265.0500000000022,
+          "upside_hurdle_usd": 212.04000000000178,
+          "share_pnl": 63.176533297690185,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-06-20",
+          "entry": "2024-06-21",
+          "selection_spot_raw": 210.8,
+          "stock_entry_raw": 210.5,
+          "exit_signal": "2024-06-26",
+          "exit": "2024-06-27",
+          "reference_pnl": 55.888313030465724,
+          "reference_100_share_gross": 265.00000000000057,
+          "stock_exit_raw": 214.79,
+          "stock_100_share_gross": 428.9999999999992,
+          "upside_hurdle_usd": 343.19999999999936,
+          "share_pnl": 94.78152679005052,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-06-28",
+          "entry": "2024-07-01",
+          "selection_spot_raw": 212.43,
+          "stock_entry_raw": 213.02,
+          "exit_signal": "2024-07-01",
+          "exit": "2024-07-02",
+          "reference_pnl": 102.25983391914815,
+          "reference_100_share_gross": 463.99999999999864,
+          "stock_exit_raw": 215.96,
+          "stock_100_share_gross": 293.9999999999998,
+          "upside_hurdle_usd": 235.19999999999982,
+          "share_pnl": 61.928342325880294,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-09-23",
+          "entry": "2024-09-24",
+          "selection_spot_raw": 229.18,
+          "stock_entry_raw": 228.72,
+          "exit_signal": "2024-09-26",
+          "exit": "2024-09-27",
+          "reference_pnl": -30.372781302598014,
+          "reference_100_share_gross": -106.99999999999932,
+          "stock_exit_raw": 228.84,
+          "stock_100_share_gross": 12.000000000000455,
+          "upside_hurdle_usd": 9.600000000000364,
+          "share_pnl": -4.376353009223749,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-10-07",
+          "entry": "2024-10-08",
+          "selection_spot_raw": 223.435,
+          "stock_entry_raw": 223.56,
+          "exit_signal": "2024-10-08",
+          "exit": "2024-10-09",
+          "reference_pnl": 25.955460700323783,
+          "reference_100_share_gross": 147.99999999999898,
+          "stock_exit_raw": 225.08,
+          "stock_100_share_gross": 152.00000000000102,
+          "upside_hurdle_usd": 121.60000000000082,
+          "share_pnl": 26.958075623130753,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-10-31",
+          "entry": "2024-11-01",
+          "selection_spot_raw": 221.43,
+          "stock_entry_raw": 222.16,
+          "exit_signal": "2024-11-05",
+          "exit": "2024-11-06",
+          "reference_pnl": 48.59285845764953,
+          "reference_100_share_gross": 246.0000000000008,
+          "stock_exit_raw": 223.09,
+          "stock_100_share_gross": 93.00000000000068,
+          "upside_hurdle_usd": 74.40000000000055,
+          "share_pnl": 13.909256503365214,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2024-12-18",
+          "entry": "2024-12-19",
+          "selection_spot_raw": 248.06,
+          "stock_entry_raw": 247.41,
+          "exit_signal": "2024-12-20",
+          "exit": "2024-12-23",
+          "reference_pnl": 136.26582082696132,
+          "reference_100_share_gross": 709.9999999999994,
+          "stock_exit_raw": 253.985,
+          "stock_100_share_gross": 657.5000000000017,
+          "upside_hurdle_usd": 526.0000000000014,
+          "share_pnl": 125.72074088860063,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-01-16",
+          "entry": "2025-01-17",
+          "selection_spot_raw": 231.3,
+          "stock_entry_raw": 231.9,
+          "exit_signal": "2025-01-22",
+          "exit": "2025-01-23",
+          "reference_pnl": -186.54094822136267,
+          "reference_100_share_gross": -834.4999999999999,
+          "stock_exit_raw": 225.9,
+          "stock_100_share_gross": -600.0,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -136.2074590130551,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-02-07",
+          "entry": "2025-02-10",
+          "selection_spot_raw": 229.63,
+          "stock_entry_raw": 229.67,
+          "exit_signal": "2025-02-11",
+          "exit": "2025-02-12",
+          "reference_pnl": 63.71851815901118,
+          "reference_100_share_gross": 325.0,
+          "stock_exit_raw": 230.94,
+          "stock_100_share_gross": 127.00000000000102,
+          "upside_hurdle_usd": 101.60000000000082,
+          "share_pnl": 20.618704602503385,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-02-27",
+          "entry": "2025-02-28",
+          "selection_spot_raw": 236.16,
+          "stock_entry_raw": 235.75,
+          "exit_signal": "2025-02-28",
+          "exit": "2025-03-03",
+          "reference_pnl": 95.4208203940916,
+          "reference_100_share_gross": 486.00000000000136,
+          "stock_exit_raw": 241.685,
+          "stock_100_share_gross": 593.5000000000002,
+          "upside_hurdle_usd": 474.8000000000002,
+          "share_pnl": 118.72740392264132,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-03-13",
+          "entry": "2025-03-14",
+          "selection_spot_raw": 211.91,
+          "stock_entry_raw": 212.505,
+          "exit_signal": "2025-03-17",
+          "exit": "2025-03-18",
+          "reference_pnl": 61.56023266473403,
+          "reference_100_share_gross": 290.00000000000057,
+          "stock_exit_raw": 214.965,
+          "stock_100_share_gross": 246.0000000000008,
+          "upside_hurdle_usd": 196.80000000000064,
+          "share_pnl": 50.815072593582954,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-03-28",
+          "entry": "2025-03-31",
+          "selection_spot_raw": 218.0,
+          "stock_entry_raw": 217.73,
+          "exit_signal": "2025-04-01",
+          "exit": "2025-04-02",
+          "reference_pnl": 129.57983701519333,
+          "reference_100_share_gross": 593.9999999999998,
+          "stock_exit_raw": 221.68,
+          "stock_100_share_gross": 395.0000000000017,
+          "upside_hurdle_usd": 316.00000000000136,
+          "share_pnl": 83.60338718713137,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-04-03",
+          "entry": "2025-04-04",
+          "selection_spot_raw": 196.17,
+          "stock_entry_raw": 195.93,
+          "exit_signal": "2025-04-09",
+          "exit": "2025-04-10",
+          "reference_pnl": 119.96532398507952,
+          "reference_100_share_gross": 493.0000000000007,
+          "stock_exit_raw": 190.39,
+          "stock_100_share_gross": -554.000000000002,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -148.20397064265762,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-05-05",
+          "entry": "2025-05-06",
+          "selection_spot_raw": 197.6222,
+          "stock_entry_raw": 199.35,
+          "exit_signal": "2025-05-12",
+          "exit": "2025-05-13",
+          "reference_pnl": 312.04313234209076,
+          "reference_100_share_gross": 1266.0000000000025,
+          "stock_exit_raw": 210.625,
+          "stock_100_share_gross": 1127.5000000000005,
+          "upside_hurdle_usd": 902.0000000000005,
+          "share_pnl": 275.4584239733658,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-06-05",
+          "entry": "2025-06-06",
+          "selection_spot_raw": 204.44,
+          "stock_entry_raw": 205.04,
+          "exit_signal": "2025-06-20",
+          "exit": "2025-06-23",
+          "reference_pnl": -58.166586854355955,
+          "reference_100_share_gross": -208.00000000000125,
+          "stock_exit_raw": 200.81,
+          "stock_100_share_gross": -422.999999999999,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -110.02339795279931,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-07-31",
+          "entry": "2025-08-01",
+          "selection_spot_raw": 210.92,
+          "stock_entry_raw": 213.16,
+          "exit_signal": "2025-08-06",
+          "exit": "2025-08-07",
+          "reference_pnl": 47.45340602986107,
+          "reference_100_share_gross": 230.00000000000114,
+          "stock_exit_raw": 217.07,
+          "stock_100_share_gross": 390.99999999999966,
+          "upside_hurdle_usd": 312.7999999999997,
+          "share_pnl": 84.60864780126394,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-08-20",
+          "entry": "2025-08-21",
+          "selection_spot_raw": 225.27,
+          "stock_entry_raw": 225.32,
+          "exit_signal": "2025-08-22",
+          "exit": "2025-08-25",
+          "reference_pnl": 25.668567316201006,
+          "reference_100_share_gross": 147.99999999999898,
+          "stock_exit_raw": 226.5684,
+          "stock_100_share_gross": 124.84000000000037,
+          "upside_hurdle_usd": 99.8720000000003,
+          "share_pnl": 20.673096898205586,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-09-10",
+          "entry": "2025-09-11",
+          "selection_spot_raw": 227.565,
+          "stock_entry_raw": 227.13,
+          "exit_signal": "2025-09-12",
+          "exit": "2025-09-15",
+          "reference_pnl": 151.95564627314343,
+          "reference_100_share_gross": 721.9999999999999,
+          "stock_exit_raw": 237.29,
+          "stock_100_share_gross": 1015.9999999999997,
+          "upside_hurdle_usd": 812.7999999999997,
+          "share_pnl": 216.3957209525388,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-10-10",
+          "entry": "2025-10-13",
+          "selection_spot_raw": 248.17,
+          "stock_entry_raw": 247.99,
+          "exit_signal": "2025-10-15",
+          "exit": "2025-10-16",
+          "reference_pnl": -4.592745703277615,
+          "reference_100_share_gross": 12.000000000000455,
+          "stock_exit_raw": 247.35,
+          "stock_100_share_gross": -64.00000000000148,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -19.884772400685506,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-11-20",
+          "entry": "2025-11-21",
+          "selection_spot_raw": 266.965,
+          "stock_entry_raw": 266.5395,
+          "exit_signal": "2025-11-24",
+          "exit": "2025-11-25",
+          "reference_pnl": 178.16133269756847,
+          "reference_100_share_gross": 986.0000000000014,
+          "stock_exit_raw": 277.67,
+          "stock_100_share_gross": 1113.050000000004,
+          "upside_hurdle_usd": 890.4400000000032,
+          "share_pnl": 201.54953340619522,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-12-17",
+          "entry": "2025-12-18",
+          "selection_spot_raw": 272.49,
+          "stock_entry_raw": 271.38,
+          "exit_signal": "2025-12-19",
+          "exit": "2025-12-22",
+          "reference_pnl": -6.7227127011401535,
+          "reference_100_share_gross": 1.4999999999986358,
+          "stock_exit_raw": 273.63,
+          "stock_100_share_gross": 225.0,
+          "upside_hurdle_usd": 180.0,
+          "share_pnl": 34.40856815677944,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2025-12-31",
+          "entry": "2026-01-02",
+          "selection_spot_raw": 272.66,
+          "stock_entry_raw": 272.99,
+          "exit_signal": "2026-01-09",
+          "exit": "2026-01-12",
+          "reference_pnl": -244.0812025439409,
+          "reference_100_share_gross": -1292.5000000000011,
+          "stock_exit_raw": 259.935,
+          "stock_100_share_gross": -1305.5000000000007,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -245.8210582151678,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2026-01-16",
+          "entry": "2026-01-20",
+          "selection_spot_raw": 254.48,
+          "stock_entry_raw": 253.91,
+          "exit_signal": "2026-01-26",
+          "exit": "2026-01-27",
+          "reference_pnl": 46.15852302155781,
+          "reference_100_share_gross": 268.9999999999998,
+          "stock_exit_raw": 259.66,
+          "stock_100_share_gross": 575.0000000000028,
+          "upside_hurdle_usd": 460.0000000000023,
+          "share_pnl": 106.09679947943096,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2026-02-12",
+          "entry": "2026-02-13",
+          "selection_spot_raw": 261.5,
+          "stock_entry_raw": 260.28,
+          "exit_signal": "2026-02-17",
+          "exit": "2026-02-18",
+          "reference_pnl": 27.319994898523873,
+          "reference_100_share_gross": 180.00000000000114,
+          "stock_exit_raw": 263.428,
+          "stock_100_share_gross": 314.80000000000246,
+          "upside_hurdle_usd": 251.84000000000196,
+          "share_pnl": 53.404308964313714,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2026-02-19",
+          "entry": "2026-02-20",
+          "selection_spot_raw": 258.75,
+          "stock_entry_raw": 258.75,
+          "exit_signal": "2026-02-20",
+          "exit": "2026-02-23",
+          "reference_pnl": 101.38014288218164,
+          "reference_100_share_gross": 561.9999999999948,
+          "stock_exit_raw": 266.5,
+          "stock_100_share_gross": 775.0,
+          "upside_hurdle_usd": 620.0,
+          "share_pnl": 142.5823469907573,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "AAPL",
+          "signal": "2026-02-27",
+          "entry": "2026-03-02",
+          "selection_spot_raw": 260.82,
+          "stock_entry_raw": 262.935,
+          "exit_signal": "2026-03-09",
+          "exit": "2026-03-10",
+          "reference_pnl": -55.897625693743976,
+          "reference_100_share_gross": -256.9999999999993,
+          "stock_exit_raw": 259.035,
+          "stock_100_share_gross": -389.9999999999977,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -81.07037416313688,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        }
+      ],
+      "pending_entry_at_cutoff": "2026-03-13",
+      "unfinished_stock_opportunities": 0
+    },
+    "NVDA": {
+      "source": {
+        "source": "Alpaca historical stock bars API v2, feed=sip, timeframe=1Min, asof=-",
+        "adjustment": "raw (as-traded price and volume)",
+        "first_bar_utc": "20240311133000",
+        "last_bar_utc": "20260313195900",
+        "row_count": 195480,
+        "parsed_sha256": "d151a4105de6dc848b1304505a74e331fff7027f777a53eec43408654f2d589a"
+      },
+      "complete_sessions": 498,
+      "excluded_sessions": 6,
+      "cohorts": {
+        "train": {
+          "first": "2024-03-11",
+          "last": "2024-12-31",
+          "sessions": 202,
+          "next_open_to_signal_close": {
+            "trades": 11,
+            "net_usd": -691.29,
+            "upside_hurdle_usd": 1696.0
+          },
+          "matched_shares": {
+            "trades": 11,
+            "wins": 5,
+            "losses": 6,
+            "win_rate_pct": 45.45454545454545,
+            "profit_factor": 0.8624153198419807,
+            "net_usd": -186.46,
+            "mean_net_usd_per_trade": -16.95064673708996,
+            "mean_per_session_95ci": [
+              -9.261,
+              7.225
+            ],
+            "buy_hold_pct": 55.16974644624143
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 11
+            },
+            "positive_stock_moves": 5,
+            "upside_100_share_gross": 2864.95,
+            "upside_hurdle_usd": 2291.96,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "validation": {
+          "first": "2025-01-02",
+          "last": "2025-12-31",
+          "sessions": 247,
+          "next_open_to_signal_close": {
+            "trades": 15,
+            "net_usd": 36.44,
+            "upside_hurdle_usd": 1898.01
+          },
+          "matched_shares": {
+            "trades": 15,
+            "wins": 6,
+            "losses": 9,
+            "win_rate_pct": 40.0,
+            "profit_factor": 0.8290969424165943,
+            "net_usd": -225.95,
+            "mean_net_usd_per_trade": -15.063100064779125,
+            "mean_per_session_95ci": [
+              -5.838,
+              4.648
+            ],
+            "buy_hold_pct": 36.940545939530274
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 15
+            },
+            "positive_stock_moves": 6,
+            "upside_100_share_gross": 3054.99,
+            "upside_hurdle_usd": 2443.99,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        },
+        "holdout": {
+          "first": "2026-01-02",
+          "last": "2026-03-13",
+          "sessions": 49,
+          "next_open_to_signal_close": {
+            "trades": 5,
+            "net_usd": -123.82,
+            "upside_hurdle_usd": 203.2
+          },
+          "matched_shares": {
+            "trades": 5,
+            "wins": 2,
+            "losses": 3,
+            "win_rate_pct": 40.0,
+            "profit_factor": 1.8210754149317316,
+            "net_usd": 80.54,
+            "mean_net_usd_per_trade": 16.107069335143024,
+            "mean_per_session_95ci": [
+              -3.744,
+              7.816
+            ],
+            "buy_hold_pct": -5.177734812368344
+          },
+          "calls": {
+            "outcome": "unresolved",
+            "status_counts": {
+              "unresolved_chain": 5
+            },
+            "positive_stock_moves": 3,
+            "upside_100_share_gross": 728.78,
+            "upside_hurdle_usd": 583.02,
+            "upside_capture_pct": null,
+            "net_usd": null,
+            "mean_net_usd_per_opportunity": null
+          }
+        }
+      },
+      "ledger": [
+        {
+          "symbol": "NVDA",
+          "signal": "2024-03-26",
+          "entry": "2024-03-27",
+          "selection_spot_raw": 931.0956,
+          "stock_entry_raw": 927.4392,
+          "exit_signal": "2024-04-10",
+          "exit": "2024-04-11",
+          "reference_pnl": -334.3120982123937,
+          "reference_100_share_gross": -6101.999999999989,
+          "stock_exit_raw": 871.71,
+          "stock_100_share_gross": -5572.919999999999,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -307.0828252026977,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-04-15",
+          "entry": "2024-04-16",
+          "selection_spot_raw": 865.15,
+          "stock_entry_raw": 865.3749,
+          "exit_signal": "2024-04-23",
+          "exit": "2024-04-24",
+          "reference_pnl": -237.44943013071315,
+          "reference_100_share_gross": -3990.099999999998,
+          "stock_exit_raw": 836.72,
+          "stock_100_share_gross": -2865.49,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -172.3614445525609,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-06-24",
+          "entry": "2024-06-25",
+          "selection_spot_raw": 121.42,
+          "stock_entry_raw": 120.81,
+          "exit_signal": "2024-06-25",
+          "exit": "2024-06-26",
+          "reference_pnl": 203.6809346915752,
+          "reference_100_share_gross": 510.99999999999994,
+          "stock_exit_raw": 126.9995,
+          "stock_100_share_gross": 618.9499999999996,
+          "upside_hurdle_usd": 495.1599999999997,
+          "share_pnl": 248.86298548226114,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-07-11",
+          "entry": "2024-07-12",
+          "selection_spot_raw": 128.75,
+          "stock_entry_raw": 128.87,
+          "exit_signal": "2024-07-18",
+          "exit": "2024-07-19",
+          "reference_pnl": -285.76055450874355,
+          "reference_100_share_gross": -716.0000000000011,
+          "stock_exit_raw": 119.5204,
+          "stock_100_share_gross": -934.960000000001,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -369.3146138562597,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-07-24",
+          "entry": "2024-07-25",
+          "selection_spot_raw": 113.34,
+          "stock_entry_raw": 113.29,
+          "exit_signal": "2024-07-31",
+          "exit": "2024-08-01",
+          "reference_pnl": 174.5313515966891,
+          "reference_100_share_gross": 411.00000000000136,
+          "stock_exit_raw": 117.51,
+          "stock_100_share_gross": 421.9999999999999,
+          "upside_hurdle_usd": 337.5999999999999,
+          "share_pnl": 179.02781427716855,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-08-07",
+          "entry": "2024-08-08",
+          "selection_spot_raw": 101.55,
+          "stock_entry_raw": 101.05,
+          "exit_signal": "2024-08-09",
+          "exit": "2024-08-12",
+          "reference_pnl": 125.6873166847954,
+          "reference_100_share_gross": 270.9999999999994,
+          "stock_exit_raw": 107.15,
+          "stock_100_share_gross": 610.0000000000009,
+          "upside_hurdle_usd": 488.00000000000074,
+          "share_pnl": 294.4722893377675,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-08-22",
+          "entry": "2024-08-23",
+          "selection_spot_raw": 125.6051,
+          "stock_entry_raw": 125.64,
+          "exit_signal": "2024-08-23",
+          "exit": "2024-08-26",
+          "reference_pnl": 129.11340686430776,
+          "reference_100_share_gross": 343.0000000000007,
+          "stock_exit_raw": 129.98,
+          "stock_100_share_gross": 433.9999999999989,
+          "upside_hurdle_usd": 347.19999999999914,
+          "share_pnl": 165.5120558950075,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-08-29",
+          "entry": "2024-08-30",
+          "selection_spot_raw": 119.4,
+          "stock_entry_raw": 119.01,
+          "exit_signal": "2024-09-09",
+          "exit": "2024-09-10",
+          "reference_pnl": -549.9956265694045,
+          "reference_100_share_gross": -1298.9999999999995,
+          "stock_exit_raw": 109.0302,
+          "stock_100_share_gross": -997.9800000000012,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -425.7777479624192,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-09-18",
+          "entry": "2024-09-19",
+          "selection_spot_raw": 117.58,
+          "stock_entry_raw": 118.03,
+          "exit_signal": "2024-09-19",
+          "exit": "2024-09-20",
+          "reference_pnl": 19.81408371229918,
+          "reference_100_share_gross": 63.000000000000966,
+          "stock_exit_raw": 117.69,
+          "stock_100_share_gross": -34.00000000000034,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -21.38234593624111,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-10-31",
+          "entry": "2024-11-01",
+          "selection_spot_raw": 134.94,
+          "stock_entry_raw": 135.31,
+          "exit_signal": "2024-11-05",
+          "exit": "2024-11-06",
+          "reference_pnl": 186.1642868617664,
+          "reference_100_share_gross": 521.0000000000008,
+          "stock_exit_raw": 143.11,
+          "stock_100_share_gross": 780.0000000000011,
+          "upside_hurdle_usd": 624.0000000000009,
+          "share_pnl": 280.8848616856312,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-11-22",
+          "entry": "2024-11-25",
+          "selection_spot_raw": 140.71,
+          "stock_entry_raw": 139.885,
+          "exit_signal": "2024-12-02",
+          "exit": "2024-12-03",
+          "reference_pnl": -122.76786243997412,
+          "reference_100_share_gross": -328.9999999999992,
+          "stock_exit_raw": 138.42,
+          "stock_100_share_gross": -146.50000000000034,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -59.29814327564691,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2024-12-31",
+          "entry": "2025-01-02",
+          "selection_spot_raw": 136.385,
+          "stock_entry_raw": 137.55,
+          "exit_signal": "2025-01-02",
+          "exit": "2025-01-03",
+          "reference_pnl": 76.72649807449307,
+          "reference_100_share_gross": 228.0000000000001,
+          "stock_exit_raw": 141.115,
+          "stock_100_share_gross": 356.4999999999998,
+          "upside_hurdle_usd": 285.1999999999998,
+          "share_pnl": 122.43732210594135,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-01-07",
+          "entry": "2025-01-08",
+          "selection_spot_raw": 141.84,
+          "stock_entry_raw": 143.17,
+          "exit_signal": "2025-01-15",
+          "exit": "2025-01-16",
+          "reference_pnl": -231.14701993978088,
+          "reference_100_share_gross": -640.0000000000006,
+          "stock_exit_raw": 138.1933,
+          "stock_100_share_gross": -497.6699999999994,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -180.5919282333407,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-01-27",
+          "entry": "2025-01-28",
+          "selection_spot_raw": 121.62,
+          "stock_entry_raw": 120.3001,
+          "exit_signal": "2025-01-28",
+          "exit": "2025-01-29",
+          "reference_pnl": 286.96544294185696,
+          "reference_100_share_gross": 717.0099999999991,
+          "stock_exit_raw": 126.22,
+          "stock_100_share_gross": 591.9899999999998,
+          "upside_hurdle_usd": 473.59199999999987,
+          "share_pnl": 238.75559080354378,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-02-21",
+          "entry": "2025-02-24",
+          "selection_spot_raw": 137.39,
+          "stock_entry_raw": 137.55,
+          "exit_signal": "2025-02-26",
+          "exit": "2025-02-27",
+          "reference_pnl": -200.80018935938733,
+          "reference_100_share_gross": -531.0000000000002,
+          "stock_exit_raw": 132.715,
+          "stock_100_share_gross": -483.5000000000008,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -182.53999076434047,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-02-27",
+          "entry": "2025-02-28",
+          "selection_spot_raw": 117.65,
+          "stock_entry_raw": 116.93,
+          "exit_signal": "2025-03-05",
+          "exit": "2025-03-06",
+          "reference_pnl": -38.30421598756675,
+          "reference_100_share_gross": -74.00000000000091,
+          "stock_exit_raw": 113.1798,
+          "stock_100_share_gross": -375.02000000000066,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -167.1650805496074,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-03-06",
+          "entry": "2025-03-07",
+          "selection_spot_raw": 111.79,
+          "stock_entry_raw": 111.96,
+          "exit_signal": "2025-03-12",
+          "exit": "2025-03-13",
+          "reference_pnl": 194.5592349443259,
+          "reference_100_share_gross": 448.9999999999995,
+          "stock_exit_raw": 116.35,
+          "stock_100_share_gross": 439.00000000000006,
+          "upside_hurdle_usd": 351.20000000000005,
+          "share_pnl": 188.82053431126587,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-03-27",
+          "entry": "2025-03-28",
+          "selection_spot_raw": 111.28,
+          "stock_entry_raw": 110.94,
+          "exit_signal": "2025-04-01",
+          "exit": "2025-04-02",
+          "reference_pnl": -65.00640918272438,
+          "reference_100_share_gross": -129.50000000000017,
+          "stock_exit_raw": 107.31,
+          "stock_100_share_gross": -362.99999999999955,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -170.4022408752353,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-04-03",
+          "entry": "2025-04-04",
+          "selection_spot_raw": 99.22,
+          "stock_entry_raw": 99.02,
+          "exit_signal": "2025-04-07",
+          "exit": "2025-04-08",
+          "reference_pnl": -69.5792641324615,
+          "reference_100_share_gross": -124.00000000000091,
+          "stock_exit_raw": 103.26,
+          "stock_100_share_gross": 424.0000000000009,
+          "upside_hurdle_usd": 339.2000000000007,
+          "share_pnl": 206.84489223778382,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-08-19",
+          "entry": "2025-08-20",
+          "selection_spot_raw": 174.5999,
+          "stock_entry_raw": 174.62,
+          "exit_signal": "2025-08-21",
+          "exit": "2025-08-22",
+          "reference_pnl": -12.527496403653458,
+          "reference_100_share_gross": -19.39999999999884,
+          "stock_exit_raw": 171.5299,
+          "stock_100_share_gross": -309.0100000000007,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -95.3710877641588,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-10-10",
+          "entry": "2025-10-13",
+          "selection_spot_raw": 188.66,
+          "stock_entry_raw": 188.745,
+          "exit_signal": "2025-10-17",
+          "exit": "2025-10-20",
+          "reference_pnl": -133.31431989999965,
+          "reference_100_share_gross": -475.49999999999955,
+          "stock_exit_raw": 182.415,
+          "stock_100_share_gross": -633.0000000000013,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -174.48195643098643,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-11-04",
+          "entry": "2025-11-05",
+          "selection_spot_raw": 199.3601,
+          "stock_entry_raw": 197.92,
+          "exit_signal": "2025-11-10",
+          "exit": "2025-11-11",
+          "reference_pnl": -0.46412307253831386,
+          "reference_100_share_gross": 25.99999999999909,
+          "stock_exit_raw": 194.445,
+          "stock_100_share_gross": -347.49999999999943,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -94.6792127253866,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-11-20",
+          "entry": "2025-11-21",
+          "selection_spot_raw": 181.78,
+          "stock_entry_raw": 180.225,
+          "exit_signal": "2025-11-24",
+          "exit": "2025-11-25",
+          "reference_pnl": 29.23885345378858,
+          "reference_100_share_gross": 131.49999999999977,
+          "stock_exit_raw": 174.1,
+          "stock_100_share_gross": -612.5,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -176.71918964917586,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-12-03",
+          "entry": "2025-12-04",
+          "selection_spot_raw": 180.8465,
+          "stock_entry_raw": 180.86,
+          "exit_signal": "2025-12-04",
+          "exit": "2025-12-05",
+          "reference_pnl": 41.948142160613315,
+          "reference_100_share_gross": 178.0000000000001,
+          "stock_exit_raw": 184.18,
+          "stock_100_share_gross": 331.9999999999993,
+          "upside_hurdle_usd": 265.59999999999945,
+          "share_pnl": 84.67712212676179,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-12-12",
+          "entry": "2025-12-15",
+          "selection_spot_raw": 177.15,
+          "stock_entry_raw": 177.56,
+          "exit_signal": "2025-12-16",
+          "exit": "2025-12-17",
+          "reference_pnl": -18.812410124965936,
+          "reference_100_share_gross": -42.10000000000207,
+          "stock_exit_raw": 174.96,
+          "stock_100_share_gross": -259.99999999999943,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -80.12338334099422,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-12-17",
+          "entry": "2025-12-18",
+          "selection_spot_raw": 174.5013,
+          "stock_entry_raw": 174.015,
+          "exit_signal": "2025-12-19",
+          "exit": "2025-12-22",
+          "reference_pnl": 176.9599744983152,
+          "reference_100_share_gross": 643.0000000000007,
+          "stock_exit_raw": 183.13,
+          "stock_100_share_gross": 911.5000000000009,
+          "upside_hurdle_usd": 729.2000000000007,
+          "share_pnl": 254.5921077762423,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2025-12-31",
+          "entry": "2026-01-02",
+          "selection_spot_raw": 190.254,
+          "stock_entry_raw": 190.8462,
+          "exit_signal": "2026-01-15",
+          "exit": "2026-01-16",
+          "reference_pnl": -77.89406767630499,
+          "reference_100_share_gross": -269.50000000000216,
+          "stock_exit_raw": 188.99,
+          "stock_100_share_gross": -185.62000000000012,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -55.56896110882553,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2026-01-16",
+          "entry": "2026-01-20",
+          "selection_spot_raw": 181.72,
+          "stock_entry_raw": 180.89,
+          "exit_signal": "2026-01-21",
+          "exit": "2026-01-22",
+          "reference_pnl": 32.53821533433438,
+          "reference_100_share_gross": 143.99999999999977,
+          "stock_exit_raw": 185.14,
+          "stock_100_share_gross": 425.0,
+          "upside_hurdle_usd": 340.0,
+          "share_pnl": 110.33731917832392,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2026-02-02",
+          "entry": "2026-02-03",
+          "selection_spot_raw": 185.94,
+          "stock_entry_raw": 185.45,
+          "exit_signal": "2026-02-06",
+          "exit": "2026-02-09",
+          "reference_pnl": -28.985885138297817,
+          "reference_100_share_gross": -81.99999999999932,
+          "stock_exit_raw": 185.6878,
+          "stock_100_share_gross": 23.780000000002133,
+          "upside_hurdle_usd": 19.024000000001706,
+          "share_pnl": -0.5927593286114643,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2026-02-12",
+          "entry": "2026-02-13",
+          "selection_spot_raw": 186.165,
+          "stock_entry_raw": 185.75,
+          "exit_signal": "2026-02-17",
+          "exit": "2026-02-18",
+          "reference_pnl": -72.78683796794849,
+          "reference_100_share_gross": -247.01000000000022,
+          "stock_exit_raw": 188.55,
+          "stock_100_share_gross": 280.00000000000114,
+          "upside_hurdle_usd": 224.0000000000009,
+          "share_pnl": 68.2832279687891,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        },
+        {
+          "symbol": "NVDA",
+          "signal": "2026-02-26",
+          "entry": "2026-02-27",
+          "selection_spot_raw": 180.78,
+          "stock_entry_raw": 180.16,
+          "exit_signal": "2026-03-02",
+          "exit": "2026-03-03",
+          "reference_pnl": 23.311933274741932,
+          "reference_100_share_gross": 109.99999999999943,
+          "stock_exit_raw": 178.9,
+          "stock_100_share_gross": -125.99999999999909,
+          "upside_hurdle_usd": 0.0,
+          "share_pnl": -41.923480033960914,
+          "option": {
+            "status": "unresolved_chain",
+            "net_usd": null
+          }
+        }
+      ],
+      "pending_entry_at_cutoff": "2026-03-13",
+      "unfinished_stock_opportunities": 0
+    }
+  },
+  "option_files": []
+}

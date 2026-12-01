@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "full_market_data_source": "Alpaca SIP",
+  "requested_symbols": ["AAPL", "NVDA", "AMD", "QQQ", "SNAP", "BP"],
+  "calendar": "Complete 390-minute SPY regular sessions",
+  "lookback": 60,
+  "minimum_complete": 55,
+  "minimum_median_dollar_volume": 20000000,
+  "minimum_median_close": 10,
+  "dollar_volume": "Sum of minute close times volume, across complete regular sessions",
+  "seasoning": "60 completed SPY reference sessions since first bar, before decision date",
+  "universe_cap": null,
+  "cap_reason": "Evaluate every qualifying name to avoid a mega-cap tilt.",
+  "sleeve_usd": 5000,
+  "max_planned_loss_usd": 50,
+  "cost_bps_per_side": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "assumed_fee_usd_per_side_at_nonzero_bps": 1,
+  "train_start": "2024-01-01",
+  "validation_start": "2025-01-01",
+  "holdout_start": "2026-01-01",
+  "bootstrap_samples": 2000,
+  "bootstrap_seed": 19,
+  "headline": "Holdout 95% date-clustered bootstrap interval for mean net USD per tradable symbol-session at assumed 5 bps per side plus $1 per side. Resample dates jointly, preserve all sleeves and no-trade zeros.",
+  "effective_sample_size": "Raw trades adjusted by iid / date-clustered variance of mean P&L per trade at 5 bps, capped at raw trades; unavailable for degenerate variance.",
+  "unknown_adjustment": "Legacy SPY alone can be evaluated with unverified adjustment. Additional symbols require one documented uniform policy.",
+  "promotion": "Historical research only."
+}

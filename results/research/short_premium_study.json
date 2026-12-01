@@ -1,8 +1,8 @@
 {
   "schema": "dt-short-premium-study-v1",
-  "generated_at_utc": "2026-11-25T18:24:53.045530+00:00",
+  "generated_at_utc": "2026-11-30T02:48:07.810494+00:00",
   "evidence": "Bachelier premium from pre-break realized vol (zero variance risk premium), empirical settlement at the session close; underlying-bps proxy, never measured option P&L",
-  "source_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048",
+  "source_sha256": "1e279248bf80fbd78df0893b54906f0f218ef863aa01b094cc7b16f4d0668249",
   "spread_pct": 0.01,
   "events": {
     "breakouts": 485,
@@ -88,17 +88,17 @@
           "wing_bps": 100.0,
           "name": "w0_wing100"
         },
-        "maximin_mean_bps": 7.410622410889979,
+        "maximin_mean_bps": 7.410622410889975,
         "train": {
           "trades": 195,
-          "mean_bps": 7.410622410889979,
-          "total_bps": 1445.0713701235459,
+          "mean_bps": 7.410622410889975,
+          "total_bps": 1445.0713701235452,
           "win_rate": 0.6410256410256411
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 9.931230177435955,
-          "total_bps": 2403.357702939501,
+          "mean_bps": 9.931230177435953,
+          "total_bps": 2403.3577029395005,
           "win_rate": 0.6363636363636364
         }
       },
@@ -108,17 +108,17 @@
           "wing_bps": 100.0,
           "name": "w25_wing100"
         },
-        "maximin_mean_bps": 6.65522386525956,
+        "maximin_mean_bps": 6.655223865259561,
         "train": {
           "trades": 195,
-          "mean_bps": 6.65522386525956,
-          "total_bps": 1297.7686537256143,
+          "mean_bps": 6.655223865259561,
+          "total_bps": 1297.7686537256145,
           "win_rate": 0.6871794871794872
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 8.570316024696968,
-          "total_bps": 2074.0164779766665,
+          "mean_bps": 8.570316024696966,
+          "total_bps": 2074.016477976666,
           "win_rate": 0.6652892561983471
         }
       },
@@ -137,8 +137,8 @@
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 6.97731776694333,
-          "total_bps": 1688.510899600286,
+          "mean_bps": 6.977317766943331,
+          "total_bps": 1688.5108996002862,
           "win_rate": 0.5826446280991735
         }
       },
@@ -148,17 +148,17 @@
           "wing_bps": 75.0,
           "name": "w25_wing75"
         },
-        "maximin_mean_bps": 4.788944094666801,
+        "maximin_mean_bps": 4.7889440946668,
         "train": {
           "trades": 195,
-          "mean_bps": 4.788944094666801,
-          "total_bps": 933.8440984600263,
+          "mean_bps": 4.7889440946668,
+          "total_bps": 933.844098460026,
           "win_rate": 0.6564102564102564
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 5.6164036142043505,
-          "total_bps": 1359.1696746374528,
+          "mean_bps": 5.616403614204347,
+          "total_bps": 1359.1696746374519,
           "win_rate": 0.6198347107438017
         }
       },
@@ -168,17 +168,17 @@
           "wing_bps": 100.0,
           "name": "w50_wing100"
         },
-        "maximin_mean_bps": 4.0733283961063105,
+        "maximin_mean_bps": 4.073328396106312,
         "train": {
           "trades": 195,
-          "mean_bps": 4.0733283961063105,
-          "total_bps": 794.2990372407306,
+          "mean_bps": 4.073328396106312,
+          "total_bps": 794.299037240731,
           "win_rate": 0.7948717948717948
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 5.49363698826509,
-          "total_bps": 1329.4601511601518,
+          "mean_bps": 5.493636988265088,
+          "total_bps": 1329.4601511601513,
           "win_rate": 0.743801652892562
         }
       },
@@ -188,17 +188,17 @@
           "wing_bps": 75.0,
           "name": "w50_wing75"
         },
-        "maximin_mean_bps": 2.207048625513553,
+        "maximin_mean_bps": 2.20704862551355,
         "train": {
           "trades": 195,
-          "mean_bps": 2.207048625513553,
-          "total_bps": 430.37448197514277,
+          "mean_bps": 2.20704862551355,
+          "total_bps": 430.3744819751423,
           "win_rate": 0.7435897435897436
         },
         "validation": {
           "trades": 242,
-          "mean_bps": 2.539724577772467,
-          "total_bps": 614.613347820937,
+          "mean_bps": 2.5397245777724673,
+          "total_bps": 614.6133478209371,
           "win_rate": 0.6859504132231405
         }
       }
@@ -214,20 +214,20 @@
     },
     "train": {
       "trades": 195,
-      "mean_bps": 7.410622410889979,
-      "total_bps": 1445.0713701235459,
+      "mean_bps": 7.410622410889975,
+      "total_bps": 1445.0713701235452,
       "win_rate": 0.6410256410256411
     },
     "validation": {
       "trades": 242,
-      "mean_bps": 9.931230177435955,
-      "total_bps": 2403.357702939501,
+      "mean_bps": 9.931230177435953,
+      "total_bps": 2403.3577029395005,
       "win_rate": 0.6363636363636364
     },
     "holdout": {
       "trades": 48,
-      "mean_bps": 23.278330956886354,
-      "total_bps": 1117.359885930545,
+      "mean_bps": 23.27833095688635,
+      "total_bps": 1117.3598859305448,
       "win_rate": 0.7916666666666666
     },
     "holdout_sensitivity": {
@@ -245,28 +245,75 @@
       },
       "spread0.01_iv0.8": {
         "trades": 48,
-        "mean_bps": 11.389297822537538,
-        "total_bps": 546.6862954818018,
+        "mean_bps": 11.389297822537536,
+        "total_bps": 546.6862954818017,
         "win_rate": 0.6875
       },
       "spread0.01_iv1": {
         "trades": 48,
-        "mean_bps": 23.278330956886354,
-        "total_bps": 1117.359885930545,
+        "mean_bps": 23.27833095688635,
+        "total_bps": 1117.3598859305448,
         "win_rate": 0.7916666666666666
       },
       "spread0.02_iv0.8": {
         "trades": 48,
-        "mean_bps": 10.201487065318725,
-        "total_bps": 489.6713791352988,
+        "mean_bps": 10.201487065318727,
+        "total_bps": 489.6713791352989,
         "win_rate": 0.6875
       },
       "spread0.02_iv1": {
         "trades": 48,
-        "mean_bps": 21.883089378468927,
-        "total_bps": 1050.3882901665086,
+        "mean_bps": 21.883089378468924,
+        "total_bps": 1050.3882901665083,
         "win_rate": 0.7708333333333334
       }
     }
+  },
+  "quote_comparison": {
+    "instrument": "One short ATM call and one short put at the same captured strike, no wings",
+    "feed": "indicative",
+    "entry": "first synchronized fresh pair within 60s of break, sell both bids",
+    "settlement": "quote closeout at both asks observed in final 30s through 16:00 ET on full sessions; before commissions, no broker fills",
+    "limitations": "The standard collector stops at 15:45 ET and captures no protective wings. Missing observations are unresolved. The variance diagnostic uses a normal-model inversion of the observed bid credit and post-break squared log returns.",
+    "status": "insufficient data",
+    "cohorts": {
+      "train": {
+        "opportunities": 195,
+        "coverage": {
+          "no_capture": 195
+        },
+        "quote_priced_sessions": 0,
+        "paired_sessions": 0,
+        "observed_quote_mean_bps_on_priced": null,
+        "paired_quote_mean_bps": null,
+        "paired_model_mean_bps": null,
+        "original_winged_model_mean_bps": 7.410622410889975
+      },
+      "validation": {
+        "opportunities": 242,
+        "coverage": {
+          "no_capture": 242
+        },
+        "quote_priced_sessions": 0,
+        "paired_sessions": 0,
+        "observed_quote_mean_bps_on_priced": null,
+        "paired_quote_mean_bps": null,
+        "paired_model_mean_bps": null,
+        "original_winged_model_mean_bps": 9.931230177435953
+      },
+      "holdout": {
+        "opportunities": 48,
+        "coverage": {
+          "no_capture": 48
+        },
+        "quote_priced_sessions": 0,
+        "paired_sessions": 0,
+        "observed_quote_mean_bps_on_priced": null,
+        "paired_quote_mean_bps": null,
+        "paired_model_mean_bps": null,
+        "original_winged_model_mean_bps": 23.27833095688635
+      }
+    },
+    "captured_sessions": {}
   }
 }
