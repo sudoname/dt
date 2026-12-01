@@ -27,6 +27,16 @@ def render(studies):
         cells = [f"[{row['id']}]({link})", *(row[k] for k in
                  ("date", "hypothesis", "window", "cost", "headline", "verdict"))]
         lines.append("| " + " | ".join(cells) + " |")
+    for row in studies:
+        registration = row.get("registration")
+        if registration:
+            lines.extend(["", f"## Registration for {row['id']}", "",
+                          f"Prior registry entries: {registration['prior_registry_entries']}",
+                          "", f"Protocol SHA-256: `{registration['protocol_sha256']}`",
+                          "", f"Frozen rules SHA-256: `{registration['frozen_rules_sha256']}`",
+                          "", registration["frozen_rules"], "", registration["analysis_plan"],
+                          "", "### Replay accounting fixed before the run", ""])
+            lines.extend(f"- {note}" for note in registration["accounting"])
     return "\n".join(lines) + "\n"
 
 
