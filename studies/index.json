@@ -235,6 +235,16 @@
       "source": "results/research/williams_r_capture.md",
       "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
       "prior_registry_entries": 21
+    },
+    {
+      "id": "spy-intraday-bands",
+      "date": "2026-12-01",
+      "hypothesis": "Do fixed ATR or time-of-day noise bands yield positive SPY share expectancy with identical VWAP exits?",
+      "window": "2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout 49 eligible sessions in 2026.",
+      "cost": "$5,000 fixed notional. 0/5/10/20 bps per side, $1 per side at positive bps.",
+      "headline": "Holdout at 5 bps per side plus commissions: fixed ATR −$572.81 (77 trades), time-of-day −$524.97 (60). Paired advantage +$0.98/session, 95% interval [−$5.31, +$7.22].",
+      "verdict": "Both lost money before costs in the holdout. No demonstrated positive expectancy or reliable difference.",
+      "source": "results/research/intraday_bands.md"
     }
   ]
 }

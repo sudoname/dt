@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-22 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+23 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ significance cannot promote a strategy.
 | [orb-relative-volume-sip](../results/research/orb_relative_volume.json) | 2026-11-29 | Does above-normal cumulative volume improve net dollars per tradable symbol-day for the frozen basket? | 2024-03-11 to 2026-03-13, same chronological splits as the published basket | SIP quote marks with assumed $1/side and separate frozen cost scenarios | Holdout kept 64/122 trades. Under assumed 5 bps and $1 per side, net was −$271.32 versus −$411.13 baseline. Paired difference +$0.57 per symbol-day, 95% interval [−$1.063, +$2.516]. | No demonstrated improvement in holdout trade quality. SIP equity quote evidence pending. |
 | [williams-r](../results/research/williams_r_study.md) | 2026-11-30 | the published Williams %R rules show a positive after-cost edge on SPY, 2024–2026, at the pre-committed 2-day lookback | 2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout from 2026-01-01. | $5,000 fixed sleeve, fractional shares. 0 / 5 / 10 bps per side plus $1 per side at positive levels. | N = 2 signal-close holdout, 3 closed trades. At 5 bps and $1 per side: 100% wins, infinite profit factor (zero losses), +$115.48, 95% interval [$0.000, $5.412] per session. | not supported in this window |
 | [williams-r-option-capture](../results/research/williams_r_capture.md) | 2026-11-30 | Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities? | 2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts | $5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL −$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades. | Option upside capture and all-signal expectancy unresolved. |
+| [spy-intraday-bands](../results/research/intraday_bands.md) | 2026-12-01 | Do fixed ATR or time-of-day noise bands yield positive SPY share expectancy with identical VWAP exits? | 2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout 49 eligible sessions in 2026. | $5,000 fixed notional. 0/5/10/20 bps per side, $1 per side at positive bps. | Holdout at 5 bps per side plus commissions: fixed ATR −$572.81 (77 trades), time-of-day −$524.97 (60). Paired advantage +$0.98/session, 95% interval [−$5.31, +$7.22]. | Both lost money before costs in the holdout. No demonstrated positive expectancy or reliable difference. |
 
 ## Registration for williams-r
 
