@@ -78,7 +78,7 @@ def evaluate(groups, predict):
             "drawdown_daily": _max_drawdown(vals) if complete else None}
 
 def run(rows, train_end, validation_end):
-    from sklearn.linear_model import Ridge
+    from sklearn.linear_model import Ridge, LogisticRegression
     from sklearn.neural_network import MLPRegressor
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
@@ -90,7 +90,12 @@ def run(rows, train_end, validation_end):
     models = {"ridge": make_pipeline(StandardScaler(), Ridge(alpha=20)),
               "mlp": make_pipeline(StandardScaler(), MLPRegressor(hidden_layer_sizes=(12,6), alpha=.1, random_state=17, max_iter=300)),
               "lightgbm": LGBMRegressor(n_estimators=120, max_depth=3, num_leaves=7, random_state=17, verbosity=-1)}
-    arms = {"orb": lambda g: next(r for r in g if r["baseline"]), "no_trade": lambda g: None}
+    arms = {"reference": lambda g: next(r for r in g if r["baseline"]), "no_trade": lambda g: None}
+    X = [r["features"] for r in train]
+    probabilities = {}
+    for label, y in (("profit", [int(value(r)>0) for r in train]), ("fill_proxy", [int(r["state"]=="filled") for r in train])):
+        if len(set(y)) == 2:
+            probabilities[label] = make_pipeline(StandardScaler(), LogisticRegression(C=.5, max_iter=1000)).fit(X,y)
     for name, model in models.items():
         model.fit([r["features"] for r in train], [value(r) for r in train])
         def choose(g, model=model):
@@ -98,7 +103,16 @@ def run(rows, train_end, validation_end):
             i = max(range(len(g)), key=lambda i: scores[i])
             return g[i] if scores[i] > 0 else None
         arms[name] = choose
-    return {"status": "research_only", "promotion": "blocked", "purged": purged,
+    calibration = {}
+    for label, model in probabilities.items():
+        calibration[label] = {}
+        for phase in ("validation", "holdout"):
+            observed = [r for g in cohorts[phase] for r in g if value(r) is not None]
+            if observed:
+                p = model.predict_proba([r["features"] for r in observed])[:,1]
+                y = [int(value(r)>0) if label=="profit" else int(r["state"]=="filled") for r in observed]
+                calibration[label][phase] = {"rows":len(y), "brier":float(sum((a-b)**2 for a,b in zip(p,y))/len(y)), "mean_probability":float(sum(p)/len(p)), "observed_rate":sum(y)/len(y)}
+    return {"probability_diagnostics":calibration, "status": "research_only", "promotion": "blocked", "purged": purged,
             "evidence": "normalized simulated option outcomes; not broker fills",
             "unresolved_training_rows": sum(value(r) is None for g in cohorts["train"] for r in g),
             "arms": {name: {phase: evaluate(cohorts[phase], fn) for phase in ("validation", "holdout")} for name, fn in arms.items()}}
