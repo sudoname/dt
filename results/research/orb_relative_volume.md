@@ -12,15 +12,15 @@ The table assumes 5 bps per side plus $1 per side. Intervals resample trading da
 
 | Period | Mean gross return to frozen exit, kept / skipped (bps per trade) | Quote-marked trades / baseline | Quote-net baseline / filtered (USD) |
 | --- | ---: | ---: | --- |
-| train | 10.72 / 4.47 | 0/387 | unavailable / unavailable |
-| validation | 2.61 / 7.48 | 0/657 | unavailable / unavailable |
-| holdout | 7.10 / 8.50 | 0/122 | unavailable / unavailable |
+| train | 10.72 / 4.47 | 360/387 | unavailable / unavailable |
+| validation | 2.61 / 7.48 | 615/657 | unavailable / unavailable |
+| holdout | 7.10 / 8.50 | 118/122 | unavailable / unavailable |
 
 | Period | Mean displayed round-trip spread cost vs midpoint, kept / skipped (USD) | Marked round trips, kept / skipped |
 | --- | ---: | ---: |
-| train | unavailable / unavailable | 0 / 0 |
-| validation | unavailable / unavailable | 0 / 0 |
-| holdout | unavailable / unavailable | 0 / 0 |
+| train | 0.58 / 0.64 | 160 / 200 |
+| validation | 0.44 / 0.55 | 293 / 322 |
+| holdout | 0.36 / 0.45 | 63 / 55 |
 
 Quote marks use displayed ask and bid, frozen sizes and exit minutes, a bid-trigger proxy for intraminute exits, and an assumed $1 per side. An unknown entry or exit suppresses the affected arm’s net. Insufficient displayed ask size at entry scores zero. The per-trip spread figures cover only resolved quote marks. The JSON reports entry and exit half-spreads and coverage for each group.
 

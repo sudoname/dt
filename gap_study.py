@@ -284,6 +284,10 @@ def _fit_family(name, matrix, labels, returns):
     # Hyperparameters copied verbatim from profitability_tournament.tournament()
     # (they are inline there, not importable); kept identical so the base
     # variant reproduces the tournament setup.
+    # lightgbm must load before scikit-learn: on Windows, letting sklearn/scipy
+    # load their OpenMP runtime first makes every subsequent lib_lightgbm
+    # Dataset call die with an access violation.
+    from lightgbm import LGBMClassifier, LGBMRegressor
     if name == "logistic_ridge":
         from sklearn.linear_model import LogisticRegression, Ridge
         return (LogisticRegression(max_iter=1000, C=.5, random_state=17).fit(
@@ -295,7 +299,6 @@ def _fit_family(name, matrix, labels, returns):
                     early_stopping=True, random_state=17).fit(matrix, labels),
                 MLPRegressor(hidden_layer_sizes=(12, 6), alpha=.1, max_iter=300,
                     early_stopping=True, random_state=19).fit(matrix, returns))
-    from lightgbm import LGBMClassifier, LGBMRegressor
     return (LGBMClassifier(n_estimators=120, learning_rate=.03, num_leaves=7,
                 max_depth=3, min_child_samples=20, reg_alpha=.5, reg_lambda=2.0,
                 colsample_bytree=.8, subsample=.8, random_state=23,

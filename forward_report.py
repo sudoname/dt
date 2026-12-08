@@ -27,6 +27,7 @@ def reconcile(rows):
     invalid = Counter()
     seen_activity = {}
     ambiguous_orders = set()
+    unique = []
     for a in activities:
         aid = a.get("id")
         if not aid:
@@ -39,25 +40,47 @@ def reconcile(rows):
                                         (a.get("order_id"), seen_activity[aid].get("order_id")) if x)
             continue
         seen_activity[aid] = a
+        unique.append(a)
+    # Broker FILL ids are "<timestamp>::<execution_id>"; per-execution (OCC)
+    # fees reference that execution_id instead of an order_id, so fills must
+    # be indexed before fees regardless of activity ordering.
+    exec_order = {}
+    for a in unique:
         typ = str(a.get("activity_type") or a.get("type") or "").upper()
+        if typ != "FILL":
+            continue
         oid = a.get("order_id")
-        if typ == "FEE":
-            value = number(a.get("net_amount"))
-            if not oid or value is None or value > 0:
-                invalid["unallocated_or_invalid_fee"] += 1
-                if oid:
-                    ambiguous_orders.add(str(oid))
-            else:
-                fees[str(oid)].append(-value)
-        elif typ == "FILL":
-            qty, price = number(a.get("qty"), positive=True), number(a.get("price"), positive=True)
-            if not oid or qty is None or price is None or a.get("side") not in ("buy", "sell"):
-                invalid["invalid_fill"] += 1
-                if oid:
-                    ambiguous_orders.add(str(oid))
-            else:
-                fills[str(oid)].append({"qty": qty, "price": price,
-                                        "side": a["side"], "symbol": a.get("symbol")})
+        qty, price = number(a.get("qty"), positive=True), number(a.get("price"), positive=True)
+        if not oid or qty is None or price is None or a.get("side") not in ("buy", "sell"):
+            invalid["invalid_fill"] += 1
+            if oid:
+                ambiguous_orders.add(str(oid))
+            continue
+        fills[str(oid)].append({"qty": qty, "price": price,
+                                "side": a["side"], "symbol": a.get("symbol")})
+        exec_id = str(a["id"]).rpartition("::")[2]
+        if exec_id:
+            prev = exec_order.setdefault(exec_id, str(oid))
+            if prev != str(oid):
+                ambiguous_orders.update(x for x in (prev, str(oid)) if x)
+                exec_order[exec_id] = None
+    unallocated_fee_usd = 0.0
+    for a in unique:
+        typ = str(a.get("activity_type") or a.get("type") or "").upper()
+        if typ != "FEE":
+            continue
+        value = number(a.get("net_amount"))
+        oid = a.get("order_id") or exec_order.get(str(a.get("execution_id") or ""))
+        if oid and value is not None and value <= 0:
+            fees[str(oid)].append(-value)
+        else:
+            invalid["unallocated_or_invalid_fee"] += 1
+            if oid:
+                ambiguous_orders.add(str(oid))
+            elif value is not None and value < 0:
+                # Session-aggregate fees (CAT/ORF/TAF/REG) carry no order or
+                # execution identity: reported in dollars, never guessed.
+                unallocated_fee_usd += -value
     owners = defaultdict(set)
     link_counts = Counter(link["candidate_id"] for link in links)
     for link in links:
@@ -112,8 +135,11 @@ def reconcile(rows):
     counts = Counter(r["state"] for r in results)
     return {"decisions": results, "counts": dict(counts),
             "unallocated_or_invalid_activities": dict(invalid),
+            "unallocated_fee_usd": round(unallocated_fee_usd, 6),
             "sum_after_order_fees": round(sum(r["pnl_after_fees"] or 0 for r in results), 6),
-            "note": "Only paper FILL/FEE rows with exact order identities; no symbol/time guessing."}
+            "note": "Only paper FILL/FEE rows with exact identities (order_id, or the "
+                    "broker execution_id a FILL id carries); session-aggregate fees are "
+                    "reported unallocated, never guessed onto orders."}
 
 
 def main(argv=None):

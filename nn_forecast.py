@@ -146,6 +146,13 @@ def train(path, model_path, report_path, *, horizon=HORIZON, neutral_bps=NEUTRAL
         raise ValueError("only the prespecified 30/60-minute and 5/10-bps grid is supported")
     # Training dependency is optional for inference and for the paper service.
     import numpy as np
+    # lightgbm (when present) must load before sklearn: on Windows, letting
+    # sklearn/scipy load their OpenMP runtime first makes later lib_lightgbm
+    # calls elsewhere in the process die with an access violation.
+    try:
+        import lightgbm  # noqa: F401
+    except ImportError:
+        pass
     import sklearn
     from sklearn.neural_network import MLPClassifier, MLPRegressor
     from sklearn.preprocessing import StandardScaler

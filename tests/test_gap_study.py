@@ -325,6 +325,13 @@ class FrozenArmIntegrationTests(unittest.TestCase):
     def test_full_study_on_real_data_leaves_frozen_arm_unchanged(self):
         try:
             import numpy  # noqa: F401
+            # lightgbm (when present) must load before sklearn: on Windows,
+            # letting sklearn/scipy load their OpenMP runtime first makes
+            # later lib_lightgbm calls die with an access violation.
+            try:
+                import lightgbm  # noqa: F401
+            except ImportError:
+                pass
             import sklearn  # noqa: F401
         except ImportError:
             self.skipTest("numpy/scikit-learn unavailable")

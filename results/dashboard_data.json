@@ -26,7 +26,7 @@
     "strategy_unresolved": 0,
     "unresolved_contracts": null
   },
-  "generated_at_utc": "2026-11-30T13:39:28.604810+00:00",
+  "generated_at_utc": "2026-12-08T17:05:06.533045+00:00",
   "historical": {
     "first_breakout_holdout_sessions": 48,
     "first_breakout_train_sessions": 195,
@@ -88,11 +88,192 @@
       "trades": 122
     },
     "note": "Historical SPY price-only direction/target diagnostics; the share replay is a separate strategy. No option profit is inferred.",
+    "options_tournament": {
+      "alpha": 0.05,
+      "any_tested_arm_significant_bonferroni": false,
+      "arms": [
+        {
+          "arm": "lightgbm",
+          "ci95_usd": [
+            -120.56,
+            604.04
+          ],
+          "holdout_filled": 7,
+          "holdout_net_usd": 231.59,
+          "holdout_net_usd_2x_friction": 196.91,
+          "holdout_selected": 7,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.8571,
+          "p_bonferroni": 0.8384,
+          "significant_bonferroni": false,
+          "validation_net_usd": 453.76
+        },
+        {
+          "arm": "cost_adjusted_selection",
+          "ci95_usd": [
+            -419.67,
+            981.99
+          ],
+          "holdout_filled": 4,
+          "holdout_net_usd": 154.55,
+          "holdout_net_usd_2x_friction": 118.05,
+          "holdout_selected": 5,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.4,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 335.44
+        },
+        {
+          "arm": "mlp",
+          "ci95_usd": [
+            -459.63,
+            650.75
+          ],
+          "holdout_filled": 3,
+          "holdout_net_usd": 19.46,
+          "holdout_net_usd_2x_friction": 80.69,
+          "holdout_selected": 3,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.3333,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 223.33
+        },
+        {
+          "arm": "no_trade",
+          "ci95_usd": null,
+          "holdout_filled": 0,
+          "holdout_net_usd": 0.0,
+          "holdout_net_usd_2x_friction": 0.0,
+          "holdout_selected": 0,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.0,
+          "p_bonferroni": null,
+          "significant_bonferroni": null,
+          "validation_net_usd": 0.0
+        },
+        {
+          "arm": "rf",
+          "ci95_usd": [
+            -667.78,
+            547.75
+          ],
+          "holdout_filled": 9,
+          "holdout_net_usd": -15.66,
+          "holdout_net_usd_2x_friction": -64.61,
+          "holdout_selected": 10,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.6,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 1165.88
+        },
+        {
+          "arm": "ridge",
+          "ci95_usd": [
+            -2007.08,
+            868.97
+          ],
+          "holdout_filled": 58,
+          "holdout_net_usd": -557.21,
+          "holdout_net_usd_2x_friction": -1019.1,
+          "holdout_selected": 59,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.4576,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 564.82
+        },
+        {
+          "arm": "logistic",
+          "ci95_usd": [
+            -2765.5,
+            1150.6
+          ],
+          "holdout_filled": 64,
+          "holdout_net_usd": -864.96,
+          "holdout_net_usd_2x_friction": -1358.08,
+          "holdout_selected": 64,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.4531,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 733.42
+        },
+        {
+          "arm": "frozen_nn_gate",
+          "ci95_usd": [
+            -3031.26,
+            285.44
+          ],
+          "holdout_filled": 68,
+          "holdout_net_usd": -1403.05,
+          "holdout_net_usd_2x_friction": -1599.67,
+          "holdout_selected": 68,
+          "holdout_unresolved_selected": 0,
+          "holdout_win_rate": 0.3529,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": -1117.8
+        },
+        {
+          "arm": "ensemble",
+          "ci95_usd": [
+            -4120.14,
+            436.93
+          ],
+          "holdout_filled": 167,
+          "holdout_net_usd": -1852.39,
+          "holdout_net_usd_2x_friction": -2638.23,
+          "holdout_selected": 172,
+          "holdout_unresolved_selected": 1,
+          "holdout_win_rate": 0.4327,
+          "p_bonferroni": 1.0,
+          "significant_bonferroni": false,
+          "validation_net_usd": 34.83
+        },
+        {
+          "arm": "trade_all_reference",
+          "ci95_usd": null,
+          "holdout_filled": 214,
+          "holdout_net_usd": -2764.62,
+          "holdout_net_usd_2x_friction": -3695.16,
+          "holdout_selected": 220,
+          "holdout_unresolved_selected": 1,
+          "holdout_win_rate": 0.4155,
+          "p_bonferroni": null,
+          "significant_bonferroni": null,
+          "validation_net_usd": -1457.4
+        },
+        {
+          "arm": "trade_all_contracts",
+          "ci95_usd": null,
+          "holdout_filled": 2389,
+          "holdout_net_usd": -32667.45,
+          "holdout_net_usd_2x_friction": -51398.96,
+          "holdout_selected": 2640,
+          "holdout_unresolved_selected": 78,
+          "holdout_win_rate": 0.3813,
+          "p_bonferroni": null,
+          "significant_bonferroni": null,
+          "validation_net_usd": -39602.4
+        }
+      ],
+      "dataset_rows": 7884,
+      "dataset_sha256_prefix": "a335940a0e59",
+      "evidence": "simulated option fills under a measured-spread friction model; not paper broker P&L",
+      "holdout_days": 220,
+      "n_boot": 10000,
+      "n_tested_arms": 8,
+      "promotion": "blocked",
+      "significant_arms": []
+    },
     "profitability_tournament": null,
     "share_holdout_5bps_pnl_dollars": -72.57,
     "source_end": "2026-03-13",
     "study_registry": {
-      "count": 20
+      "count": 22
     }
   },
   "schema": "dt11-public-dashboard-v1"
