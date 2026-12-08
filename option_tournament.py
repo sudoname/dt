@@ -40,6 +40,15 @@ SEED = 7
 COHORTS = ("train", "validation", "holdout")
 FRICTION_KEYS = ("1.0", "1.25", "1.5", "2.0")
 MODEL_ARMS = ("logistic", "ridge", "lightgbm", "mlp", "rf")
+ARM_KINDS = {
+    "no_trade": "baseline",
+    "trade_all_contracts": "baseline",
+    "trade_all_reference": "baseline (ORB plan direction)",
+    "frozen_nn_gate": "frozen SPY MLP direction agrees with plan direction",
+    "cost_adjusted_selection":
+        "LightGBM argmax over the day's planned contracts",
+    **{name: "per-contract value model scored on reference contract"
+       for name in MODEL_ARMS + ("ensemble",)}}
 
 _I_DTE = FEATURE_NAMES.index("days_to_expiry")
 _I_DIST = FEATURE_NAMES.index("abs_strike_distance_bps")
@@ -185,30 +194,28 @@ def day_picks(scores, rows):
     return [best[day] for day in sorted(best)]
 
 
-def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
-        log=print):
-    dataset_path = Path(dataset_path)
-    rows = load_rows(dataset_path)
+def tournament_selections(rows, nn, *, quick=False):
+    """Deterministic arm -> cohort -> selected rows.
+
+    Single source of truth for every arm's selection, shared by run() and
+    the statistical validation module (option_validation), so validation
+    can never diverge from the published tournament.
+    """
     cohorts = {c: [r for r in rows if r["cohort"] == c] for c in COHORTS}
     refs = reference_rows(rows)
     ref_cohorts = {c: [r for r in refs if r["cohort"] == c] for c in COHORTS}
-    arms = {
-        "no_trade": {"kind": "baseline", "cohorts":
-                     {c: evaluate([]) for c in COHORTS}},
-        "trade_all_contracts": {"kind": "baseline", "cohorts":
-                                {c: evaluate(cohorts[c]) for c in COHORTS}},
-        "trade_all_reference": {"kind": "baseline (ORB plan direction)",
-                                "cohorts": {c: evaluate(ref_cohorts[c])
-                                            for c in COHORTS}}}
-    nn = json.loads(Path(model_path).read_text(encoding="utf-8"))
+    selections = {
+        "no_trade": {c: [] for c in COHORTS},
+        "trade_all_contracts": dict(cohorts),
+        "trade_all_reference": dict(ref_cohorts)}
+    meta = {name: {} for name in selections}
     width = len(NN_FEATURES)
-    arms["frozen_nn_gate"] = {
-        "kind": "frozen SPY MLP direction agrees with plan direction",
-        "note": f"scored only after artifact train_end {nn['train_end']}",
-        "cohorts": {c: evaluate(
-            [r for r in ref_cohorts[c] if r["day"] > nn["train_end"]
-             and nn_direction(nn, r["features"][:width]) == r["direction"]])
-            for c in ("validation", "holdout")}}
+    selections["frozen_nn_gate"] = {
+        c: [r for r in ref_cohorts[c] if r["day"] > nn["train_end"]
+            and nn_direction(nn, r["features"][:width]) == r["direction"]]
+        for c in ("validation", "holdout")}
+    meta["frozen_nn_gate"] = {
+        "note": f"scored only after artifact train_end {nn['train_end']}"}
     train_rows = [r for r in cohorts["train"]
                   if r["targets"]["decision_value_usd"] is not None]
     models = train_models(train_rows, quick=quick)
@@ -221,15 +228,12 @@ def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
     hold_scores["ensemble"] = ensemble_scores(hold_scores, stats)
     for name in MODEL_ARMS + ("ensemble",):
         threshold, _ = pick_threshold(val_scores[name], val_ref)
-        arms[name] = {
-            "kind": "per-contract value model scored on reference contract",
-            "threshold": None if threshold == math.inf else threshold,
-            "threshold_frozen_on": "validation",
-            "cohorts": {
-                "validation": evaluate(
-                    select(val_scores[name], val_ref, threshold)),
-                "holdout": evaluate(
-                    select(hold_scores[name], hold_ref, threshold))}}
+        selections[name] = {
+            "validation": select(val_scores[name], val_ref, threshold),
+            "holdout": select(hold_scores[name], hold_ref, threshold)}
+        meta[name] = {"threshold": (None if threshold == math.inf
+                                    else threshold),
+                      "threshold_frozen_on": "validation"}
     lgb_val = model_scores({"m": models["lightgbm"]},
                            cohorts["validation"])["m"]
     lgb_hold = model_scores({"m": models["lightgbm"]}, cohorts["holdout"])["m"]
@@ -237,15 +241,27 @@ def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
     picks_hold = day_picks(lgb_hold, cohorts["holdout"])
     threshold, _ = pick_threshold([s for s, _ in picks_val],
                                   [r for _, r in picks_val])
-    arms["cost_adjusted_selection"] = {
-        "kind": "LightGBM argmax over the day's planned contracts",
+    selections["cost_adjusted_selection"] = {
+        "validation": [r for s, r in picks_val if s >= threshold],
+        "holdout": [r for s, r in picks_hold if s >= threshold]}
+    meta["cost_adjusted_selection"] = {
         "threshold": None if threshold == math.inf else threshold,
-        "threshold_frozen_on": "validation",
-        "cohorts": {
-            "validation": evaluate([r for s, r in picks_val
-                                    if s >= threshold]),
-            "holdout": evaluate([r for s, r in picks_hold
-                                 if s >= threshold])}}
+        "threshold_frozen_on": "validation"}
+    return {"selections": selections, "meta": meta, "models": models,
+            "cohorts": cohorts, "ref_cohorts": ref_cohorts}
+
+
+def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
+        log=print):
+    dataset_path = Path(dataset_path)
+    rows = load_rows(dataset_path)
+    nn = json.loads(Path(model_path).read_text(encoding="utf-8"))
+    bundle = tournament_selections(rows, nn, quick=quick)
+    arms = {name: {"kind": ARM_KINDS[name], **bundle["meta"][name],
+                   "cohorts": {c: evaluate(sel)
+                               for c, sel in per_cohort.items()}}
+            for name, per_cohort in bundle["selections"].items()}
+    reference_days = sum(len(v) for v in bundle["ref_cohorts"].values())
     leaderboard = sorted(
         ({"arm": name, "holdout_net_usd": arm["cohorts"]["holdout"]
           ["net_usd"],
@@ -259,7 +275,7 @@ def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
         "dataset": {"path": str(dataset_path),
                     "sha256": hashlib.sha256(
                         dataset_path.read_bytes()).hexdigest(),
-                    "rows": len(rows), "reference_days": len(refs)},
+                    "rows": len(rows), "reference_days": reference_days},
         "nn_model_train_end": nn["train_end"],
         "arms": arms, "leaderboard_holdout": leaderboard,
         "promotion_note": "Research artifact only. No arm is promoted here; "
@@ -272,7 +288,7 @@ def run(dataset_path, out_path, *, model_path=DEFAULT_MODEL, quick=False,
     tmp.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                    encoding="utf-8", newline="\n")
     tmp.replace(out_path)
-    log(json.dumps({"rows": len(rows), "reference_days": len(refs),
+    log(json.dumps({"rows": len(rows), "reference_days": reference_days,
                     "leaderboard_holdout": leaderboard,
                     "out": str(out_path)}, indent=2))
     return result
