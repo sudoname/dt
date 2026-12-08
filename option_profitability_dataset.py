@@ -7,7 +7,7 @@ from datetime import datetime
 from option_replay import replay
 from option_profitability_research import stamp
 
-def build(plans, events):
+def build(plans, events, max_premium=2000.0, poll_seconds=60.0):
     by_id = defaultdict(list)
     for event in events:
         by_id[event["candidate_id"]].append(event)
@@ -50,11 +50,22 @@ def build(plans, events):
         # Baseline is an explicit delta-nearest reference, NOT the frozen ORB.
         baseline = min(candidates, key=lambda c: (abs(abs(c[2][3])-.5), c[1]))[1]
         for _, symbol, features in candidates:
-            result = replay(ticks, symbol, created_at=at, exit_until=end, strategy="baseline")
-            state = {"mark_derived_assumed_cost":"filled", "missed_limit":"missed_fill"}.get(result["state"], "unresolved")
+            # poll_seconds must match the capture cadence: the live service is
+            # cron-driven once a minute, so replay's default 15s assumption
+            # (35s gap tolerance) marks every real 60s inter-tick gap as an
+            # entry_path_gap and zeroes out the whole dataset.
+            result = replay(ticks, symbol, created_at=at, exit_until=end,
+                strategy="baseline", max_premium=max_premium,
+                poll_seconds=poll_seconds)
+            # abstain (entry screen blocked) is a decision outcome worth $0, not a
+            # capture gap; conflating it with unresolved hides the root cause and
+            # blocks completeness on data that is in fact fully observed.
+            state = {"mark_derived_assumed_cost":"filled", "missed_limit":"missed_fill",
+                "abstain":"abstain"}.get(result["state"], "unresolved")
             rows.append({"opportunity_id":cid, "contract":symbol, "decision_at":at,
                 "feature_at":at, "outcome_at":end, "features":features,
                 "baseline":symbol == baseline, "state":state,
+                "reason":result.get("reason") or result.get("exit_reason"),
                 "net_usd":result.get("modeled_after_assumed_cost_dollars")})
     return rows
 
@@ -63,6 +74,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--db", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--max-premium", type=float, default=2000.0,
+        help="per-contract premium cap in dollars; default matches the live "
+             "paper service PAPER_MAX_PREMIUM so simulated eligibility mirrors "
+             "what the deployed service is permitted to trade")
+    p.add_argument("--poll-seconds", type=float, default=60.0,
+        help="capture polling cadence in seconds; default matches the "
+             "cron-driven once-a-minute live capture service")
     a = p.parse_args()
     if not a.db.is_file():
         p.error("capture database missing")
@@ -70,7 +88,8 @@ def main():
     try:
         plans = [(cid,json.loads(blob),created,finished) for cid,blob,created,finished in
             ledger.db.execute("SELECT candidate_id,plan_json,created_at,finished_at FROM option_capture_plans")]
-        rows = build(plans, list(ledger.rows()))
+        rows = build(plans, list(ledger.rows()), max_premium=a.max_premium,
+            poll_seconds=a.poll_seconds)
     finally:
         ledger.close()
     a.out.parent.mkdir(parents=True, exist_ok=True)

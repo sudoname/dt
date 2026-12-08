@@ -13,3 +13,4 @@ results/forward_events.jsonl
 results/paired_paper_report.json
 results/option_shadow_report.json
 results/execution_quality.json
+results/private/

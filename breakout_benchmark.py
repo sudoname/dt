@@ -91,6 +91,13 @@ def _score(cohort, classifier, regressor, scaler, temperature, adjust):
 
 def benchmark(csv_path, output, artifact_dir):
     import numpy as np
+    # lightgbm (when present) must load before sklearn: on Windows, letting
+    # sklearn/scipy load their OpenMP runtime first makes later lib_lightgbm
+    # calls elsewhere in the process die with an access violation.
+    try:
+        import lightgbm  # noqa: F401
+    except ImportError:
+        pass
     from sklearn.linear_model import LogisticRegression, Ridge
     from sklearn.neural_network import MLPClassifier, MLPRegressor
     from sklearn.preprocessing import StandardScaler

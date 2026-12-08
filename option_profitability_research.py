@@ -3,9 +3,12 @@
 Input JSON array: one row per opportunity/contract, with opportunity_id,
 decision_at, feature_at, outcome_at (ISO timestamps with offsets), features
 (numeric array), net_usd (after all modeled costs), state (filled,
-missed_fill, unresolved), and baseline (bool). Filled means simulated quote
-execution, not a broker fill. Input producer must enforce quote freshness,
-size, fees and contract identity; this module does not infer missing quotes.
+missed_fill, abstain, unresolved), and baseline (bool). Filled means simulated
+quote execution, not a broker fill. abstain means an entry screen (spread or
+premium cap) blocked the trade on fully observed quotes and is worth exactly
+$0; unresolved means the captured quote path has a gap and blocks completeness.
+Input producer must enforce quote freshness, size, fees and contract identity;
+this module does not infer missing quotes.
 """
 import argparse
 import json
@@ -31,7 +34,7 @@ def prepare(rows, train_end, validation_end):
             raise ValueError("temporal leakage or invalid outcome")
         if not r["features"] or not all(math.isfinite(float(x)) for x in r["features"]):
             raise ValueError("invalid features")
-        if r["state"] not in ("filled", "missed_fill", "unresolved"):
+        if r["state"] not in ("filled", "missed_fill", "abstain", "unresolved"):
             raise ValueError("unknown state")
         if r["state"] == "filled" and not math.isfinite(float(r["net_usd"])):
             raise ValueError("invalid net")
@@ -56,15 +59,18 @@ def prepare(rows, train_end, validation_end):
 def value(r):
     if r["state"] == "unresolved":
         return None
-    return 0.0 if r["state"] == "missed_fill" else float(r["net_usd"])
+    if r["state"] in ("missed_fill", "abstain"):
+        return 0.0
+    return float(r["net_usd"])
 
 def evaluate(groups, predict):
     from profitability_tournament import _max_drawdown, _bootstrap_mean_lower
     daily = defaultdict(float)
-    unresolved = selected = 0
+    unresolved = selected = abstained = 0
     for group in groups:
         row = predict(group)
         selected += row is not None
+        abstained += row is not None and row["state"] == "abstain"
         v = value(row) if row is not None else 0.0
         day = stamp(group[0]["decision_at"]).date().isoformat()
         daily[day] += 0.0 if v is None else v
@@ -72,17 +78,21 @@ def evaluate(groups, predict):
     vals = [daily[k] for k in sorted(daily)]
     complete = bool(groups) and unresolved == 0
     return {"opportunities": len(groups), "selected": selected,
+            "entry_screen_abstentions": abstained,
             "unresolved": unresolved, "net_usd": sum(vals) if complete else None,
             "mean_per_opportunity": sum(vals)/len(groups) if complete else None,
             "daily_bootstrap_lower": _bootstrap_mean_lower(vals, 2000, 17) if complete else None,
             "drawdown_daily": _max_drawdown(vals) if complete else None}
 
 def run(rows, train_end, validation_end):
+    # lightgbm must be imported before scikit-learn: on Windows, letting
+    # sklearn/scipy load their OpenMP runtime first makes every subsequent
+    # lib_lightgbm Dataset call die with an access violation.
+    from lightgbm import LGBMRegressor
     from sklearn.linear_model import Ridge, LogisticRegression
     from sklearn.neural_network import MLPRegressor
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
-    from lightgbm import LGBMRegressor
     cohorts, purged = prepare(rows, train_end, validation_end)
     train = [r for g in cohorts["train"] for r in g if value(r) is not None]
     if len(cohorts["train"]) < 60 or len(train) < 60 or not cohorts["validation"] or not cohorts["holdout"]:
