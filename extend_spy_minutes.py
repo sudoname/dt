@@ -14,7 +14,7 @@ import csv
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fetch_premarket import fetch_bars
@@ -63,8 +63,10 @@ def main(argv=None):
                         default=Path(__file__).resolve().parent / ".env")
     parser.add_argument("--start", default="2026-03-16",
                         help="first session day after the frozen dataset")
-    parser.add_argument("--end", default=datetime.now(timezone.utc)
-                        .date().isoformat())
+    # SIP rejects windows touching the most recent minutes (403), so the
+    # default ends yesterday; complete sessions are what matter downstream.
+    parser.add_argument("--end", default=(datetime.now(timezone.utc)
+                        - timedelta(days=1)).date().isoformat())
     parser.add_argument("--out", type=Path,
                         default=Path("data/spy_1min_extension.csv"))
     args = parser.parse_args(argv)
