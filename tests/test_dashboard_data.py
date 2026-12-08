@@ -20,6 +20,7 @@ class DashboardDataTests(unittest.TestCase):
         parser.feed((ROOT / "index.html").read_text())
         self.assertEqual(len(parser.ids), len(set(parser.ids)))
         self.assertTrue({"research-model-rows", "profitability-model-rows",
+                         "options-tournament-rows", "options-tournament-note",
                          "paper-strategy-rows", "strategy-decisions",
                          "basket-holdout", "registered-studies", "forward-evidence", "promotion-badge", "forward-ready",
                          "forward-missed", "daily-report", "daily-decision-rows",
@@ -106,6 +107,63 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(paper["decisions"], 3)
         self.assertEqual(paper["pnl_state"], "blocked")
         self.assertEqual(result["forward"]["strategy_unresolved"], 1)
+
+    def test_options_tournament_export_is_aggregate_only_and_pair_checked(self):
+        benchmark = json.loads((ROOT / "results/breakout_benchmark.json").read_text())
+        validation = json.loads((ROOT / "results/validation.json").read_text())
+        protocol = json.loads((ROOT / "forward_protocol.json").read_text())
+        sha = "a" * 64
+        holdout = {"n_selected": 7, "n_filled": 7, "n_resolved": 7,
+                   "net_usd": 231.59, "mean_usd": 33.08, "win_rate": 0.8571,
+                   "unresolved_selected": 0,
+                   "net_usd_by_friction": {"1.0": {"net_usd": 231.59},
+                                           "2.0": {"net_usd": 196.91}},
+                   "selected_days": ["PRIVATE_DAY"],
+                   "contracts": ["SPY261127C00703000"]}
+        tournament = {
+            "schema": "dt-options-tournament-v1",
+            "dataset": {"path": "results/private/ml_dataset.jsonl",
+                        "rows": 7884, "sha256": sha},
+            "leaderboard_holdout": [
+                {"arm": "lightgbm", "holdout_net_usd": 231.59,
+                 "holdout_n_selected": 7, "holdout_unresolved_selected": 0}],
+            "arms": {"lightgbm": {"cohorts": {
+                "validation": {"net_usd": -42.5}, "holdout": holdout}}},
+        }
+        stats = {"schema": "dt-options-validation-v1",
+                 "dataset": {"sha256": sha}, "holdout_days": 220,
+                 "n_tested_arms": 8, "n_boot": 10000, "alpha": 0.05,
+                 "bootstrap_holdout": {"lightgbm": {
+                     "p_bonferroni": 0.8384, "significant_bonferroni": False,
+                     "ci95_usd": [-120.56, 604.04]}},
+                 "verdict": {"any_tested_arm_significant_bonferroni": False,
+                             "significant_arms": []}}
+        result = build(benchmark, validation, protocol,
+                       options_tournament=tournament, options_validation=stats)
+        serialized = json.dumps(result)
+        self.assertNotIn("PRIVATE_DAY", serialized)
+        self.assertNotIn("SPY261127C00703000", serialized)
+        self.assertNotIn("ml_dataset.jsonl", serialized)
+        self.assertNotIn(sha, serialized)
+        block = result["historical"]["options_tournament"]
+        self.assertEqual(block["promotion"], "blocked")
+        self.assertFalse(block["any_tested_arm_significant_bonferroni"])
+        self.assertEqual(block["dataset_sha256_prefix"], "a" * 12)
+        row = block["arms"][0]
+        self.assertEqual((row["arm"], row["holdout_net_usd"],
+                          row["validation_net_usd"],
+                          row["holdout_net_usd_2x_friction"],
+                          row["p_bonferroni"], row["significant_bonferroni"],
+                          row["ci95_usd"]),
+                         ("lightgbm", 231.59, -42.5, 196.91,
+                          0.8384, False, [-120.56, 604.04]))
+        mismatched = dict(stats, dataset={"sha256": "b" * 64})
+        unpaired = build(benchmark, validation, protocol,
+                         options_tournament=tournament,
+                         options_validation=mismatched)
+        self.assertIsNone(unpaired["historical"]["options_tournament"])
+        self.assertIsNone(build(benchmark, validation, protocol)
+                          ["historical"]["options_tournament"])
 
     def test_daily_section_is_sanitized(self):
         latest = {"schema": "dt-daily-public-v1", "date": "2026-11-25",

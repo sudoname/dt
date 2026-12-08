@@ -83,6 +83,66 @@ def _profitability_tournament(report):
     }
 
 
+def _options_tournament(tournament, validation):
+    """Aggregate-only view of the simulated options tournament + validation.
+
+    Dollars here are simulator outcomes on historical data (measured-spread
+    friction model), never paper broker P&L. Per-day selections, contract
+    symbols and file paths stay private.
+    """
+    if (not tournament or tournament.get("schema") != "dt-options-tournament-v1" or
+            not validation or validation.get("schema") != "dt-options-validation-v1"):
+        return None
+    t_sha = (tournament.get("dataset") or {}).get("sha256")
+    # A validation run against a different dataset must not appear paired.
+    if not t_sha or t_sha != (validation.get("dataset") or {}).get("sha256"):
+        return None
+    boot = validation.get("bootstrap_holdout") or {}
+    arms = tournament.get("arms") or {}
+    rows = []
+    for entry in tournament.get("leaderboard_holdout") or []:
+        name = str(entry.get("arm"))[:64]
+        cohorts = (arms.get(name) or {}).get("cohorts") or {}
+        holdout = cohorts.get("holdout") or {}
+        stats = boot.get(name) or {}
+        rows.append({
+            "arm": name,
+            "holdout_selected": int(entry.get("holdout_n_selected", 0)),
+            "holdout_filled": int(holdout.get("n_filled", 0)),
+            "holdout_unresolved_selected": int(
+                entry.get("holdout_unresolved_selected", 0)),
+            "holdout_win_rate": _rounded(holdout.get("win_rate"), 4),
+            "validation_net_usd": _rounded(
+                (cohorts.get("validation") or {}).get("net_usd")),
+            "holdout_net_usd": _rounded(entry.get("holdout_net_usd")),
+            "holdout_net_usd_2x_friction": _rounded(
+                ((holdout.get("net_usd_by_friction") or {}).get("2.0") or {})
+                .get("net_usd")),
+            "p_bonferroni": _rounded(stats.get("p_bonferroni"), 4),
+            "significant_bonferroni": (bool(stats["significant_bonferroni"])
+                                       if "significant_bonferroni" in stats else None),
+            "ci95_usd": ([_rounded(x) for x in stats["ci95_usd"]]
+                         if stats.get("ci95_usd") else None),
+        })
+    verdict = validation.get("verdict") or {}
+    return {
+        "evidence": "simulated option fills under a measured-spread friction model; "
+                    "not paper broker P&L",
+        "dataset_rows": int((tournament.get("dataset") or {}).get("rows", 0)),
+        "dataset_sha256_prefix": t_sha[:12],
+        "holdout_days": int(validation.get("holdout_days", 0)),
+        "n_tested_arms": int(validation.get("n_tested_arms", 0)),
+        "n_boot": int(validation.get("n_boot", 0)),
+        "alpha": _rounded(validation.get("alpha"), 4),
+        "any_tested_arm_significant_bonferroni": bool(
+            verdict.get("any_tested_arm_significant_bonferroni")),
+        "significant_arms": [str(a)[:64] for a in
+                             (verdict.get("significant_arms") or [])],
+        "promotion": "blocked",
+        "arms": rows,
+    }
+
+
 def _strategy_comparison(report):
     if not report or report.get("schema") != "dt-paper-strategy-report-v1":
         return []
@@ -150,7 +210,8 @@ def _basket_holdout(report):
 
 def build(benchmark, validation, protocol, *, paired=None, shadow=None,
           execution=None, readiness=None, tournament=None, strategies=None,
-          daily=None, daily_index=None, generated_at=None, basket=None, registry=None):
+          daily=None, daily_index=None, generated_at=None, basket=None, registry=None,
+          options_tournament=None, options_validation=None):
     protocol_sha = hashlib.sha256(json.dumps(protocol, sort_keys=True,
         separators=(",", ":")).encode()).hexdigest()
     # A stale or differently frozen private report must not appear current.
@@ -193,7 +254,9 @@ def build(benchmark, validation, protocol, *, paired=None, shadow=None,
                      validation["spy_summaries"]["holdout"]["by_cost_bps_per_side"]["5"]["net_pnl"]),
                  "note": "Historical SPY price-only direction/target diagnostics; the share "
                          "replay is a separate strategy. No option profit is inferred.",
-                 "profitability_tournament": _profitability_tournament(tournament)},
+                 "profitability_tournament": _profitability_tournament(tournament),
+                 "options_tournament": _options_tournament(options_tournament,
+                                                           options_validation)},
               "forward": {"protocol_start_date": protocol["start_date"],
                  "review_date": protocol["review_date"],
                  "minimum_complete_sessions": int(protocol["minimum_complete_sessions"]),
@@ -245,6 +308,10 @@ def main(argv=None):
                     default=ROOT / "results/profitability_tournament.json")
     ap.add_argument("--strategies", type=Path,
                     default=ROOT / "results/strategy_paper_report.json")
+    ap.add_argument("--options-tournament", type=Path,
+                    default=ROOT / "results/private/tournament.json")
+    ap.add_argument("--options-validation", type=Path,
+                    default=ROOT / "results/private/validation.json")
     ap.add_argument("--daily-dir", type=Path, default=ROOT / "results/daily")
     ap.add_argument("--out", type=Path, default=ROOT / "results/dashboard_data.json")
     args = ap.parse_args(argv)
@@ -257,7 +324,9 @@ def main(argv=None):
                    tournament=_read(args.tournament), strategies=_read(args.strategies),
                    daily=daily, daily_index=daily_index,
                    basket=_read(ROOT / "results/research/multi_symbol_orb.json"),
-                   registry=_read(ROOT / "studies/index.json"))
+                   registry=_read(ROOT / "studies/index.json"),
+                   options_tournament=_read(args.options_tournament),
+                   options_validation=_read(args.options_validation))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"public_snapshot": str(args.out), "promotion": result["forward"]["promotion"]}))

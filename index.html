@@ -630,7 +630,16 @@
                         <tbody id="profitability-model-rows"><tr><td colspan="8">Loading profitability snapshot…</td></tr></tbody>
                     </table>
                 </div>
-                <p class="evidence-caption">All models use the same chronological holdout and assumed SPY round-trip cost. Abstentions count as zero. Proxy bps are not option fills or option P&amp;L; promotion remains blocked until exact fee-linked paper outcomes pass the frozen gate.</p>
+                <p class="evidence-caption">All models use the same chronological holdout and assumed SPY round-trip cost. Proxy bps are not option fills or option P&amp;L; promotion remains blocked until exact fee-linked paper outcomes pass the frozen gate.</p>
+                <h3 class="period-title" style="margin-top:36px;">Options tournament — simulated fills, measured spreads</h3>
+                <p class="research-note" id="options-tournament-note">Loading options tournament snapshot…</p>
+                <div style="overflow-x:auto;">
+                    <table class="performance-table" aria-label="Simulated options profitability tournament">
+                        <thead><tr><th>Arm</th><th>Selected</th><th>Filled</th><th>Unresolved</th><th>Win rate</th><th>Validation net</th><th>Holdout net</th><th>Holdout net at 2× friction</th><th>Bonferroni p</th><th>95% CI</th></tr></thead>
+                        <tbody id="options-tournament-rows"><tr><td colspan="10">Loading options tournament snapshot…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="evidence-caption">Dollars are simulated option replays under a measured-spread friction model on the point-in-time dataset — never paper broker P&amp;L. Validation and holdout columns are shown together so sign flips between windows stay visible. No arm passed Bonferroni significance; promotion stays blocked regardless of leaderboard order.</p>
             </section>
 
             <div class="divider"></div>
@@ -812,6 +821,35 @@ Historical proxy results and fee-linked paper evidence remain separate · Strate
                     setText('profitability-note', 'No verified profitability tournament export.');
                     unavailableRow(profitBody, 8, 'Profitability snapshot unavailable.');
                 }
+                const ot = h.options_tournament;
+                const optionsBody = document.getElementById('options-tournament-rows');
+                if (ot?.arms?.length) {
+                    optionsBody.replaceChildren();
+                    const usd = value => value == null ? '—' :
+                        Number(value).toLocaleString('en-US', {style: 'currency', currency: 'USD'});
+                    const significant = ot.significant_arms.length ? ot.significant_arms.join(', ') : 'none';
+                    setText('options-tournament-note',
+                        `${ot.dataset_rows} point-in-time rows (dataset ${ot.dataset_sha256_prefix}…) · ` +
+                        `${ot.holdout_days} holdout days · ${ot.n_tested_arms} arms × ${ot.n_boot} block bootstraps ` +
+                        `at α=${ot.alpha} (Bonferroni) · Significant arms: ${significant} · Promotion: ${ot.promotion}`);
+                    for (const arm of ot.arms) {
+                        const row = document.createElement('tr');
+                        appendCells(row, [arm.arm, arm.holdout_selected, arm.holdout_filled,
+                            arm.holdout_unresolved_selected, percentOrDash(arm.holdout_win_rate),
+                            usd(arm.validation_net_usd), usd(arm.holdout_net_usd),
+                            usd(arm.holdout_net_usd_2x_friction),
+                            arm.p_bonferroni == null ? '—' : arm.p_bonferroni.toFixed(4),
+                            arm.ci95_usd ? `${usd(arm.ci95_usd[0])} to ${usd(arm.ci95_usd[1])}` : '—']);
+                        if (arm.holdout_net_usd != null) {
+                            row.children[6].classList.add(Number(arm.holdout_net_usd) > 0 ?
+                                'profit-positive' : 'profit-negative');
+                        }
+                        optionsBody.append(row);
+                    }
+                } else {
+                    setText('options-tournament-note', 'No verified options tournament export.');
+                    unavailableRow(optionsBody, 10, 'Options tournament snapshot unavailable.');
+                }
                 setText('promotion-badge', f.promotion === 'eligible_on_paper' ? 'Paper eligible for review' : 'Blocked');
                 setText('forward-sessions', countOrDash(f.paired_complete_sessions));
                 setText('forward-sessions-floor', `Floor: ${f.minimum_complete_sessions} complete matched sessions`);
@@ -857,6 +895,8 @@ Historical proxy results and fee-linked paper evidence remain separate · Strate
                     'Research snapshot unavailable. Historical SPY share results remain above.');
                 unavailableRow(document.getElementById('profitability-model-rows'), 8,
                     'Profitability snapshot unavailable.');
+                unavailableRow(document.getElementById('options-tournament-rows'), 10,
+                    'Options tournament snapshot unavailable.');
                 unavailableRow(document.getElementById('paper-strategy-rows'), 8,
                     'Paper strategy snapshot unavailable.');
                 unavailableRow(document.getElementById('daily-decision-rows'), 4,
