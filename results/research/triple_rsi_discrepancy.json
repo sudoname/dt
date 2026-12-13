@@ -1,0 +1,191 @@
+{
+  "schema": "dt-triple-rsi-discrepancy-v1",
+  "study": "triple-rsi-discrepancy",
+  "protocol_sha256": "a1e00181c36391cc56492d21cf6b4309defa1e666eadc001634af03f9d275220",
+  "prior_registry_entries": 22,
+  "symbol": "SPY",
+  "strategy": "triple",
+  "sessions": 498,
+  "status_counts": {
+    "unresolved_chain": 5
+  },
+  "priced_closed_net_usd": null,
+  "pending_signal": null,
+  "trace": [
+    {
+      "entry": "2025-01-03",
+      "exit": "2025-01-06",
+      "proxy_net_usd": 67.307337,
+      "option_status": "unresolved_chain",
+      "option_net_usd": null,
+      "matched": false,
+      "reason": "unresolved_chain"
+    },
+    {
+      "entry": "2025-02-26",
+      "exit": "2025-03-18",
+      "proxy_net_usd": -267.765952,
+      "option_status": "unresolved_chain",
+      "option_net_usd": null,
+      "matched": false,
+      "reason": "unresolved_chain"
+    },
+    {
+      "entry": "2025-11-19",
+      "exit": "2025-11-25",
+      "proxy_net_usd": 52.342627,
+      "option_status": "unresolved_chain",
+      "option_net_usd": null,
+      "matched": false,
+      "reason": "unresolved_chain"
+    },
+    {
+      "entry": "2025-12-18",
+      "exit": "2025-12-22",
+      "proxy_net_usd": 39.664786,
+      "option_status": "unresolved_chain",
+      "option_net_usd": null,
+      "matched": false,
+      "reason": "unresolved_chain"
+    },
+    {
+      "entry": "2026-03-13",
+      "exit": null,
+      "proxy_net_usd": null,
+      "option_status": "unresolved_chain",
+      "option_net_usd": null,
+      "matched": false,
+      "reason": "open_underlying_position"
+    }
+  ],
+  "matched_outcomes": {
+    "opportunities": 5,
+    "matched": 0,
+    "complete": false,
+    "unmatched_reasons": {
+      "unresolved_chain": 4,
+      "open_underlying_position": 1
+    },
+    "matched_proxy_net_usd": null,
+    "matched_option_net_usd": null,
+    "matched_net_delta_usd": null,
+    "sign_flips": 0,
+    "verdict": null
+  },
+  "chain_coverage": {
+    "required": 14,
+    "present": 0,
+    "missing": 14,
+    "snapshots": [
+      {
+        "symbol": "SPY",
+        "date": "2025-01-03",
+        "time_et": "09:31:00",
+        "purpose": "selection",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-01-03",
+        "time_et": "09:32:00",
+        "purpose": "entry",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-01-06",
+        "time_et": "09:32:00",
+        "purpose": "exit",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-02-26",
+        "time_et": "09:31:00",
+        "purpose": "selection",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-02-26",
+        "time_et": "09:32:00",
+        "purpose": "entry",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-03-18",
+        "time_et": "09:32:00",
+        "purpose": "exit",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-11-19",
+        "time_et": "09:31:00",
+        "purpose": "selection",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-11-19",
+        "time_et": "09:32:00",
+        "purpose": "entry",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-11-25",
+        "time_et": "09:32:00",
+        "purpose": "exit",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-12-18",
+        "time_et": "09:31:00",
+        "purpose": "selection",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-12-18",
+        "time_et": "09:32:00",
+        "purpose": "entry",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2025-12-22",
+        "time_et": "09:32:00",
+        "purpose": "exit",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2026-03-13",
+        "time_et": "09:31:00",
+        "purpose": "selection",
+        "present": false
+      },
+      {
+        "symbol": "SPY",
+        "date": "2026-03-13",
+        "time_et": "09:32:00",
+        "purpose": "entry",
+        "present": false
+      }
+    ]
+  },
+  "promotion": "BLOCK",
+  "evidence": "historical_option_chain_snapshots",
+  "ledger_events": {
+    "recorded": 10,
+    "new": 10
+  },
+  "source": {
+    "adjustment": "unknown",
+    "published_input_sha256": "3c9fae4a6d377ba405ac06b56f3ed7b93d061dc2696dd1fa60d51c11dd692048"
+  },
+  "excluded_sessions": 6
+}

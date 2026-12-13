@@ -235,6 +235,18 @@
       "source": "results/research/williams_r_capture.md",
       "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
       "prior_registry_entries": 21
+    },
+    {
+      "id": "triple-rsi-discrepancy",
+      "date": "2026-12-12",
+      "hypothesis": "Does a 0.90-delta call priced end to end from captured chain NBBO agree in sign with its matched Triple RSI underlying proxy trade on every completed SPY opportunity?",
+      "window": "2024-03-11 through 2026-03-13, SPY daily sessions",
+      "cost": "$5,000 sleeve. Proxy 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side.",
+      "headline": "498 sessions, 5 Triple RSI opportunities (4 completed proxy trades, 1 open at cutoff). 0 of 14 required chain snapshots present; no matched pairs.",
+      "verdict": "Sign comparison unresolved; every required chain snapshot is missing.",
+      "source": "results/research/triple_rsi_discrepancy.md",
+      "protocol_sha256": "a1e00181c36391cc56492d21cf6b4309defa1e666eadc001634af03f9d275220",
+      "prior_registry_entries": 22
     }
   ]
 }
