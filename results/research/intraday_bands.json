@@ -1,0 +1,171 @@
+{
+  "symbol": "SPY",
+  "asset": "shares",
+  "first_session": "2024-03-11",
+  "last_session": "2026-03-13",
+  "csv_sha256": "1e279248bf80fbd78df0893b54906f0f218ef863aa01b094cc7b16f4d0668249",
+  "complete": 498,
+  "incomplete_in_input": 6,
+  "eligible": 484,
+  "cohorts": {
+    "train": {
+      "sessions": 188,
+      "fixed_atr": {
+        "trades": 190,
+        "active_days": 115,
+        "longs": 74,
+        "wins_at_5_bps": 42,
+        "net_by_bps": {
+          "0": 139.79,
+          "5": -1190.04,
+          "10": -2139.87,
+          "20": -4039.53
+        },
+        "net_per_trade": -6.263,
+        "net_per_session": -6.33,
+        "ci95_per_session": [
+          -9.311,
+          -3.025
+        ],
+        "break_even_bps_per_side_after_fees": -1.265
+      },
+      "time_of_day": {
+        "trades": 188,
+        "active_days": 114,
+        "longs": 91,
+        "wins_at_5_bps": 48,
+        "net_by_bps": {
+          "0": 284.52,
+          "5": -1031.28,
+          "10": -1971.08,
+          "20": -3850.69
+        },
+        "net_per_trade": -5.486,
+        "net_per_session": -5.486,
+        "ci95_per_session": [
+          -8.263,
+          -2.851
+        ],
+        "break_even_bps_per_side_after_fees": -0.487
+      },
+      "paired_difference": {
+        "total": 158.76,
+        "per_session": 0.844,
+        "ci95_per_session": [
+          -1.313,
+          2.992
+        ]
+      }
+    },
+    "validation": {
+      "sessions": 247,
+      "fixed_atr": {
+        "trades": 268,
+        "active_days": 164,
+        "longs": 108,
+        "wins_at_5_bps": 61,
+        "net_by_bps": {
+          "0": 517.46,
+          "5": -1358.7,
+          "10": -2698.85,
+          "20": -5379.15
+        },
+        "net_per_trade": -5.07,
+        "net_per_session": -5.501,
+        "ci95_per_session": [
+          -9.852,
+          0.147
+        ],
+        "break_even_bps_per_side_after_fees": -0.069
+      },
+      "time_of_day": {
+        "trades": 232,
+        "active_days": 141,
+        "longs": 100,
+        "wins_at_5_bps": 53,
+        "net_by_bps": {
+          "0": 347.6,
+          "5": -1276.53,
+          "10": -2436.67,
+          "20": -4756.94
+        },
+        "net_per_trade": -5.502,
+        "net_per_session": -5.168,
+        "ci95_per_session": [
+          -7.852,
+          -2.284
+        ],
+        "break_even_bps_per_side_after_fees": -0.502
+      },
+      "paired_difference": {
+        "total": 82.16,
+        "per_session": 0.333,
+        "ci95_per_session": [
+          -3.29,
+          3.516
+        ]
+      }
+    },
+    "holdout": {
+      "sessions": 49,
+      "fixed_atr": {
+        "trades": 77,
+        "active_days": 36,
+        "longs": 30,
+        "wins_at_5_bps": 13,
+        "net_by_bps": {
+          "0": -33.77,
+          "5": -572.81,
+          "10": -957.86,
+          "20": -1727.95
+        },
+        "net_per_trade": -7.439,
+        "net_per_session": -11.69,
+        "ci95_per_session": [
+          -19.249,
+          -4.561
+        ],
+        "break_even_bps_per_side_after_fees": -2.438,
+        "p_positive": {
+          "raw": 0.998,
+          "bonferroni_3": 1.0
+        }
+      },
+      "time_of_day": {
+        "trades": 60,
+        "active_days": 31,
+        "longs": 24,
+        "wins_at_5_bps": 10,
+        "net_by_bps": {
+          "0": -104.94,
+          "5": -524.97,
+          "10": -825.0,
+          "20": -1425.05
+        },
+        "net_per_trade": -8.75,
+        "net_per_session": -10.714,
+        "ci95_per_session": [
+          -16.271,
+          -5.622
+        ],
+        "break_even_bps_per_side_after_fees": -3.749,
+        "p_positive": {
+          "raw": 1.0,
+          "bonferroni_3": 1.0
+        }
+      },
+      "paired_difference": {
+        "total": 47.84,
+        "per_session": 0.976,
+        "ci95_per_session": [
+          -5.312,
+          7.222
+        ],
+        "p_two_sided": {
+          "raw": 0.73613,
+          "bonferroni_3": 1.0
+        }
+      }
+    }
+  }
+}
