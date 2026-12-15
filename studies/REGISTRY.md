@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-23 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+24 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ significance cannot promote a strategy.
 | [williams-r](../results/research/williams_r_study.md) | 2026-11-30 | the published Williams %R rules show a positive after-cost edge on SPY, 2024–2026, at the pre-committed 2-day lookback | 2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout from 2026-01-01. | $5,000 fixed sleeve, fractional shares. 0 / 5 / 10 bps per side plus $1 per side at positive levels. | N = 2 signal-close holdout, 3 closed trades. At 5 bps and $1 per side: 100% wins, infinite profit factor (zero losses), +$115.48, 95% interval [$0.000, $5.412] per session. | not supported in this window |
 | [williams-r-option-capture](../results/research/williams_r_capture.md) | 2026-11-30 | Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities? | 2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts | $5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL −$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades. | Option upside capture and all-signal expectancy unresolved. |
 | [triple-rsi-discrepancy](../results/research/triple_rsi_discrepancy.md) | 2026-12-12 | Does a 0.90-delta call priced end to end from captured chain NBBO agree in sign with its matched Triple RSI underlying proxy trade on every completed SPY opportunity? | 2024-03-11 through 2026-03-13, SPY daily sessions | $5,000 sleeve. Proxy 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | 498 sessions, 5 Triple RSI opportunities (4 completed proxy trades, 1 open at cutoff). 0 of 14 required chain snapshots present; no matched pairs. | Sign comparison unresolved; every required chain snapshot is missing. |
+| [momentum-pullback-v1](../momentum_registration.json) | 2026-12-14 | Bounce, exit and interaction effects on net R | 2000 through 2026-03-13 | 0/5/10 bps and $1 at positive costs per side | Eight arms preregistered | Pending compliant evidence |
 
 ## Registration for williams-r
 
