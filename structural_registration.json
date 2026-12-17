@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "arms": {
+    "trend-sma200": "SPY close above SMA200",
+    "trend-mom252": "SPY positive 252-session return",
+    "overnight": "SPY close to next open versus intraday",
+    "cross-asset": "highest positive 252-session return among SPY TLT GLD, alphabetical ties"
+  },
+  "status": "BLOCKED until audited manifest and independent data freeze",
+  "split": "train through 2021, validation 2022-2026, holdout 2027-2036 prospective only",
+  "execution": "Adjusted total return opens through next open, signal prior close. Overnight and intraday reset each session. 5bp all-in per side, double 10bp. Long only, fully funded fractional units. Liquidate at split end. Primary vs SPY except overnight vs intraday.",
+  "block": 20,
+  "minimum": 756,
+  "periods": 252,
+  "inference": "10000 joint circular blocks seed 20261217. Holm one-sided and Bonferroni lower bounds. 80% power target at 3% annual excess using block variance. PF >=1.25, drawdown <=20%, positive net and double-cost excess. No automatic promotion."
+}
