@@ -257,6 +257,18 @@
       "source": "results/research/triple_rsi_discrepancy.md",
       "protocol_sha256": "a1e00181c36391cc56492d21cf6b4309defa1e666eadc001634af03f9d275220",
       "prior_registry_entries": 22
+    },
+    {
+      "id": "momentum-pullback-v1",
+      "date": "2026-12-14",
+      "hypothesis": "Bounce, exit and interaction effects on net R",
+      "window": "2000 through 2026-03-13",
+      "cost": "0/5/10 bps and $1 at positive costs per side",
+      "headline": "Eight arms preregistered",
+      "verdict": "Pending compliant evidence",
+      "source": "momentum_registration.json",
+      "protocol_sha256": "0668393474b3b497ed3b35f5a3e253629718a64c63aa6e9ecb64668fc0957d50",
+      "prior_registry_entries": 23
     }
   ]
 }
