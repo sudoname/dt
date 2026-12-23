@@ -264,9 +264,9 @@
       "hypothesis": "The published Pattern Exit 9:45 ORB rules show a positive after-cost edge on SPY, 2024–2026, at the frozen 2R target.",
       "window": "2024-03-11 through 2026-03-13",
       "cost": "$50 planned risk, 0/5/10/20 bps plus $1 per side at positive rates",
-      "headline": "Registered before replay",
-      "verdict": "Pending",
-      "source": "studies/PATTERNEXIT_945_ORB_SPEC.md",
+      "headline": "49 holdout trades, +$5.83 net at 5 bps plus fees. Mean session 95% CI [−$15.22, +$15.27]. Adjusted p = 1.",
+      "verdict": "not supported in this window",
+      "source": "results/research/patternexit_945_orb_study.md",
       "registration": {
         "prior_registry_entries": 24,
         "protocol_sha256": "b67ae0495292d0242bfc8b1ab87923d97edaa6a7a65d35ac498db0bcf9da27d7",
