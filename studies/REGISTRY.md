@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-25 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+26 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ significance cannot promote a strategy.
 | [spy-intraday-bands](../results/research/intraday_bands.md) | 2026-12-01 | Do fixed ATR or time-of-day noise bands yield positive SPY share expectancy with identical VWAP exits? | 2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout 49 eligible sessions in 2026. | $5,000 fixed notional. 0/5/10/20 bps per side, $1 per side at positive bps. | Holdout at 5 bps per side plus commissions: fixed ATR −$572.81 (77 trades), time-of-day −$524.97 (60). Paired advantage +$0.98/session, 95% interval [−$5.31, +$7.22]. | Both lost money before costs in the holdout. No demonstrated positive expectancy or reliable difference. |
 | [triple-rsi-discrepancy](../results/research/triple_rsi_discrepancy.md) | 2026-12-12 | Does a 0.90-delta call priced end to end from captured chain NBBO agree in sign with its matched Triple RSI underlying proxy trade on every completed SPY opportunity? | 2024-03-11 through 2026-03-13, SPY daily sessions | $5,000 sleeve. Proxy 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | 498 sessions, 5 Triple RSI opportunities (4 completed proxy trades, 1 open at cutoff). 0 of 14 required chain snapshots present; no matched pairs. | Sign comparison unresolved; every required chain snapshot is missing. |
 | [patternexit-945-orb](../results/research/patternexit_945_orb_study.md) | 2026-12-23 | The published Pattern Exit 9:45 ORB rules show a positive after-cost edge on SPY, 2024–2026, at the frozen 2R target. | 2024-03-11 through 2026-03-13 | $50 planned risk, 0/5/10/20 bps plus $1 per side at positive rates | 49 holdout trades, +$5.83 net at 5 bps plus fees. Mean session 95% CI [−$15.22, +$15.27]. Adjusted p = 1. | not supported in this window |
+| [filtered-945-orb](ORB_945_FILTERED_SPEC.md) | 2026-12-23 | Fixed combined 1.5R candidate positive after costs and beats both baselines on fresh chronological SPY data. | 2024-03-11 to 2026-03-13 calibration / spent; fresh >=2026-03-16 | 0/5/10/20 bps per side plus $1/side at nonzero rates; $50 risk, $10k ceiling | Preregistered, before replay. | pending_fresh_holdout |
 
 ## Registration for williams-r
 
@@ -155,6 +156,8 @@ Judgment calls, frozen here because the source does not specify them:
 
 ## Registration for patternexit-945-orb
 
+**Holdout quarantine:** 2026-01-01 through 2026-03-13 (49 complete sessions) is **spent / in-sample** for all future ORB variants. It may be replayed only as historical calibration, never as independent holdout evidence.
+
 Prior registry entries: 24
 
 Protocol SHA-256: `b67ae0495292d0242bfc8b1ab87923d97edaa6a7a65d35ac498db0bcf9da27d7`
@@ -207,3 +210,12 @@ Follow studies/PATTERNEXIT_945_ORB_SPEC.md including unchanged three-way verdict
 - Seed 19, 2000 percentile draws for session dollars (zeros included), trade R and dollar PF at 5 bps, IID and circular five-session blocks. One-sided centered IID bootstrap add-one p, Bonferroni 24 prior rows + seven current views = 31, alpha .05. Registry-level adjustment does not cover unknown within-row historical searches.
 - Seed 945, 2000 paths sampling uniformly with replacement per headline trade date and direction from valid 5-minute grid opens 09:50–15:50, including actual entry. Same opposite edge, sizing, 2R, exits and costs. Compare mean path, empirical percentiles and paired daily differences. Conditional timing diagnostic only, direction uses hindsight.
 - Fixed $5000 return denominator, session-close realized drawdown and peak recovery in sessions. Width below $1, $1 to below $2, $2+, ET entry hour and calendar breakdowns observational. Reject malformed timestamps and exclude incomplete, duplicate or invalid OHLC sessions.
+
+## Registration for filtered-945-orb (Study 10 / PR #10)
+
+Prior registry entries: 25
+
+Protocol SHA-256: `ed7f25ace985ca41dc96570f60ce88e035b6d5620615863a42ba18513069274b`
+
+Frozen rules and analysis plan: [ORB_945_FILTERED_SPEC.md](ORB_945_FILTERED_SPEC.md).
+Historical calibration is spent; only Arm 4 on independently verified fresh dates >= 2026-03-16 through its 40th traded session can be eligible. Bonferroni m = 32.

@@ -278,6 +278,25 @@
           "Seed 945, 2000 paths sampling uniformly with replacement per headline trade date and direction from valid 5-minute grid opens 09:50–15:50, including actual entry. Same opposite edge, sizing, 2R, exits and costs. Compare mean path, empirical percentiles and paired daily differences. Conditional timing diagnostic only, direction uses hindsight.",
           "Fixed $5000 return denominator, session-close realized drawdown and peak recovery in sessions. Width below $1, $1 to below $2, $2+, ET entry hour and calendar breakdowns observational. Reject malformed timestamps and exclude incomplete, duplicate or invalid OHLC sessions."
         ]
+      },
+      "holdout_quarantine": "2026-01-01 to 2026-03-13 (49 complete sessions): spent / in-sample for all future ORB variants."
+    },
+    {
+      "id": "filtered-945-orb",
+      "date": "2026-12-23",
+      "hypothesis": "Fixed combined 1.5R candidate positive after costs and beats both baselines on fresh chronological SPY data.",
+      "window": "2024-03-11 through 2026-03-13 historical calibration / spent; fresh >=2026-03-16",
+      "cost": "0/5/10/20 bps per side plus $1/side at positive rates; $50 planned risk, $10,000 notional ceiling",
+      "headline": "Preregistered before replay.",
+      "verdict": "pending_fresh_holdout",
+      "source": "results/research/filtered_945_orb_study.md",
+      "registration": {
+        "protocol": "studies/ORB_945_FILTERED_SPEC.md",
+        "protocol_sha256": "ed7f25ace985ca41dc96570f60ce88e035b6d5620615863a42ba18513069274b",
+        "frozen_rules_sha256": "ed7f25ace985ca41dc96570f60ce88e035b6d5620615863a42ba18513069274b",
+        "prior_registry_entries": 25,
+        "analysis_plan": "Exact protocol bytes: five fixed arms with uncapped baseline reference, share-matched timing diagnostic, spent calibration cohorts, fresh >=2026-03-16 through 40th headline trade, percentile bootstrap and gate.",
+        "family_size": 32
       }
     }
   ]
