@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-23 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+26 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,8 @@ significance cannot promote a strategy.
 | [williams-r-option-capture](../results/research/williams_r_capture.md) | 2026-11-30 | Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities? | 2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts | $5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL −$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades. | Option upside capture and all-signal expectancy unresolved. |
 | [spy-intraday-bands](../results/research/intraday_bands.md) | 2026-12-01 | Do fixed ATR or time-of-day noise bands yield positive SPY share expectancy with identical VWAP exits? | 2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout 49 eligible sessions in 2026. | $5,000 fixed notional. 0/5/10/20 bps per side, $1 per side at positive bps. | Holdout at 5 bps per side plus commissions: fixed ATR −$572.81 (77 trades), time-of-day −$524.97 (60). Paired advantage +$0.98/session, 95% interval [−$5.31, +$7.22]. | Both lost money before costs in the holdout. No demonstrated positive expectancy or reliable difference. |
 | [triple-rsi-discrepancy](../results/research/triple_rsi_discrepancy.md) | 2026-12-12 | Does a 0.90-delta call priced end to end from captured chain NBBO agree in sign with its matched Triple RSI underlying proxy trade on every completed SPY opportunity? | 2024-03-11 through 2026-03-13, SPY daily sessions | $5,000 sleeve. Proxy 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side. | 498 sessions, 5 Triple RSI opportunities (4 completed proxy trades, 1 open at cutoff). 0 of 14 required chain snapshots present; no matched pairs. | Sign comparison unresolved; every required chain snapshot is missing. |
+| [patternexit-945-orb](../results/research/patternexit_945_orb_study.md) | 2026-12-23 | The published Pattern Exit 9:45 ORB rules show a positive after-cost edge on SPY, 2024–2026, at the frozen 2R target. | 2024-03-11 through 2026-03-13 | $50 planned risk, 0/5/10/20 bps plus $1 per side at positive rates | 49 holdout trades, +$5.83 net at 5 bps plus fees. Mean session 95% CI [−$15.22, +$15.27]. Adjusted p = 1. | not supported in this window |
+| [filtered-945-orb](ORB_945_FILTERED_SPEC.md) | 2026-12-23 | Fixed combined 1.5R candidate positive after costs and beats both baselines on fresh chronological SPY data. | 2024-03-11 through 2026-03-13 historical calibration / spent; fresh >=2026-03-16 | 0/5/10/20 bps per side plus $1/side at positive rates; $50 planned risk, $10,000 notional ceiling | Preregistered before replay. | pending_fresh_holdout |
 
 ## Registration for williams-r
 
@@ -151,3 +153,69 @@ Judgment calls, frozen here because the source does not specify them:
 - Spend $5,000 inclusive of entry friction per trade at each scenario. Mean net bps is net dollars per trade divided by $5,000 times 10,000. Compare with one buy at the first complete open and one sale at the last complete close in each cohort, at the same costs.
 - A next-open fill may exit at that session’s close. A zero-range indicator is undefined. Suppress a fresh signal on every exit day.
 - For registry disclosure use a one-sided, zero-centered session bootstrap test of the headline holdout mean, add-one p-value, and Bonferroni across the 25 distinct Williams %R variants (24 close entries and one next-open entry). The protocol’s two-part verdict remains fixed.
+
+## Registration for patternexit-945-orb
+
+**Holdout quarantine:** 2026-01-01 through 2026-03-13 (49 complete sessions) is **spent / in-sample** for all future ORB variants. It may be replayed only as historical calibration, never as independent holdout evidence.
+
+Prior registry entries: 24
+
+Protocol SHA-256: `b67ae0495292d0242bfc8b1ab87923d97edaa6a7a65d35ac498db0bcf9da27d7`
+
+Frozen rules SHA-256: `409a1519e9b7b0f7943dc431d56ecd0974cf8be1f1fb4dfd665e1d8ef55b3582`
+
+(frozen)
+
+- Opening range: high/low of 09:30–09:44 ET inclusive (the
+  first 15 one-minute bars; equivalent to the source's three
+  5-minute candles).
+- Signal: the first completed 5-minute close after 09:45 ET
+  that closes strictly above the range high (long) or strictly
+  below the range low (short). Signal window ends 15:55 ET;
+  no signal, no trade. One trade per session maximum; the
+  first signal in either direction is the trade.
+- Entry: open of the next 1-minute bar after the signal close.
+  (The source does not state its fill convention; next-bar open
+  is this lab's convention from `spy_orb.py` and avoids
+  assuming a fill at the signal close.)
+- Stop: opposite range edge (range low for longs, range high
+  for shorts). Risk R = |entry − stop|.
+- Target: entry ± 2R.
+- Exit resolution on 1-minute bars from entry: if a bar's range
+  touches both stop and target, the stop wins (lab convention).
+  A gap through the stop fills at the worse of stop or bar
+  open; a gap through the target fills at the target (no
+  windfall assumed).
+- Flat by 15:55 ET: any open position exits at the 15:55 bar
+  open if neither stop nor target was hit. (The source does
+  not state an end-of-day rule; intraday flat is the only
+  reading consistent with a prop-challenge day rule and with
+  this lab's other intraday studies. Frozen here, disclosed.)
+- No re-entry after exit, no pyramiding, no trailing stop, no
+  filters — the published rules have none.
+
+Judgment calls frozen here because the source does not specify
+them: next-bar-open entry, 15:55 flat, stop-wins ties,
+one trade per session, signal window to 15:55 (the source's
+754 trades in ~3 years ≈ one per session implies a signal is
+taken whenever it occurs, not only in the first hour — unlike
+the frozen ORB's 09:50–11:00 window; that difference is
+deliberate and reported).
+Amendments supersede draft. Last decision 15:50 ET (index 380), first 09:50. Skip first signal with nonpositive signed risk, never retry. Same-close exits start next minute. At 15:55 use open only. R denominator is actual planned shares × stop distance. Flag notional above $5,000 without capping. Assume borrow available, no borrow fees or short restrictions.
+
+Follow studies/PATTERNEXIT_945_ORB_SPEC.md including unchanged three-way verdict on 5 bps + $1 headline only. Reused holdout. Train, validation, development, holdout and all. Next-open 2R vs archived cash-capped ORB. Same-close 2R robustness, long/short subsets, 1R/3R appendix and matched control descriptive only. No deployment. Independent unseen confirmation, feasibility, positive paired advantage vs both controls and adjusted significance required for further consideration.
+
+### Replay accounting fixed before the run
+
+- Seed 19, 2000 percentile draws for session dollars (zeros included), trade R and dollar PF at 5 bps, IID and circular five-session blocks. One-sided centered IID bootstrap add-one p, Bonferroni 24 prior rows + seven current views = 31, alpha .05. Registry-level adjustment does not cover unknown within-row historical searches.
+- Seed 945, 2000 paths sampling uniformly with replacement per headline trade date and direction from valid 5-minute grid opens 09:50–15:50, including actual entry. Same opposite edge, sizing, 2R, exits and costs. Compare mean path, empirical percentiles and paired daily differences. Conditional timing diagnostic only, direction uses hindsight.
+- Fixed $5000 return denominator, session-close realized drawdown and peak recovery in sessions. Width below $1, $1 to below $2, $2+, ET entry hour and calendar breakdowns observational. Reject malformed timestamps and exclude incomplete, duplicate or invalid OHLC sessions.
+
+## Registration for filtered-945-orb (Study 10 / PR #10)
+
+Prior registry entries: 25
+
+Protocol SHA-256: `ed7f25ace985ca41dc96570f60ce88e035b6d5620615863a42ba18513069274b`
+
+Frozen rules and analysis plan: [ORB_945_FILTERED_SPEC.md](ORB_945_FILTERED_SPEC.md).
+Historical calibration is spent; only Arm 4 on independently verified fresh dates >= 2026-03-16 through its 40th traded session can be eligible. Bonferroni m = 32.

@@ -19,7 +19,11 @@ def render(studies):
              "| --- | --- | --- | --- | --- | --- | --- |"]
     for row in studies:
         source = row["source"]
-        if ":" in source:
+        if row.get("registration", {}).get("protocol"):
+            link = "../" + row["registration"]["protocol"]
+            if link.startswith("../studies/"):
+                link = link.removeprefix("../studies/")
+        elif ":" in source:
             commit, path = source.split(":", 1)
             link = f"https://github.com/sudoname/dt/blob/{commit}/{path}"
         else:
@@ -29,9 +33,17 @@ def render(studies):
         lines.append("| " + " | ".join(cells) + " |")
     for row in studies:
         registration = row.get("registration")
-        if registration:
-            lines.extend(["", f"## Registration for {row['id']}", "",
-                          f"Prior registry entries: {registration['prior_registry_entries']}",
+        if registration and registration.get("protocol"):
+            lines.extend(["", f"## Registration for {row['id']} (Study 10 / PR #10)", "",
+                          f"Prior registry entries: {registration['prior_registry_entries']}", "",
+                          f"Protocol SHA-256: `{registration['protocol_sha256']}`", "",
+                          "Frozen rules and analysis plan: [ORB_945_FILTERED_SPEC.md](ORB_945_FILTERED_SPEC.md).",
+                          "Historical calibration is spent; only Arm 4 on independently verified fresh dates >= 2026-03-16 through its 40th traded session can be eligible. Bonferroni m = 32."])
+        elif registration:
+            lines.extend(["", f"## Registration for {row['id']}", ""])
+            if row.get("holdout_quarantine"):
+                lines.extend(["**Holdout quarantine:** 2026-01-01 through 2026-03-13 (49 complete sessions) is **spent / in-sample** for all future ORB variants. It may be replayed only as historical calibration, never as independent holdout evidence.", ""])
+            lines.extend([f"Prior registry entries: {registration['prior_registry_entries']}",
                           "", f"Protocol SHA-256: `{registration['protocol_sha256']}`",
                           "", f"Frozen rules SHA-256: `{registration['frozen_rules_sha256']}`",
                           "", registration["frozen_rules"], "", registration["analysis_plan"],
