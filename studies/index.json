@@ -324,8 +324,8 @@
       "hypothesis": "Frozen 2-day Williams %R with next-open entry and exit across nine ETFs",
       "window": "2008–2026 descriptive; 2027–2036 prospective",
       "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
-      "headline": "Preregistered; no historical scoring",
-      "verdict": "BLOCKED pending audited adjusted daily history",
+      "headline": "Descriptive at 5 bps + \\: train +\u0004,939 vs buy-and-hold +\\92,516; validation +\\,517 vs +\u0000,134 and −\\,106 at 10 bps. Daily excess vs benchmark negative in both splits. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4.",
+      "verdict": "No descriptive support versus buy-and-hold; cost-dominated turnover. Prospective 2027–2036 holdout pending.",
       "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
       "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
     },
@@ -335,8 +335,8 @@
       "hypothesis": "Fixed monthly 252-session positive return long/cash across nine ETFs",
       "window": "2008–2026 descriptive; 2027–2036 prospective",
       "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
-      "headline": "Preregistered; no historical scoring",
-      "verdict": "BLOCKED pending audited adjusted daily history",
+      "headline": "Descriptive at 5 bps + \\: train +$,119 vs buy-and-hold +\\92,516 with max drawdown 16.8% vs 33.4%; validation +\u0001,034 vs +\u0000,134 at 11.9% vs 19.7% drawdown. Daily excess near zero. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4.",
+      "verdict": "No excess over buy-and-hold; defensive risk profile only. Prospective 2027–2036 holdout pending.",
       "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
       "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
     }
