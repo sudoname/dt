@@ -317,6 +317,28 @@
       "source": "structural_registration.json",
       "prior_registry_entries": 28,
       "protocol_sha256": "5442f039aa43b60a0eace5521da87c140fdb0616a7588753326483bbb97bd9fc"
+    },
+    {
+      "id": "williams-r-multiasset-v2",
+      "date": "2026-12-27",
+      "hypothesis": "Frozen 2-day Williams %R with next-open entry and exit across nine ETFs",
+      "window": "2008–2026 descriptive; 2027–2036 prospective",
+      "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
+      "headline": "Preregistered; no historical scoring",
+      "verdict": "BLOCKED pending audited adjusted daily history",
+      "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
+      "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
+    },
+    {
+      "id": "diversified-etf-trend-v1",
+      "date": "2026-12-27",
+      "hypothesis": "Fixed monthly 252-session positive return long/cash across nine ETFs",
+      "window": "2008–2026 descriptive; 2027–2036 prospective",
+      "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
+      "headline": "Preregistered; no historical scoring",
+      "verdict": "BLOCKED pending audited adjusted daily history",
+      "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
+      "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
     }
   ]
 }

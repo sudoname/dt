@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-29 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+31 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,8 @@ significance cannot promote a strategy.
 | [trend-mom252-v1](../structural_registration.json) | 2026-12-17 | SPY positive 252-session return | train through 2021, validation 2022-2026, holdout 2027-2036 prospective only | 5/10 bps per side | Registered before scoring | BLOCKED pending audited history |
 | [overnight-v1](../structural_registration.json) | 2026-12-17 | SPY close to next open versus intraday | train through 2021, validation 2022-2026, holdout 2027-2036 prospective only | 5/10 bps per side | Registered before scoring | BLOCKED pending audited history |
 | [cross-asset-v1](../structural_registration.json) | 2026-12-17 | highest positive 252-session return among SPY TLT GLD, alphabetical ties | train through 2021, validation 2022-2026, holdout 2027-2036 prospective only | 5/10 bps per side | Registered before scoring | BLOCKED pending audited history |
+| [williams-r-multiasset-v2](COMPLEMENTARY_STRATEGIES_SPEC.md) | 2026-12-27 | Frozen 2-day Williams %R with next-open entry and exit across nine ETFs | 2008–2026 descriptive; 2027–2036 prospective | 5/10 bps + $1/side | Registered before scoring | BLOCKED pending audited data |
+| [diversified-etf-trend-v1](COMPLEMENTARY_STRATEGIES_SPEC.md) | 2026-12-27 | Fixed monthly 252-session positive return long/cash across nine ETFs | 2008–2026 descriptive; 2027–2036 prospective | 5/10 bps + $1/side | Registered before scoring | BLOCKED pending audited data |
 
 ## Registration for williams-r
 
@@ -156,3 +158,10 @@ Judgment calls, frozen here because the source does not specify them:
 - Spend $5,000 inclusive of entry friction per trade at each scenario. Mean net bps is net dollars per trade divided by $5,000 times 10,000. Compare with one buy at the first complete open and one sale at the last complete close in each cohort, at the same costs.
 - A next-open fill may exit at that session’s close. A zero-range indicator is undefined. Suppress a fresh signal on every exit day.
 - For registry disclosure use a one-sided, zero-centered session bootstrap test of the headline holdout mean, add-one p-value, and Bonferroni across the 25 distinct Williams %R variants (24 close entries and one next-open entry). The protocol’s two-part verdict remains fixed.
+
+
+## Complementary strategy registration (2026-12-27)
+
+Protocol SHA-256: `dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096`
+
+Prior 29 parent rows and two pending ORB registrations. Frozen protocol: [COMPLEMENTARY_STRATEGIES_SPEC.md](COMPLEMENTARY_STRATEGIES_SPEC.md). No scoring or deployment yet.
