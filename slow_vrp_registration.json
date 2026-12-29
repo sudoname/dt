@@ -1,0 +1,19 @@
+{
+  "id": "slow-vrp-historical-v1",
+  "date": "2026-12-28",
+  "protocol_sha256": "3d5e823bfe2564bf5619bf1650304b3f8b51e68f58aecef886ad4be57c829aee",
+  "evidence_sha256": {
+    "phaseA_selection.json": "eab2613d0ec882f9def60336df2b2244dc9f91b1d1dd011019706eb1b864cf24",
+    "spy_daily.csv": "8e35f8bf6a40ca3dc8413d2d41b3860b6d7e689ad06a1f699430e3ee1d3ef89a"
+  },
+  "dataset": "Databento OPRA.PILLAR cbbo-1m",
+  "candidates": 36,
+  "selected": 32,
+  "verdict_bar": "n>=24 completed; net>0; PF>1.2; no reserve breach; max drawdown <= 3x mean cycle reserve; promotion BLOCKED regardless",
+  "bootstrap": {
+    "draws": 20000,
+    "seed": 1545,
+    "family": 32
+  },
+  "status": "Registered before scoring"
+}

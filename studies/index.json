@@ -6,7 +6,7 @@
       "hypothesis": "Does the frozen long share breakout cover costs?",
       "window": "2024-03-11 to 2026-03-13",
       "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
-      "headline": "498 sessions. Holdout 28 trades, +$118.04 gross, −$72.57 at 5 bps.",
+      "headline": "498 sessions. Holdout 28 trades, +$118.04 gross, \u00e2\u02c6\u2019$72.57 at 5 bps.",
       "verdict": "No demonstrated after-cost edge.",
       "source": "results/spy_orb.json"
     },
@@ -56,7 +56,7 @@
       "hypothesis": "Do re-entry or additional windows improve the share replay?",
       "window": "2024-03-11 to 2026-03-13",
       "cost": "Assumed 0/5/10/20 bps per side, $1/side at nonzero bps",
-      "headline": "Holdout at 5 bps: frozen −$72.57, four alternatives −$58.45 to −$292.91.",
+      "headline": "Holdout at 5 bps: frozen \u00e2\u02c6\u2019$72.57, four alternatives \u00e2\u02c6\u2019$58.45 to \u00e2\u02c6\u2019$292.91.",
       "verdict": "All five lost money under that assumption.",
       "source": "results/spy_orb_variants.json"
     },
@@ -76,7 +76,7 @@
       "hypothesis": "Does aligning ORB with the overnight gap improve results?",
       "window": "2024-03-12 to 2026-03-13",
       "cost": "Assumed 10 bps round trip on underlying",
-      "headline": "Holdout unfiltered −174.82 bps total, aligned-only −195.98.",
+      "headline": "Holdout unfiltered \u00e2\u02c6\u2019174.82 bps total, aligned-only \u00e2\u02c6\u2019195.98.",
       "verdict": "Filter did not improve holdout.",
       "source": "72d6b3e:results/research/gap_study.json"
     },
@@ -86,7 +86,7 @@
       "hypothesis": "Do observed premarket features improve the breakout forecast?",
       "window": "2024-03-12 to 2026-03-13",
       "cost": "Assumed 10 bps round trip on underlying",
-      "headline": "484 matched sessions. Holdout logistic total −79.38 to −71.80 bps, LightGBM −3.11 to −105.29.",
+      "headline": "484 matched sessions. Holdout logistic total \u00e2\u02c6\u201979.38 to \u00e2\u02c6\u201971.80 bps, LightGBM \u00e2\u02c6\u20193.11 to \u00e2\u02c6\u2019105.29.",
       "verdict": "No consistent after-cost benefit.",
       "source": "8d10216:results/research/gap_study.json"
     },
@@ -96,7 +96,7 @@
       "hypothesis": "Do prior-close SMA20/50 regime features improve selection?",
       "window": "2024-05-21 to 2026-03-13 (439 SMA-ready breakouts)",
       "cost": "Assumed 10 bps round trip on underlying",
-      "headline": "SMA logistic +29.79 bps total on 10/48 selections, lower bound −2.26 bps/session.",
+      "headline": "SMA logistic +29.79 bps total on 10/48 selections, lower bound \u00e2\u02c6\u20192.26 bps/session.",
       "verdict": "No established edge.",
       "source": "30fbbd8:results/research/gap_study.json"
     },
@@ -166,7 +166,7 @@
       "hypothesis": "Does the frozen ORB show positive date-clustered after-cost returns across eligible names?",
       "window": "2024-03-11 to 2026-03-13, trailing 60-session lookback",
       "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
-      "headline": "SPY-only holdout: 28 trades, −$72.57 at 5 bps, 95% clustered interval [−$4.014, +$0.968] per eligible symbol-session.",
+      "headline": "SPY-only holdout: 28 trades, \u00e2\u02c6\u2019$72.57 at 5 bps, 95% clustered interval [\u00e2\u02c6\u2019$4.014, +$0.968] per eligible symbol-session.",
       "verdict": "No demonstrated positive edge. Cross-symbol breadth untested.",
       "source": "53399ce:results/research/multi_symbol_orb.json"
     },
@@ -186,7 +186,7 @@
       "hypothesis": "Does the same frozen ORB cover assumed costs across the six requested names plus SPY?",
       "window": "2024-03-11 to 2026-03-13. Holdout from 2026-01-01, with 49 complete sessions.",
       "cost": "Assumed 0/5/10/20 bps per side, $1/side at positive bps",
-      "headline": "Holdout 122 trades across 245 tradable symbol-days. +$369.67 before costs, −$411.13 at 5 bps. Date-clustered 95% interval [−$4.533, +$1.218] per symbol-day. Zero of five eligible symbols profitable at 5 bps.",
+      "headline": "Holdout 122 trades across 245 tradable symbol-days. +$369.67 before costs, \u00e2\u02c6\u2019$411.13 at 5 bps. Date-clustered 95% interval [\u00e2\u02c6\u2019$4.533, +$1.218] per symbol-day. Zero of five eligible symbols profitable at 5 bps.",
       "verdict": "Seven-name rerun of the registered ORB. No demonstrated after-cost edge in the basket.",
       "source": "results/research/multi_symbol_orb.json"
     },
@@ -196,14 +196,14 @@
       "hypothesis": "Does above-normal cumulative volume improve net dollars per tradable symbol-day for the frozen basket?",
       "window": "2024-03-11 to 2026-03-13, same chronological splits as the published basket",
       "cost": "SIP quote marks with assumed $1/side and separate frozen cost scenarios",
-      "headline": "Holdout kept 64/122 trades. Under assumed 5 bps and $1 per side, net was −$271.32 versus −$411.13 baseline. Paired difference +$0.57 per symbol-day, 95% interval [−$1.063, +$2.516].",
+      "headline": "Holdout kept 64/122 trades. Under assumed 5 bps and $1 per side, net was \u00e2\u02c6\u2019$271.32 versus \u00e2\u02c6\u2019$411.13 baseline. Paired difference +$0.57 per symbol-day, 95% interval [\u00e2\u02c6\u2019$1.063, +$2.516].",
       "verdict": "No demonstrated improvement in holdout trade quality. SIP equity quote evidence pending.",
       "source": "results/research/orb_relative_volume.json"
     },
     {
       "id": "williams-r",
       "date": "2026-11-30",
-      "hypothesis": "the published Williams %R rules show a positive after-cost edge on SPY, 2024–2026, at the pre-committed 2-day lookback",
+      "hypothesis": "the published Williams %R rules show a positive after-cost edge on SPY, 2024\u00e2\u20ac\u201c2026, at the pre-committed 2-day lookback",
       "window": "2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout from 2026-01-01.",
       "cost": "$5,000 fixed sleeve, fractional shares. 0 / 5 / 10 bps per side plus $1 per side at positive levels.",
       "headline": "N = 2 signal-close holdout, 3 closed trades. At 5 bps and $1 per side: 100% wins, infinite profit factor (zero losses), +$115.48, 95% interval [$0.000, $5.412] per session.",
@@ -213,14 +213,14 @@
         "prior_registry_entries": 20,
         "protocol_sha256": "54a322ae748675be721d96e25b45162607947c3b3d80b41f1d5ea5123955a17e",
         "frozen_rules_sha256": "d993004b8548b4f5b7aa6f88bd703769e8e83c368e6854d66a1ce436081157fd",
-        "frozen_rules": "## The published rules (frozen)\n\nWilliams %R over lookback N sessions:\n\n    %R = -100 * (highest high of last N sessions - close)\n              / (highest high of last N sessions - lowest low of last N sessions)\n\n- Entry: at the close of a session where %R < -90, buy at that close.\n- Exit: at the close of the first later session where either\n  today's close > yesterday's high, or %R closes above -30.\n  Sell at that close.\n- Long only. One position at a time. An entry signal while a position\n  is open is ignored. No stop loss, no target, no pyramiding — the\n  published rules have none, and adding any changes the strategy.\n- Positions hold overnight and over weekends by design. Gap risk is\n  inherent to the published rules and is reported, not repaired.\n\nJudgment calls, frozen here because the source does not specify them:\n\n- Entry at the signal close assumes a market-on-close order placed\n  from a signal computed on that same close. This is the generous\n  reading and matches the source's equity curve convention. A\n  robustness arm (below) enters at the next session's open instead.\n- If both exit conditions and a same-day entry condition coincide,\n  the exit is processed first; no same-day re-entry.",
-        "analysis_plan": "## Arms\n\n- Headline arm: N = 2, entry at signal close. This is the published\n  claim and the only arm eligible for a headline verdict.\n- Full sweep: every N from 2 to 25, same rules, reported in an\n  appendix table. No arm other than N = 2 may be described as \"the\n  result\"; the sweep exists to expose the selection effect.\n- Robustness arm: N = 2, entry at the next session's open, exits\n  unchanged (evaluated at closes, filled at that close). Reported\n  beside the headline arm, never substituted for it.\n\n## Data\n\n- Daily bars derived from `data/spy_1min.csv`: for each complete\n  390-minute session, open = first bar open, high/low = extremes,\n  close = last bar close. Incomplete sessions are excluded, as in\n  `spy_orb.py`.\n- The CSV's corporate-action adjustment is unverified (see README).\n  SPY had no split in this window, but it pays dividends: if the\n  series is unadjusted, ex-dividend drops can create false %R\n  extremes. State in the report which adjustment the input carries,\n  or \"unknown\" — do not silently assume.\n- Splits: train 2024, validation 2025, holdout 2026-01-01 to\n  2026-03-13, chronological, identical to the other studies.\n  Sessions before 2024-03-11 do not exist in the data; the first\n  N sessions of the window are warm-up for the indicator and produce\n  no signals.\n\n## Costs and sizing\n\n- Report per-trade returns in basis points (as in the exit/vol\n  study) and a fixed-capital dollar replay: $5,000 sleeve, fully\n  invested per trade, no leverage, fractional shares allowed so the\n  replay is capital-path independent across arms.\n- Cost scenarios: 0 / 5 / 10 bps per side plus $1 per side at\n  positive bps levels, matching the lab's convention. Daily-bar\n  turnover is low; the report must still show the after-cost column,\n  because the source claim states no costs at all.\n\n## Metrics (per arm, per cohort)\n\n- Trades, win rate, profit factor (gross profits / gross losses) —\n  the two disputed metrics, always together, never win rate alone.\n- Net P&L and mean bps per trade at each cost scenario.\n- Session bootstrap (2,000 draws) 95% interval for mean net P&L,\n  as in `spy_orb.py`.\n- Time in market: percent of sessions holding a position.\n- Maximum drawdown of the sleeve replay, and the worst single trade\n  (the no-stop tail is part of the strategy's character).\n- Benchmark: buy-and-hold SPY over the identical window — total\n  return and time in market 100% — printed beside every cohort\n  summary. An equity curve without this comparison is not a result.\n\n## Reporting and registry\n\n- Register before running: add the study to `studies/REGISTRY.md`\n  and `studies/index.json` with the hypothesis (\"the published\n  Williams %R rules show a positive after-cost edge on SPY,\n  2024–2026, at the pre-committed 2-day lookback\"), the frozen rules\n  hash, and the analysis plan from this spec.\n- Output: `results/research/williams_r_study.json` and a markdown\n  summary in the format of the existing research summaries.\n- The verdict language is fixed in advance: the claim is \"supported\n  in this window\" only if the headline arm's holdout profit factor\n  exceeds 1.0 after the 5 bps + $1 scenario AND its bootstrap\n  interval for mean net P&L clears zero. Otherwise the verdict is\n  \"not supported in this window\" — which is a statement about\n  2024–2026, not about the source's 1993–present backtest.\n- Multiple testing: the registry count of prior studies applies.\n  The sweep's best lookback, if it differs from 2, is reported as an\n  observation for a future registered study, never as this study's\n  conclusion.",
+        "frozen_rules": "## The published rules (frozen)\n\nWilliams %R over lookback N sessions:\n\n    %R = -100 * (highest high of last N sessions - close)\n              / (highest high of last N sessions - lowest low of last N sessions)\n\n- Entry: at the close of a session where %R < -90, buy at that close.\n- Exit: at the close of the first later session where either\n  today's close > yesterday's high, or %R closes above -30.\n  Sell at that close.\n- Long only. One position at a time. An entry signal while a position\n  is open is ignored. No stop loss, no target, no pyramiding \u00e2\u20ac\u201d the\n  published rules have none, and adding any changes the strategy.\n- Positions hold overnight and over weekends by design. Gap risk is\n  inherent to the published rules and is reported, not repaired.\n\nJudgment calls, frozen here because the source does not specify them:\n\n- Entry at the signal close assumes a market-on-close order placed\n  from a signal computed on that same close. This is the generous\n  reading and matches the source's equity curve convention. A\n  robustness arm (below) enters at the next session's open instead.\n- If both exit conditions and a same-day entry condition coincide,\n  the exit is processed first; no same-day re-entry.",
+        "analysis_plan": "## Arms\n\n- Headline arm: N = 2, entry at signal close. This is the published\n  claim and the only arm eligible for a headline verdict.\n- Full sweep: every N from 2 to 25, same rules, reported in an\n  appendix table. No arm other than N = 2 may be described as \"the\n  result\"; the sweep exists to expose the selection effect.\n- Robustness arm: N = 2, entry at the next session's open, exits\n  unchanged (evaluated at closes, filled at that close). Reported\n  beside the headline arm, never substituted for it.\n\n## Data\n\n- Daily bars derived from `data/spy_1min.csv`: for each complete\n  390-minute session, open = first bar open, high/low = extremes,\n  close = last bar close. Incomplete sessions are excluded, as in\n  `spy_orb.py`.\n- The CSV's corporate-action adjustment is unverified (see README).\n  SPY had no split in this window, but it pays dividends: if the\n  series is unadjusted, ex-dividend drops can create false %R\n  extremes. State in the report which adjustment the input carries,\n  or \"unknown\" \u00e2\u20ac\u201d do not silently assume.\n- Splits: train 2024, validation 2025, holdout 2026-01-01 to\n  2026-03-13, chronological, identical to the other studies.\n  Sessions before 2024-03-11 do not exist in the data; the first\n  N sessions of the window are warm-up for the indicator and produce\n  no signals.\n\n## Costs and sizing\n\n- Report per-trade returns in basis points (as in the exit/vol\n  study) and a fixed-capital dollar replay: $5,000 sleeve, fully\n  invested per trade, no leverage, fractional shares allowed so the\n  replay is capital-path independent across arms.\n- Cost scenarios: 0 / 5 / 10 bps per side plus $1 per side at\n  positive bps levels, matching the lab's convention. Daily-bar\n  turnover is low; the report must still show the after-cost column,\n  because the source claim states no costs at all.\n\n## Metrics (per arm, per cohort)\n\n- Trades, win rate, profit factor (gross profits / gross losses) \u00e2\u20ac\u201d\n  the two disputed metrics, always together, never win rate alone.\n- Net P&L and mean bps per trade at each cost scenario.\n- Session bootstrap (2,000 draws) 95% interval for mean net P&L,\n  as in `spy_orb.py`.\n- Time in market: percent of sessions holding a position.\n- Maximum drawdown of the sleeve replay, and the worst single trade\n  (the no-stop tail is part of the strategy's character).\n- Benchmark: buy-and-hold SPY over the identical window \u00e2\u20ac\u201d total\n  return and time in market 100% \u00e2\u20ac\u201d printed beside every cohort\n  summary. An equity curve without this comparison is not a result.\n\n## Reporting and registry\n\n- Register before running: add the study to `studies/REGISTRY.md`\n  and `studies/index.json` with the hypothesis (\"the published\n  Williams %R rules show a positive after-cost edge on SPY,\n  2024\u00e2\u20ac\u201c2026, at the pre-committed 2-day lookback\"), the frozen rules\n  hash, and the analysis plan from this spec.\n- Output: `results/research/williams_r_study.json` and a markdown\n  summary in the format of the existing research summaries.\n- The verdict language is fixed in advance: the claim is \"supported\n  in this window\" only if the headline arm's holdout profit factor\n  exceeds 1.0 after the 5 bps + $1 scenario AND its bootstrap\n  interval for mean net P&L clears zero. Otherwise the verdict is\n  \"not supported in this window\" \u00e2\u20ac\u201d which is a statement about\n  2024\u00e2\u20ac\u201c2026, not about the source's 1993\u00e2\u20ac\u201cpresent backtest.\n- Multiple testing: the registry count of prior studies applies.\n  The sweep's best lookback, if it differs from 2, is reported as an\n  observation for a future registered study, never as this study's\n  conclusion.",
         "accounting": [
           "Carry indicator and positions through cohort boundaries. Attribute the full round trip to its exit session for trade metrics and the session bootstrap (2,000 draws, seed 19, zero on other sessions). Keep any unfinished trade open and mark it at the last observed close.",
           "Count sessions with overnight or intraday exposure, including exit sessions and next-open fills. A new close fill starts exposure in the following session. Measure peak-to-trough drawdown on daily close marks, including entry costs and paid exit costs, starting from the previous close at a cohort boundary.",
           "Spend $5,000 inclusive of entry friction per trade at each scenario. Mean net bps is net dollars per trade divided by $5,000 times 10,000. Compare with one buy at the first complete open and one sale at the last complete close in each cohort, at the same costs.",
-          "A next-open fill may exit at that session’s close. A zero-range indicator is undefined. Suppress a fresh signal on every exit day.",
-          "For registry disclosure use a one-sided, zero-centered session bootstrap test of the headline holdout mean, add-one p-value, and Bonferroni across the 25 distinct Williams %R variants (24 close entries and one next-open entry). The protocol’s two-part verdict remains fixed."
+          "A next-open fill may exit at that session\u00e2\u20ac\u2122s close. A zero-range indicator is undefined. Suppress a fresh signal on every exit day.",
+          "For registry disclosure use a one-sided, zero-centered session bootstrap test of the headline holdout mean, add-one p-value, and Bonferroni across the 25 distinct Williams %R variants (24 close entries and one next-open entry). The protocol\u00e2\u20ac\u2122s two-part verdict remains fixed."
         ]
       }
     },
@@ -230,7 +230,7 @@
       "hypothesis": "Do 0.90-delta calls capture at least 80% of a matched stock rebound after costs and have positive net expectancy across all opportunities?",
       "window": "2024-03-11 through 2026-03-13, separate SPY / AAPL / NVDA cohorts",
       "cost": "$5,000 sleeve. Shares 5 bps and $1 per side. One call at ask to bid plus $1 per contract per side.",
-      "headline": "Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL −$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades.",
+      "headline": "Matched holdout share P&L at 5 bps + $1 per side: SPY +$94.45 (3 trades), AAPL \u00e2\u02c6\u2019$24.81 (5), NVDA +$80.54 (5). No historical call quote pairs for these 13 trades.",
       "verdict": "Option upside capture and all-signal expectancy unresolved.",
       "source": "results/research/williams_r_capture.md",
       "protocol_sha256": "8625b376da3c601a8631c143e5d2442bd3ef6a67c960288744907c3c2239f9e0",
@@ -242,7 +242,7 @@
       "hypothesis": "Do fixed ATR or time-of-day noise bands yield positive SPY share expectancy with identical VWAP exits?",
       "window": "2024-03-11 to 2026-03-13. Train 2024, validation 2025, holdout 49 eligible sessions in 2026.",
       "cost": "$5,000 fixed notional. 0/5/10/20 bps per side, $1 per side at positive bps.",
-      "headline": "Holdout at 5 bps per side plus commissions: fixed ATR −$572.81 (77 trades), time-of-day −$524.97 (60). Paired advantage +$0.98/session, 95% interval [−$5.31, +$7.22].",
+      "headline": "Holdout at 5 bps per side plus commissions: fixed ATR \u00e2\u02c6\u2019$572.81 (77 trades), time-of-day \u00e2\u02c6\u2019$524.97 (60). Paired advantage +$0.98/session, 95% interval [\u00e2\u02c6\u2019$5.31, +$7.22].",
       "verdict": "Both lost money before costs in the holdout. No demonstrated positive expectancy or reliable difference.",
       "source": "results/research/intraday_bands.md"
     },
@@ -322,10 +322,10 @@
       "id": "williams-r-multiasset-v2",
       "date": "2026-12-27",
       "hypothesis": "Frozen 2-day Williams %R with next-open entry and exit across nine ETFs",
-      "window": "2008–2026 descriptive; 2027–2036 prospective",
+      "window": "2008\u00e2\u20ac\u201c2026 descriptive; 2027\u00e2\u20ac\u201c2036 prospective",
       "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
-      "headline": "Descriptive at 5 bps + \\: train +\u0004,939 vs buy-and-hold +\\92,516; validation +\\,517 vs +\u0000,134 and −\\,106 at 10 bps. Daily excess vs benchmark negative in both splits. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4.",
-      "verdict": "No descriptive support versus buy-and-hold; cost-dominated turnover. Prospective 2027–2036 holdout pending.",
+      "headline": "Descriptive at 5 bps + \\: train +\u0004,939 vs buy-and-hold +\\92,516; validation +\\,517 vs +\u0000,134 and \u00e2\u02c6\u2019\\,106 at 10 bps. Daily excess vs benchmark negative in both splits. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4.",
+      "verdict": "No descriptive support versus buy-and-hold; cost-dominated turnover. Prospective 2027\u00e2\u20ac\u201c2036 holdout pending.",
       "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
       "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
     },
@@ -333,12 +333,23 @@
       "id": "diversified-etf-trend-v1",
       "date": "2026-12-27",
       "hypothesis": "Fixed monthly 252-session positive return long/cash across nine ETFs",
-      "window": "2008–2026 descriptive; 2027–2036 prospective",
+      "window": "2008\u00e2\u20ac\u201c2026 descriptive; 2027\u00e2\u20ac\u201c2036 prospective",
       "cost": "5/10 bps plus $1 per side; zero-cost diagnostic",
       "headline": "Descriptive at 5 bps + \\: train +$,119 vs buy-and-hold +\\92,516 with max drawdown 16.8% vs 33.4%; validation +\u0001,034 vs +\u0000,134 at 11.9% vs 19.7% drawdown. Daily excess near zero. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4.",
-      "verdict": "No excess over buy-and-hold; defensive risk profile only. Prospective 2027–2036 holdout pending.",
+      "verdict": "No excess over buy-and-hold; defensive risk profile only. Prospective 2027\u00e2\u20ac\u201c2036 holdout pending.",
       "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
       "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
+    },
+    {
+      "id": "slow-vrp-historical-v1",
+      "date": "2026-12-28",
+      "hypothesis": "Does selling the 38\u00e2\u20ac\u201c45 DTE SPY \u00e2\u02c6\u20190.27 delta $5-wide put spread at 15:45 ET cover costs at executable OPRA quotes?",
+      "window": "2024-01 to 2026-12; 36 monthly candidates, 32 selected, overlap-skip at replay",
+      "cost": "Sell bid / buy ask, no midpoint; $1 per leg-side; expiry pays entry fees only",
+      "headline": "32/32 cycles completed: total net +$148, 23 wins, profit factor 1.17, max drawdown $432, no reserve breach, crash exposure untested; bootstrap p=0.369 (Bonferroni m=32: 1.0)",
+      "verdict": "NOT_SUPPORTED - profit factor 1.17 fails the frozen >1.2 bar (net > 0, no breach, drawdown within 3x mean reserve all passed); promotion BLOCKED, historical evidence cannot qualify",
+      "source": "studies/SLOW_VRP_HISTORICAL_SPEC.md",
+      "protocol_sha256": "3d5e823bfe2564bf5619bf1650304b3f8b51e68f58aecef886ad4be57c829aee"
     }
   ]
 }
