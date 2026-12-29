@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096",
+  "arms": [
+    "williams-r-multiasset-v2",
+    "diversified-etf-trend-v1"
+  ],
+  "assets": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "EFA",
+    "EEM",
+    "TLT",
+    "IEF",
+    "GLD",
+    "DBC"
+  ],
+  "costs": [
+    0,
+    5,
+    10
+  ],
+  "bootstrap_draws": 20000,
+  "block": 20,
+  "seed": 20261227,
+  "family_floor": 256,
+  "status": "BLOCKED pending audited data"
+}
