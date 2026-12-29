@@ -7,3 +7,6 @@ studies/orb_relative_volume_protocol.json text eol=lf
 studies/COMPLEMENTARY_STRATEGIES_SPEC.md text eol=lf
 complementary_registration.json text eol=lf
 complementary_strategies.py text eol=lf
+studies/SLOW_VRP_HISTORICAL_SPEC.md text eol=lf
+slow_vrp_registration.json text eol=lf
+slow_vrp_replay.py text eol=lf

@@ -339,6 +339,17 @@
       "verdict": "No excess over buy-and-hold; defensive risk profile only. Prospective 2027–2036 holdout pending.",
       "source": "studies/COMPLEMENTARY_STRATEGIES_SPEC.md",
       "protocol_sha256": "dc5b71269f77470ae846252eb6f4a78fd28a98e549dae0245642228d28d4d096"
+    },
+    {
+      "id": "slow-vrp-historical-v1",
+      "date": "2026-12-28",
+      "hypothesis": "Does selling the 38–45 DTE SPY −0.27 delta $5-wide put spread at 15:45 ET cover costs at executable OPRA quotes?",
+      "window": "2024-01 to 2026-12; 36 monthly candidates, 32 selected, overlap-skip at replay",
+      "cost": "Sell bid / buy ask, no midpoint; $1 per leg-side; expiry pays entry fees only",
+      "headline": "Registered before scoring",
+      "verdict": "Scoring pending against frozen rules",
+      "source": "studies/SLOW_VRP_HISTORICAL_SPEC.md",
+      "protocol_sha256": "3d5e823bfe2564bf5619bf1650304b3f8b51e68f58aecef886ad4be57c829aee"
     }
   ]
 }

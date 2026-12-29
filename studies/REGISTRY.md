@@ -8,7 +8,7 @@ A registry row can cover many tests. Descriptive diagnostics and repeated
 reports of one experiment should be identified explicitly. Historical
 significance cannot promote a strategy.
 
-31 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
+32 registered studies and diagnostics. Dates without a run timestamp use the first artifact or protocol commit.
 
 | Study | Date | Hypothesis | Data window | Cost basis | Headline result | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ significance cannot promote a strategy.
 | [cross-asset-v1](../structural_registration.json) | 2026-12-17 | highest positive 252-session return among SPY TLT GLD, alphabetical ties | train through 2021, validation 2022-2026, holdout 2027-2036 prospective only | 5/10 bps per side | Registered before scoring | BLOCKED pending audited history |
 | [williams-r-multiasset-v2](../studies/COMPLEMENTARY_STRATEGIES_SPEC.md) | 2026-12-27 | Frozen 2-day Williams %R with next-open entry and exit across nine ETFs | 2008–2026 descriptive; 2027–2036 prospective | 5/10 bps plus $1 per side; zero-cost diagnostic | Descriptive at 5 bps + \: train +,939 vs buy-and-hold +\92,516; validation +\,517 vs + ,134 and −\,106 at 10 bps. Daily excess vs benchmark negative in both splits. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4. | No descriptive support versus buy-and-hold; cost-dominated turnover. Prospective 2027–2036 holdout pending. |
 | [diversified-etf-trend-v1](../studies/COMPLEMENTARY_STRATEGIES_SPEC.md) | 2026-12-27 | Fixed monthly 252-session positive return long/cash across nine ETFs | 2008–2026 descriptive; 2027–2036 prospective | 5/10 bps plus $1 per side; zero-cost diagnostic | Descriptive at 5 bps + \: train +$,119 vs buy-and-hold +\92,516 with max drawdown 16.8% vs 33.4%; validation +,034 vs + ,134 at 11.9% vs 19.7% drawdown. Daily excess near zero. Private Tiingo evidence, manifest sha256 3a3abb22/a2ba34d4. | No excess over buy-and-hold; defensive risk profile only. Prospective 2027–2036 holdout pending. |
+| [slow-vrp-historical-v1](../studies/SLOW_VRP_HISTORICAL_SPEC.md) | 2026-12-28 | Does selling the 38–45 DTE SPY −0.27 delta $5-wide put spread at 15:45 ET cover costs at executable OPRA quotes? | 2024-01 to 2026-12; 36 monthly candidates, 32 selected, overlap-skip at replay | Sell bid / buy ask, no midpoint; $1 per leg-side; expiry pays entry fees only | Registered before scoring | Scoring pending against frozen rules |
 
 ## Registration for williams-r
 
